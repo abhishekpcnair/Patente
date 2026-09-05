@@ -1,0 +1,806 @@
+<title>Patente Revenge Round</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+:root{
+  --ground:#F1F3F1; --panel:#FFFFFF; --panel-2:#F7F8F7; --sunk:#E9ECEA;
+  --ink:#16191C; --ink-2:#4A5257; --ink-3:#7B848A;
+  --line:#D6DBD8; --line-2:#C2C9C5;
+  --rosso:#CD212A; --rosso-w:#FBEBEC;
+  --verde:#00814A; --verde-w:#E6F2EC; --verde-half:#6FB795;
+  --blu:#1B4F9C;  --blu-w:#EAF0F8;
+  --giallo:#9A6B00; --giallo-w:#FBF2DE;
+  --asphalt:#3C4247; --dash:#EDEFEC;
+  --shadow:0 1px 2px rgba(22,25,28,.06), 0 8px 24px -16px rgba(22,25,28,.18);
+  --ui:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#101315; --panel:#181C1F; --panel-2:#1F2427; --sunk:#22282C;
+  --ink:#E9ECEA; --ink-2:#A5AEB2; --ink-3:#78828A;
+  --line:#2A3034; --line-2:#394145;
+  --rosso:#FF7175; --rosso-w:#2B1719;
+  --verde:#45C58C; --verde-w:#12261D; --verde-half:#2C7A5B;
+  --blu:#7BA7EA;  --blu-w:#151E2B;
+  --giallo:#EFBA46; --giallo-w:#2A2313;
+  --asphalt:#0A0C0D; --dash:#2E3438;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+}}
+:root[data-theme="dark"]{
+  --ground:#101315; --panel:#181C1F; --panel-2:#1F2427; --sunk:#22282C;
+  --ink:#E9ECEA; --ink-2:#A5AEB2; --ink-3:#78828A;
+  --line:#2A3034; --line-2:#394145;
+  --rosso:#FF7175; --rosso-w:#2B1719;
+  --verde:#45C58C; --verde-w:#12261D; --verde-half:#2C7A5B;
+  --blu:#7BA7EA;  --blu-w:#151E2B;
+  --giallo:#EFBA46; --giallo-w:#2A2313;
+  --asphalt:#0A0C0D; --dash:#2E3438;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;padding-bottom:56px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:600;letter-spacing:-.015em}
+.eyebrow{font-size:10.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3)}
+.num{font-variant-numeric:tabular-nums}
+header{padding:22px 0 14px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+header h1{font-size:26px;line-height:1.1;margin-top:3px}
+.gate{text-align:right;font-size:12px;color:var(--ink-2);line-height:1.35}
+.gate b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.status{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-top:4px}
+.status.bad{color:var(--rosso)}
+.road{height:9px;background:var(--asphalt);position:relative;overflow:hidden;border-radius:1px}
+.road-fill,.road-half{position:absolute;left:0;top:0;bottom:0;transition:width .5s cubic-bezier(.3,.8,.3,1)}
+.road-half{background:var(--verde-half)} .road-fill{background:var(--verde)}
+.road-dash{position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--dash) 0 20px,transparent 20px 38px)}
+.roadcap{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);padding-top:7px;gap:12px;flex-wrap:wrap}
+nav{display:flex;gap:2px;margin:20px 0 0;border-bottom:1px solid var(--line)}
+nav button{appearance:none;background:none;border:0;border-bottom:2px solid transparent;font:inherit;font-weight:500;
+  font-size:13.5px;color:var(--ink-3);padding:9px 14px;cursor:pointer;margin-bottom:-1px}
+nav button:hover{color:var(--ink-2)}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--rosso)}
+main{padding-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
+.chip{appearance:none;font:inherit;font-size:11.5px;font-weight:500;cursor:pointer;background:var(--panel);
+  color:var(--ink-2);border:1px solid var(--line);padding:4px 9px;border-radius:2px}
+.chip:hover{border-color:var(--line-2);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.chip .n{color:var(--ink-3);font-variant-numeric:tabular-nums;margin-left:4px}
+.chip[aria-pressed="true"] .n{color:var(--ground);opacity:.6}
+.card{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:20px;transition:border-color .2s}
+.card.ok{border-color:var(--verde)} .card.no{border-color:var(--rosso)}
+.card.dropzone{outline:2px dashed var(--blu);outline-offset:3px}
+.meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.meta .id{font-size:11px;font-weight:600;color:var(--ink-3);letter-spacing:.04em}
+.badge{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2.5px 7px;border-radius:2px;
+  background:var(--blu-w);color:var(--blu)}
+.badge.tag{background:var(--sunk);color:var(--ink-2)} .badge.ver{background:var(--giallo-w);color:var(--giallo)}
+.streak{margin-left:auto;display:flex;gap:3px;align-items:center}
+.pip{width:7px;height:7px;border-radius:50%;background:var(--sunk);border:1px solid var(--line-2)}
+.pip.on{background:var(--verde);border-color:var(--verde)}
+.figwrap{margin-bottom:15px}
+.figwrap img{display:block;max-width:100%;max-height:260px;border:1px solid var(--line-2);border-radius:2px;background:#fff}
+.figname{font-size:12px;color:var(--blu);background:var(--blu-w);display:inline-block;padding:3px 8px;border-radius:2px;margin-bottom:9px}
+.figtools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.mini{appearance:none;font:inherit;font-size:11.5px;font-weight:500;cursor:pointer;color:var(--ink-3);background:none;
+  border:1px dashed var(--line-2);padding:5px 10px;border-radius:2px}
+.mini:hover{color:var(--ink);border-color:var(--ink-3);border-style:solid}
+.figtools input[type=text]{font:inherit;font-size:12.5px;flex:1;min-width:150px;padding:6px 9px;border:1px solid var(--line-2);
+  background:var(--panel-2);color:var(--ink);border-radius:2px}
+.q{font-family:var(--serif);font-size:19px;line-height:1.42;margin:0 0 20px;max-width:62ch}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.answers button{appearance:none;font:inherit;font-weight:600;font-size:15px;letter-spacing:.02em;padding:15px 10px;cursor:pointer;
+  border:1.5px solid var(--line-2);background:var(--panel-2);color:var(--ink);border-radius:2px}
+.answers button:hover:not(:disabled){border-color:var(--ink-3)}
+.answers button:disabled{cursor:default;opacity:.5}
+.answers button.pick-v:not(:disabled):hover{border-color:var(--verde);background:var(--verde-w)}
+.answers button.pick-f:not(:disabled):hover{border-color:var(--rosso);background:var(--rosso-w)}
+.answers button.was{opacity:1}
+.answers button.was-ok{border-color:var(--verde);background:var(--verde-w);color:var(--verde)}
+.answers button.was-no{border-color:var(--rosso);background:var(--rosso-w);color:var(--rosso)}
+.answers kbd{font:inherit;font-size:10.5px;font-weight:500;color:var(--ink-3);margin-left:6px}
+.verdict{margin-top:17px;padding-top:15px;border-top:1px solid var(--line)}
+.vhead{display:flex;align-items:baseline;gap:9px;margin-bottom:9px;flex-wrap:wrap}
+.vhead strong{font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.vhead .sub{font-size:12px;color:var(--ink-3)}
+.ok .vhead strong{color:var(--verde)} .no .vhead strong{color:var(--rosso)}
+.rule{font-size:14.5px;line-height:1.55;color:var(--ink-2);max-width:64ch;margin:0}
+.rule i{font-style:italic;color:var(--ink);font-family:var(--serif)}
+.nav-row{display:flex;gap:9px;margin-top:15px;align-items:center;flex-wrap:wrap}
+.btn{appearance:none;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;padding:10px 17px;border:1px solid var(--ink);
+  background:var(--ink);color:var(--ground);border-radius:2px}
+.btn:hover{opacity:.87}
+.btn.ghost{background:none;color:var(--ink-2);border-color:var(--line-2)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--ink-3);opacity:1}
+.btn:focus-visible,.chip:focus-visible,.mini:focus-visible,.answers button:focus-visible,nav button:focus-visible{
+  outline:2px solid var(--blu);outline-offset:2px;border-radius:3px}
+.sect{margin-bottom:28px}
+.sect > h2{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-bottom:12px;font-weight:600}
+.funnel{background:var(--panel);border:1px solid var(--line);padding:16px 16px 12px}
+.stack{display:flex;height:14px;border-radius:2px;overflow:hidden;background:var(--sunk);margin-bottom:14px}
+.stack i{display:block;height:100%}
+.ladder{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;font-size:13.5px;align-items:baseline}
+.ladder .n{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:2.2em}
+.ladder .sw{width:10px;height:10px;border-radius:2px;display:inline-block;vertical-align:-1px;margin-right:8px}
+.ladder .d{color:var(--ink-3);font-size:12.5px;margin-left:6px}
+.ladder .sum{grid-column:1/-1;border-top:1px solid var(--line);margin-top:4px;padding-top:9px;display:grid;
+  grid-template-columns:auto 1fr;gap:12px;font-weight:600}
+.ladder .sub{grid-column:1/-1;margin:6px 0 -2px;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px;margin-bottom:26px}
+.tile{background:var(--panel);border:1px solid var(--line);padding:14px 15px}
+.tile .k{font-size:10.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3)}
+.tile .v{font-size:27px;font-weight:600;line-height:1.15;margin-top:5px;font-variant-numeric:tabular-nums}
+.tile .d{font-size:12px;color:var(--ink-3);margin-top:2px}
+.chartwrap{background:var(--panel);border:1px solid var(--line);padding:16px 16px 10px;overflow-x:auto}
+svg{display:block;max-width:100%;height:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);
+  padding:0 10px 8px 0;border-bottom:1px solid var(--line)}
+th:last-child,td:last-child{text-align:right;padding-right:0}
+td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+.bar{height:5px;background:var(--sunk);position:relative;min-width:56px;border-radius:1px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--verde);border-radius:1px}
+.weak td:first-child::after{content:"weak";font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--giallo);background:var(--giallo-w);padding:2px 6px;margin-left:8px;border-radius:2px}
+label.fld{display:block;margin-bottom:14px}
+label.fld .k{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:5px}
+input[type=text],textarea,select{font:inherit;padding:9px 10px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);border-radius:2px}
+input[type=text],textarea{width:100%}
+textarea{font-family:var(--serif);font-size:14.5px;line-height:1.55;min-height:140px;resize:vertical}
+select{font-size:12.5px;padding:6px 8px;cursor:pointer}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--blu);outline-offset:-1px}
+.hint{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:-6px 0 16px}
+.hint code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--sunk);padding:1px 4px;border-radius:2px;color:var(--ink-2)}
+.bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.revlist.dropzone{outline:2px dashed var(--blu);outline-offset:4px;background:var(--blu-w)}
+.rev{position:relative;background:var(--panel);border:1px solid var(--line);padding:13px 14px;margin-bottom:8px}
+.rev .txt{font-family:var(--serif);font-size:14.5px;line-height:1.45;color:var(--ink);margin-bottom:10px}
+.rev .ctl{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.rev .ctl .lab{font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.rev .fig{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--giallo);background:var(--giallo-w);
+  padding:3px 7px;border-radius:2px;margin-left:auto}
+.rev.dup{opacity:.5}
+.rev.act{border-color:var(--blu);box-shadow:inset 0 0 0 1px var(--blu)}
+.rev.act::after{content:"paste lands here";position:absolute;top:-1px;right:-1px;font-size:9.5px;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;background:var(--blu);color:#fff;padding:2px 6px}
+.rev .thumb{display:block;max-width:100%;max-height:150px;border:1px solid var(--line-2);border-radius:2px;margin-bottom:10px;background:#fff}
+.empty{background:var(--panel);border:1px dashed var(--line-2);padding:30px 20px;text-align:center;color:var(--ink-3)}
+.empty p{margin:0 0 4px;font-size:14px}
+.empty strong{color:var(--ink);font-size:15px;display:block;margin-bottom:6px}
+.note{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--ground);
+  font-size:13px;font-weight:500;padding:9px 15px;border-radius:3px;box-shadow:var(--shadow);max-width:90vw}
+.toast.warn{background:var(--giallo);color:#1A1400}
+.crash{background:var(--rosso-w);border:1px solid var(--rosso);padding:18px;margin:20px 0}
+.crash strong{display:block;color:var(--rosso);margin-bottom:8px}
+.crash pre{white-space:pre-wrap;font-size:12px;color:var(--ink-2);max-height:220px;overflow:auto;margin:0 0 12px}
+@media (max-width:520px){header h1{font-size:22px} .q{font-size:17.5px} nav button{padding:9px 10px;font-size:12.5px} .answers kbd{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.gate .eyebrow{display:block;margin-bottom:2px}
+.hintbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--blu-w);
+  color:var(--blu);font-size:12.5px;line-height:1.5;padding:8px 12px;margin-top:10px;border-radius:2px}
+.hintbar .mini{color:var(--blu);border-color:var(--blu)}
+.fixrow{background:var(--panel);border:1px solid var(--line);padding:16px;margin-bottom:10px;position:relative}
+.fixrow.act{border-color:var(--blu);box-shadow:inset 0 0 0 1px var(--blu)}
+.fixrow.act::after{content:"paste lands here";position:absolute;top:-1px;right:-1px;font-size:9.5px;font-weight:600;
+  letter-spacing:.07em;text-transform:uppercase;background:var(--blu);color:#fff;padding:2px 6px}
+.fixrow.dropzone{outline:2px dashed var(--blu);outline-offset:3px}
+.fixrow img.fig{display:block;max-width:100%;max-height:220px;border:1px solid var(--line-2);border-radius:2px;margin:0 0 10px;background:#fff}
+.fixrow .q{font-size:16.5px;margin-bottom:12px}
+.answers.small{margin-top:12px}
+.answers.small button{padding:10px 8px;font-size:13.5px}
+.flip{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+nav button .cnt{font-size:10.5px;font-weight:600;background:var(--giallo-w);color:var(--giallo);padding:1px 6px;border-radius:9px;margin-left:5px;vertical-align:1px}
+</style>
+
+<div id="root"><div class="wrap"><div class="empty" style="margin-top:40px"><strong>Loading…</strong></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+"use strict";
+/* ============ tiny h() helper: h('div.card.ok', props, ...kids) ============ */
+const RE=React.createElement;
+function h(tag,props,...kids){
+  if(typeof tag==="string"&&tag.indexOf(".")>-1){
+    const parts=tag.split("."),t=parts.shift()||"div";
+    props=Object.assign({},props||{},{className:[parts.join(" "),(props&&props.className)||""].join(" ").trim()});
+    tag=t;
+  }
+  return RE(tag,props,...kids);
+}
+const {useState,useEffect,useMemo,useRef,useCallback}=React;
+
+/* ============ domain: tags, topics, parsing ============ */
+const TAGS={K:"K — didn't know the rule",C:"C — confused two rules",L:"L — Italian fooled me",R:"R — rushed / misread",D:"D — changed or doubted"};
+const TAGOPTS=["?","K","C","L","R","D","K,L","D,K"];
+const TOPICS={
+ "right of way":[["precedenza",4],["incrocio",4],["intersezion",4],["dare la precedenza",5],["passare per primo",3],["vigile",4],["agente del traffico",4]],
+ "traffic lights":[["semaforo",5],["semaforic",4],["luce verde",4],["luce rossa",4],["luce gialla",4],["lampeggiant",2]],
+ "signs":[["segnale",3],["segnali",3],["pannello integrativo",5],["pannello",3],["cartello",2],["delineator",4],["preannuncia",3],["prescrive",2],["segnaletic",2],["indicazione",2]],
+ "road markings":[["striscia",5],["strisce",4],["linea di mezzeria",5],["linea di margine",5],["mezzeria",4],["margine",3],["zebrat",4],["attraversamento pedonale",3]],
+ "lanes":[["corsia",4],["carreggiata",4],["banchina",4],["piattaforma",3],["marciapiede",3],["corsia di emergenza",5]],
+ "stopping & parking":[["sosta",5],["fermata",5],["parcheggi",4],["arresto",2],["cassonett",3]],
+ "overtaking":[["sorpasso",5],["sorpassare",5]],
+ "licences":[["patente di categoria",5],["patente",3],["abilita",3],["foglio rosa",4],["patente a punti",4],["neopatentat",4]],
+ "vehicle classes":[["ciclomotor",4],["motociclo",4],["quadriciclo",5],["autoveicolo",3],["rimorchio",4],["autotreno",4],["autocarro",3],["autobus",3],["massa complessiva",4],["macchina agricola",4]],
+ "speed":[["velocità",4],["km/h",4],["limite massimo",3],["distanza di sicurezza",5],["spazio di frenata",5],["si percorrono",3],["moderata",3]],
+ "lights":[["abbagliant",5],["anabbagliant",5],["fendinebbia",5],["fari",4],["luci di posizione",4],["luci",2],["frecce",3]],
+ "equipment":[["a.b.s",5],["abs",4],["poggiatesta",5],["cintur",5],["airbag",5],["pneumatic",4],["casco",4],["e.s.p",4],["servosterzo",4],["retrovisor",4]],
+ "documents & insurance":[["assicura",5],["polizza",5],["kasko",5],["r.c.a",5],["bollo",4],["revisione",4],["carta di circolazione",4],["libretto",3]],
+ "first aid":[["infortunat",5],["soccorso",5],["ferit",4],["emorragia",5],["trauma",5],["respirazione",4],["ustion",5],["frattur",4],["shock",4]],
+ "alcohol & drugs":[["alcol",5],["alcolem",5],["droghe",5],["stupefacent",5],["sostanze",3],["stanchezza",3],["sonnolenza",3],["farmac",3]],
+ "environment":[["inquinament",5],["emission",4],["consumo di carburante",4],["ecolog",4],["rumore",3]],
+ "general rules":[["codice della strada",4],["sanzion",4],["norma",2],["obbligo",2],["prudenza",3],["responsabil",3]]
+};
+const TOPICLIST=Object.keys(TOPICS).concat(["unsorted"]);
+const FIGHINT=["raffigurat","in figura","rappresentat","come in figura"];
+function classify(q){
+  const s=q.toLowerCase(),sc=[];
+  for(const t in TOPICS){let n=0;for(const[k,w]of TOPICS[t])if(s.indexOf(k)>-1)n+=w;if(n)sc.push([t,n]);}
+  if(!sc.length)return"unsorted";
+  sc.sort((a,b)=>b[1]-a[1]);return sc[0][0];
+}
+const needsFig=q=>FIGHINT.some(x=>q.toLowerCase().indexOf(x)>-1);
+function parseLine(line){
+  let raw=line.trim().replace(/^[-•*\s]+/,"").trim();
+  if(!raw||raw[0]==="#")return null;
+  let tag="?";
+  const m=raw.match(/^([KCLRD](?:\s*,\s*[KCLRD])*)\s*[-–:]\s*(.+)$/i);
+  if(m){tag=m[1].split(",").map(t=>t.trim().toUpperCase()).join(",");raw=m[2].trim();}
+  let answer="?";
+  const a=raw.match(/=\s*([VF])\s*$/i);
+  if(a){answer=a[1].toUpperCase();raw=raw.slice(0,a.index).trim();}
+  let note="";
+  const i=raw.indexOf(" - ");
+  if(i>-1){note=raw.slice(i+3).trim();raw=raw.slice(0,i).trim();}
+  raw=raw.replace(/[\s-]+$/,"");
+  return raw?{tag,answer,question:raw,note}:null;
+}
+const escHtml=s=>String(s).replace(/[<>&]/g,ch=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[ch]));
+
+/* ============ card state helpers ============ */
+const today=()=>new Date().toISOString().slice(0,10);
+const days=c=>c.correctDays||[];
+const isClosed=c=>days(c).length>=2;
+const rightToday=c=>days(c).indexOf(today())>-1;
+const isDue=c=>c.answer!=="?"&&!isClosed(c)&&!rightToday(c);
+function buckets(cards){
+  const t=today(),b={blocked:0,closed:0,rightToday:0,dueToday:0,dueAgain:0,notStarted:0};
+  cards.forEach(c=>{
+    if(c.answer==="?"){b.blocked++;return;}
+    const d=days(c);
+    if(d.length>=2)b.closed++;
+    else if(d.indexOf(t)>-1)b.rightToday++;
+    else if(d.length===1)b.dueToday++;
+    else if(c.seen)b.dueAgain++;
+    else b.notStarted++;
+  });
+  b.total=cards.length;b.drillable=b.total-b.blocked;return b;
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function matchFilter(c,f){return(!f.topic||c.topic===f.topic)&&(!f.tag||(c.tag||"").split(",").indexOf(f.tag)>-1);}
+
+/* ============ local cache (first paint only; the store is the truth) ============ */
+const LS="patente-deck-v3";
+function restore(){try{const d=JSON.parse(localStorage.getItem(LS)||"null");if(d&&Array.isArray(d.cards))return{cards:d.cards,tests:d.tests||[]};}catch(e){}return{cards:[],tests:[]};}
+function cache(cards,tests){try{localStorage.setItem(LS,JSON.stringify({cards,tests}));}catch(e){}}
+const BOOT=restore();
+
+/* ============ storage adapters: claude.ai db  →  local server API  →  this browser only ============
+   subscribe(onCards,onTests,onStatus) returns an unsubscribe fn. onStatus("ok"|"error", err?) */
+function claudeStore(d){
+  return{kind:"live",
+    subscribe(onCards,onTests,onStatus){
+      const u1=d.collection("cards").onSnapshot(s=>{onCards(s.docs.map(x=>x.data()).filter(Boolean));onStatus("ok");},e=>onStatus("error",e));
+      const u2=d.collection("tests").onSnapshot(s=>onTests(s.docs.map(x=>x.data()).filter(Boolean)),()=>{});
+      return()=>{u1();u2();};
+    },
+    saveCard:c=>d.doc("cards/"+c.id).set(c),
+    saveTest:t=>d.doc("tests/"+t.id).set(t)};
+}
+function apiStore(){
+  const put=async(path,body)=>{
+    const r=await fetch(path,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error("server said HTTP "+r.status);
+  };
+  return{kind:"server",
+    subscribe(onCards,onTests,onStatus){
+      let alive=true,timer=null,ver=-1;
+      const tick=async()=>{
+        if(!alive)return;
+        if(document.hidden){timer=setTimeout(tick,4000);return;}
+        try{
+          const r=await fetch("/api/state?since="+ver,{cache:"no-store"});
+          if(!r.ok)throw new Error("HTTP "+r.status);
+          const j=await r.json();
+          if(j.version!==ver){ver=j.version;if(j.cards)onCards(j.cards);if(j.tests)onTests(j.tests);}
+          onStatus("ok");
+        }catch(e){onStatus("error",e);}
+        if(alive)timer=setTimeout(tick,2500);
+      };
+      tick();
+      return()=>{alive=false;clearTimeout(timer);};
+    },
+    saveCard:c=>put("/api/cards/"+encodeURIComponent(c.id),c),
+    saveTest:t=>put("/api/tests/"+encodeURIComponent(t.id),t)};
+}
+async function makeStore(){
+  if(typeof claude!=="undefined"&&claude.use){
+    try{const d=await claude.use("db");if(d)return claudeStore(d);}catch(e){}
+  }
+  if(/^https?:$/.test(location.protocol)){
+    try{const r=await fetch("/api/state",{cache:"no-store"});
+      if(r.ok){const j=await r.json();if(j&&typeof j.version==="number")return apiStore();}}catch(e){}
+  }
+  return null;
+}
+const LINK_LABEL={connecting:"connecting",live:"live · claude.ai",server:"live · local server",local:"this browser only",error:"connection lost"};
+
+/* ============ images ============ */
+function shrink(file){
+  return new Promise(res=>{
+    if(!file||!/^image\//.test(file.type))return res(null);
+    const r=new FileReader();
+    r.onerror=()=>res(null);
+    r.onload=()=>{
+      const im=new Image();
+      im.onerror=()=>res(null);
+      im.onload=()=>{
+        const max=480,sc=Math.min(1,max/im.width);
+        const cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
+        const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);
+        let q=.72,out=cv.toDataURL("image/jpeg",q);
+        while(out.length>150000&&q>.3){q-=.12;out=cv.toDataURL("image/jpeg",q);}
+        res(out.length>200000?null:out);
+      };
+      im.src=r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+function imageFromPaste(e){
+  const items=(e.clipboardData&&e.clipboardData.items)||[];
+  for(let i=0;i<items.length;i++)if(items[i].type&&items[i].type.indexOf("image/")===0)return items[i].getAsFile();
+  return null;
+}
+const hasFiles=e=>e.dataTransfer&&Array.prototype.some.call(e.dataTransfer.types||[],t=>t==="Files");
+
+/* ============ error boundary: a thrown error shows on screen, never a dead button ============ */
+class Boundary extends React.Component{
+  constructor(p){super(p);this.state={err:null};}
+  static getDerivedStateFromError(err){return{err};}
+  render(){
+    if(this.state.err){
+      const e=this.state.err;
+      return h("div.wrap",null,h("div.crash",null,
+        h("strong",null,"Something broke on this page"),
+        h("pre",null,String(e&&e.stack||e)),
+        h("button.btn",{onClick:()=>location.reload()},"Reload")));
+    }
+    return this.props.children;
+  }
+}
+
+/* ============ App ============ */
+function App(){
+  const [cards,setCards]=useState(BOOT.cards);
+  const [tests,setTests]=useState(BOOT.tests);
+  const [store,setStore]=useState(null);
+  const [link,setLink]=useState("connecting");
+  const [save,setSave]=useState("");
+  const [view,setView]=useState("drill");
+  const [toast,setToast]=useState(null);
+  const [round,setRound]=useState(0);
+  const [hint,setHint]=useState(()=>{try{return!localStorage.getItem("patente-hint-seen");}catch(e){return true;}});
+  const byId=useMemo(()=>{const m={};cards.forEach(c=>{if(c&&c.id)m[c.id]=c;});return m;},[cards]);
+
+  useEffect(()=>{cache(cards,tests);},[cards,tests]);
+  useEffect(()=>{if(!toast)return;const id=setTimeout(()=>setToast(null),2800);return()=>clearTimeout(id);},[toast]);
+  const say=useCallback((msg,warn)=>setToast({msg,warn,k:Date.now()}),[]);
+
+  useEffect(()=>{
+    const onErr=e=>say("Error: "+((e.reason&&e.reason.message)||e.message||"unknown"),true);
+    window.addEventListener("error",onErr);window.addEventListener("unhandledrejection",onErr);
+    return()=>{window.removeEventListener("error",onErr);window.removeEventListener("unhandledrejection",onErr);};
+  },[say]);
+
+  useEffect(()=>{
+    let alive=true,unsub=null;
+    (async()=>{
+      const s=await makeStore();
+      if(!alive)return;
+      if(!s){setLink("local");return;}
+      setStore(s);setLink(s.kind);
+      unsub=s.subscribe(
+        inc=>setCards(prev=>inc.length?inc:prev),
+        inc=>setTests(inc.slice().sort((a,b)=>(a.order||0)-(b.order||0))),
+        (st,e)=>setLink(st==="ok"?s.kind:"error"));
+    })();
+    return()=>{alive=false;if(unsub)unsub();};
+  },[]);
+
+  const saveCard=useCallback(async next=>{
+    setCards(cs=>cs.some(c=>c.id===next.id)?cs.map(c=>c.id===next.id?next:c):cs.concat([next]));
+    if(!store)return;
+    setSave("saving");
+    try{await store.saveCard(next);setSave("saved");}
+    catch(e){setSave("failed");say("Not saved: "+((e&&e.message)||e),true);}
+  },[store,say]);
+  const saveTest=useCallback(async t=>{
+    setTests(ts=>ts.filter(x=>x.id!==t.id).concat([t]).sort((a,b)=>(a.order||0)-(b.order||0)));
+    if(!store)return;
+    try{await store.saveTest(t);}catch(e){say("Test not saved: "+((e&&e.message)||e),true);}
+  },[store,say]);
+
+  const b=buckets(cards);
+  const recent=tests.slice(-3);
+  const avg=recent.length?recent.reduce((s,t)=>s+t.errors,0)/recent.length:null;
+  const ready=recent.length>=3&&recent.every(t=>t.errors<=2);
+  const n=b.drillable||1;
+  const due=b.dueToday+b.dueAgain;
+  const tabs=[["drill","Drill"],["fix","Fix"],["prog","Progress"],["add","Add"]];
+
+  return h("div.wrap",null,
+    h("header",null,
+      h("div",null,h("span.eyebrow",null,"Patente B · theory exam"),h("h1",null,"Revenge Round"),
+        h("div",{className:"status"+(link==="error"||save==="failed"?" bad":"")},LINK_LABEL[link]||link,save?" · "+save:"")),
+      h("div.gate",null,h("span.eyebrow",null,"last 3 tests"),h("b",null,avg===null?"—":avg.toFixed(1)+" errors"),
+        recent.length?(ready?"ready — 3 straight at ≤2":"pass threshold 3 · target ≤2"):"no tests logged yet")),
+    h("div.road",{"aria-hidden":"true"},
+      h("div.road-half",{style:{width:Math.round(100*(b.closed+b.rightToday*.5+b.dueToday*.5)/n)+"%"}}),
+      h("div.road-fill",{style:{width:Math.round(100*b.closed/n)+"%"}}),
+      h("div.road-dash")),
+    h("div.roadcap",null,
+      h("span",null,b.closed+" closed · ",h("b",null,b.rightToday+" right today"),due?" · "+due+" due":"",b.notStarted?" · "+b.notStarted+" not started":""),
+      h("span",null,b.blocked?b.blocked+" blocked — see Fix":"")),
+    hint?h("div.hintbar",null,
+      h("span",null,"How it works: a card ",h("b",null,"closes")," after two correct answers on two ",h("b",null,"different days"),". Cards you get right today come back tomorrow; get one wrong and it starts over."),
+      h("button.mini",{onClick:()=>{setHint(false);try{localStorage.setItem("patente-hint-seen","1");}catch(e){}}},"Got it")):null,
+    h("nav",{role:"tablist"},
+      tabs.map(([k,label])=>h("button",{key:k,role:"tab","aria-selected":String(view===k),onClick:()=>setView(k)},label,
+        k==="fix"&&b.blocked?h("span.cnt",null,b.blocked):null))),
+    h("main",null,
+      h(Drill,{visible:view==="drill",cards,byId,saveCard,say,round,goFix:()=>setView("fix")}),
+      h(Fix,{visible:view==="fix",cards,saveCard,say}),
+      h(Progress,{visible:view==="prog",cards,tests,b,avg}),
+      h(Add,{visible:view==="add",cards,tests,saveCard,saveTest,say,onDone:()=>{setRound(r=>r+1);setView("drill");}})),
+    toast&&h("div",{className:"toast"+(toast.warn?" warn":""),role:"status",key:toast.k},toast.msg));
+}
+
+/* ============ Drill ============ */
+function Drill({visible,cards,byId,saveCard,say,round,goFix}){
+  const [filter,setFilter]=useState({topic:null,tag:null});
+  const [queue,setQueue]=useState([]);
+  const [qi,setQi]=useState(0);
+  const [verdict,setVerdict]=useState(null);   // {id,pick,right,dup}
+  const [figName,setFigName]=useState("");
+  const [drop,setDrop]=useState(false);
+  const fileRef=useRef(null);
+  const started=useRef(false);
+
+  const start=useCallback(()=>{
+    setQueue(shuffle(cards.filter(c=>isDue(c)&&matchFilter(c,filter)).map(c=>c.id)));
+    setQi(0);setVerdict(null);
+  },[cards,filter]);
+
+  useEffect(()=>{ if(!started.current){ if(cards.length){started.current=true;start();} } },[cards.length,start]);
+  useEffect(()=>{ if(started.current)start(); },[filter,round]); // eslint-disable-line
+
+  const id=queue[qi],cur=id?byId[id]:null;
+  const finished=qi>=queue.length;
+  useEffect(()=>{ if(!finished&&id&&!cur)setQi(q=>q+1); },[finished,id,cur]);
+  useEffect(()=>{ setFigName(cur?(cur.figure||""):""); },[cur&&cur.id]); // eslint-disable-line
+  const showV=!!(verdict&&cur&&verdict.id===cur.id);
+
+  function answer(pick){
+    if(!cur||showV)return;
+    const t=today(),right=pick===cur.answer,d=days(cur);
+    const next=Object.assign({},cur,{seen:(cur.seen||0)+1,last:t});
+    let dup=false;
+    if(right){ if(d.indexOf(t)>-1)dup=true; else next.correctDays=d.concat([t]); }
+    else { next.wrong=(cur.wrong||0)+1; next.correctDays=[]; }
+    setVerdict({id:cur.id,pick,right,dup});
+    saveCard(next);
+  }
+  function next(){setQi(q=>q+1);setVerdict(null);}
+  async function attach(file){
+    if(!cur)return;
+    const d=await shrink(file);
+    if(!d){say("Image too large — crop it tighter",true);return;}
+    saveCard(Object.assign({},cur,{img:d}));say("Figure attached");
+  }
+  function flip(ans){
+    // the card's stored answer was mine, not confirmed; the user says SIDA disagrees
+    saveCard(Object.assign({},cur,{answer:ans,check:"sure",correctDays:[],wrong:0}));
+    setVerdict(null);say(cur.id+" now marked "+(ans==="V"?"VERO":"FALSO")+" — progress on it reset");
+  }
+
+  useEffect(()=>{
+    if(!visible)return;
+    const onKey=e=>{
+      if(e.metaKey||e.ctrlKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+      const k=e.key.toLowerCase();
+      if(k==="v")answer("V");else if(k==="f")answer("F");
+      else if((k==="enter"||k===" ")&&showV){e.preventDefault();next();}
+    };
+    const onPaste=e=>{const f=imageFromPaste(e);if(f&&cur){e.preventDefault();attach(f);}};
+    document.addEventListener("keydown",onKey);document.addEventListener("paste",onPaste);
+    return()=>{document.removeEventListener("keydown",onKey);document.removeEventListener("paste",onPaste);};
+  });
+
+  const open=cards.filter(isDue);
+  const tc={},gc={};
+  open.forEach(c=>{tc[c.topic]=(tc[c.topic]||0)+1;(c.tag||"").split(",").forEach(t=>{if(t&&t!=="?")gc[t]=(gc[t]||0)+1;});});
+  const chips=h("div.chips",null,
+    h("button.chip",{"aria-pressed":String(!filter.topic&&!filter.tag),onClick:()=>setFilter({topic:null,tag:null})},"all due",h("span.n",null,open.length)),
+    Object.keys(gc).sort().map(t=>h("button.chip",{key:"t"+t,"aria-pressed":String(filter.tag===t),title:TAGS[t]||t,onClick:()=>setFilter({topic:null,tag:t})},"tag "+t,h("span.n",null,gc[t]))),
+    Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([t,c])=>h("button.chip",{key:t,"aria-pressed":String(filter.topic===t),onClick:()=>setFilter({topic:t,tag:null})},t,h("span.n",null,c))));
+
+  let body;
+  if(!cards.length){
+    body=h("div.empty",null,h("strong",null,"Loading your deck…"),h("p",null,"If this stays, the page can't reach its data. Check the status line under the title."));
+  }else if(finished){
+    const bb=buckets(cards),left=cards.filter(c=>isDue(c)&&matchFilter(c,filter)).length;
+    body=h("div.empty",null,
+      h("strong",null,left?"Round finished":"Done for today"),
+      bb.rightToday?h("p",null,h("b",null,bb.rightToday+" right today."),
+        " Each needs one more correct answer on a different day to close."):null,
+      left?h("p",null,left+" still due today."):h("p",null,"Nothing else is due until tomorrow — cards you got right today are held back so you're not drilled on them twice in one day."),
+      bb.blocked?h("p.note",null,bb.blocked+" cards are blocked: nobody has set their correct answer yet, so they can't be drilled."):null,
+      h("div.nav-row",{style:{justifyContent:"center"}},
+        left?h("button.btn",{onClick:start},"Next round ("+left+")"):null,
+        bb.blocked?h("button.btn",{className:left?"ghost":"",onClick:goFix},"Fix "+bb.blocked+" blocked cards"):null,
+        h("button.btn.ghost",{onClick:()=>{setQueue(shuffle(cards.filter(c=>c.answer!=="?"&&matchFilter(c,filter)).map(c=>c.id)));setQi(0);setVerdict(null);}},"Review everything")));
+  }else if(cur){
+    const dn=days(cur).length,left=2-days(cur).length;
+    const bcls=p=>showV?" was"+(verdict.pick===p?(verdict.right?"-ok":"-no"):""):"";
+    body=h("div",{className:"card"+(showV?(verdict.right?" ok":" no"):"")+(drop?" dropzone":""),
+        onDragOver:e=>{if(hasFiles(e)){e.preventDefault();setDrop(true);}},onDragLeave:()=>setDrop(false),
+        onDrop:e=>{if(hasFiles(e)){e.preventDefault();setDrop(false);attach(e.dataTransfer.files[0]);}}},
+      h("div.meta",null,
+        h("span.id",null,cur.id),h("span.badge",null,cur.topic),
+        cur.tag&&cur.tag!=="?"?h("span.badge.tag",{title:TAGS[cur.tag]||cur.tag},cur.tag):null,
+        cur.check==="verify"?h("span.badge.ver",{title:"Answer set by Claude, not yet confirmed against SIDA"},"verify"):null,
+        h("span.streak",{title:dn+" of 2 days"},h("span",{className:"pip"+(dn>=1?" on":"")}),h("span",{className:"pip"+(dn>=2?" on":"")}))),
+      h("div.figwrap",null,
+        cur.figure?h("div.figname",null,"sign: "+cur.figure):null,
+        cur.img?h("img",{src:cur.img,alt:"Figure for "+cur.id}):null,
+        h("div.figtools",null,
+          h("button.mini",{onClick:()=>fileRef.current&&fileRef.current.click()},cur.img?"Replace image":"Add image"),
+          cur.img?h("button.mini",{onClick:()=>{const c=Object.assign({},cur);delete c.img;saveCard(c);}},"Remove"):null,
+          h("input",{type:"text",value:figName,onChange:e=>setFigName(e.target.value),placeholder:"What sign was it? e.g. divieto di sosta"}),
+          h("button.mini",{onClick:()=>{saveCard(Object.assign({},cur,{figure:figName.trim()}));say("Sign name saved");}},"Save")),
+        !cur.img?h("p.note",{style:{marginTop:6}},"Paste a screenshot (Cmd+V), drop one here, or use Add image."):null),
+      h("p.q",null,cur.question),
+      h("div.answers",null,
+        h("button",{className:"pick-v"+bcls("V"),disabled:showV,onClick:()=>answer("V")},"VERO",h("kbd",null,"V")),
+        h("button",{className:"pick-f"+bcls("F"),disabled:showV,onClick:()=>answer("F")},"FALSO",h("kbd",null,"F"))),
+      showV?h("div.verdict",null,
+        h("div.vhead",null,h("strong",null,verdict.right?"Correct":"Wrong"),
+          h("span.sub",null,verdict.right?(left<=0?"card closed":verdict.dup?"already counted today — come back tomorrow to close it":"one more day to close it")
+                                       :"the answer is "+cur.answer+" — streak reset")),
+        cur.rule?h("p.rule",{dangerouslySetInnerHTML:{__html:cur.rule}}):h("p.rule",{style:{color:"var(--ink-3)"}},"No rule written on this card yet."),
+        cur.check==="verify"?h("div.flip",null,
+          h("span.note",{style:{margin:0}},"This answer was set by Claude, not confirmed against SIDA. If SIDA says otherwise:"),
+          h("button.mini",{onClick:()=>flip("V")},"It's VERO"),h("button.mini",{onClick:()=>flip("F")},"It's FALSO"),
+          h("button.mini",{onClick:()=>{saveCard(Object.assign({},cur,{check:"sure"}));say("Marked confirmed");}},"Confirmed correct")):null):null,
+      h("div.nav-row",null,
+        showV?h("button.btn",{onClick:next},"Next ",h("kbd",{style:{opacity:.6}},"↵")):h("button.btn.ghost",{onClick:next},"Skip"),
+        h("span.note",{style:{margin:0}},(qi+1)+" / "+queue.length)),
+      h("input",{ref:fileRef,type:"file",accept:"image/*",hidden:true,onChange:e=>{const f=e.target.files&&e.target.files[0];if(f)attach(f);e.target.value="";}}));
+  }else{
+    body=h("div.empty",null,h("strong",null,"…"));
+  }
+  return h("section",{hidden:!visible,role:"tabpanel"},chips,body);
+}
+
+/* ============ Fix: blocked cards get their answer, figure and sign name here ============ */
+function Fix({visible,cards,saveCard,say}){
+  const blocked=cards.filter(c=>c.answer==="?");
+  const [picked,setPicked]=useState(null);
+  const target=blocked.find(c=>c.id===picked&&!c.img)||blocked.find(c=>!c.img)||null;
+  useEffect(()=>{
+    if(!visible)return;
+    const onPaste=e=>{const f=imageFromPaste(e);if(!f||!target)return;e.preventDefault();
+      shrink(f).then(d=>{if(!d){say("Image too large — crop it tighter",true);return;}saveCard(Object.assign({},target,{img:d}));say("Figure attached to "+target.id);});};
+    document.addEventListener("paste",onPaste);return()=>document.removeEventListener("paste",onPaste);
+  });
+  const byTopic={};blocked.forEach(c=>{byTopic[c.topic]=(byTopic[c.topic]||0)+1;});
+  return h("section",{hidden:!visible,role:"tabpanel"},
+    blocked.length?[
+      h("p.hint",{key:"i",style:{marginTop:0}},h("b",null,blocked.length+" cards can't be drilled yet")," because their correct answer isn't set — "+
+        Object.entries(byTopic).sort((a,b)=>b[1]-a[1]).map(([t,n])=>n+" "+t).join(", ")+". "+
+        "For each one: look at the figure (attach a screenshot, or name the sign), then press VERO or FALSO. It joins the drill immediately. "+
+        "Paste a screenshot anywhere and it lands on the highlighted card."),
+      ...blocked.map(c=>h(FixRow,{key:c.id,c,active:target&&target.id===c.id,onPick:()=>setPicked(c.id),saveCard,say}))
+    ]:h("div.empty",null,h("strong",null,"Nothing blocked"),h("p",null,"Every card in the deck has its answer set. New cards from the Add tab land here if you leave the answer on —.")));
+}
+function FixRow({c,active,onPick,saveCard,say}){
+  const [name,setName]=useState(c.figure||"");
+  useEffect(()=>{setName(c.figure||"");},[c.figure]);
+  const [drop,setDrop]=useState(false);
+  const fileRef=useRef(null);
+  async function attach(f){const d=await shrink(f);if(!d){say("Image too large — crop it tighter",true);return;}saveCard(Object.assign({},c,{img:d}));}
+  function setAns(a){
+    saveCard(Object.assign({},c,{answer:a,check:"sure",figure:name.trim()||c.figure||""}));
+    say(c.id+" unblocked — it's in the drill now");
+  }
+  return h("div",{className:"fixrow"+(active?" act":"")+(drop?" dropzone":""),onClick:onPick,
+      onDragOver:e=>{if(hasFiles(e)){e.preventDefault();setDrop(true);}},onDragLeave:()=>setDrop(false),
+      onDrop:e=>{if(hasFiles(e)){e.preventDefault();setDrop(false);attach(e.dataTransfer.files[0]);}}},
+    h("div.meta",null,h("span.id",null,c.id),h("span.badge",null,c.topic),
+      c.tag&&c.tag!=="?"?h("span.badge.tag",{title:TAGS[c.tag]||c.tag},c.tag):null),
+    c.img?h("img.fig",{src:c.img,alt:"Figure for "+c.id}):null,
+    c.figure?h("div.figname",null,"sign: "+c.figure):null,
+    h("p.q",null,c.question),
+    c.rule?h("p.rule",{dangerouslySetInnerHTML:{__html:c.rule}}):null,
+    h("div.figtools",null,
+      h("button.mini",{onClick:e=>{e.stopPropagation();fileRef.current&&fileRef.current.click();}},c.img?"Replace image":"Add image"),
+      c.img?h("button.mini",{onClick:e=>{e.stopPropagation();const x=Object.assign({},c);delete x.img;saveCard(x);}},"Remove"):null,
+      h("input",{type:"text",value:name,onChange:e=>setName(e.target.value),onClick:e=>e.stopPropagation(),placeholder:"What sign was it? e.g. divieto di sosta"}),
+      h("button.mini",{onClick:e=>{e.stopPropagation();saveCard(Object.assign({},c,{figure:name.trim()}));say("Sign name saved");}},"Save name")),
+    h("div.answers.small",null,
+      h("button.pick-v",{onClick:e=>{e.stopPropagation();setAns("V");}},"The answer is VERO"),
+      h("button.pick-f",{onClick:e=>{e.stopPropagation();setAns("F");}},"The answer is FALSO")),
+    h("input",{ref:fileRef,type:"file",accept:"image/*",hidden:true,onClick:e=>e.stopPropagation(),
+      onChange:e=>{const f=e.target.files&&e.target.files[0];if(f)attach(f);e.target.value="";}}));
+}
+
+/* ============ Progress ============ */
+function Progress({visible,cards,tests,b,avg}){
+  const all=tests.length?tests.reduce((s,t)=>s+t.errors,0)/tests.length:null;
+  const seg=(n,col)=>n?h("i",{key:col,style:{width:(100*n/(b.total||1))+"%",background:col}}):null;
+  const row=(n,col,label,desc)=>[h("span.n",{key:label+"n"},n),
+    h("span",{key:label},h("span.sw",{style:{background:col}}),label,desc?h("span.d",null,desc):null)];
+  const W=640,H=210,PL=34,PR=10,PT=14,PB=40;
+  let chart;
+  if(!tests.length)chart=h("p.note",{style:{margin:0}},"No tests logged yet. Add one from the Add tab.");
+  else{
+    const max=Math.max(6,...tests.map(t=>t.errors))+1,iw=W-PL-PR,ih=H-PT-PB;
+    const y=v=>PT+ih-(v/max)*ih,step=iw/tests.length,bw=Math.min(46,step*.62);
+    const grid=[];for(let v=0;v<=max;v+=Math.ceil(max/5))grid.push(
+      h("line",{key:"g"+v,x1:PL,y1:y(v),x2:W-PR,y2:y(v),stroke:"var(--line)"}),
+      h("text",{key:"t"+v,x:PL-8,y:y(v)+4,textAnchor:"end",fontSize:11,fill:"var(--ink-3)",fontFamily:"Archivo,sans-serif"},v));
+    const bars=tests.map((t,i)=>{const cx=PL+step*i+step/2,hh=Math.max(2,(t.errors/max)*ih);return h("g",{key:t.id},
+      h("rect",{x:cx-bw/2,y:PT+ih-hh,width:bw,height:hh,rx:1,fill:t.errors<=3?"var(--verde)":"var(--rosso)"}),
+      h("text",{x:cx,y:PT+ih-hh-6,textAnchor:"middle",fontSize:11.5,fontWeight:600,fill:"var(--ink-2)",fontFamily:"Archivo,sans-serif"},t.errors),
+      h("text",{x:cx,y:H-PB+17,textAnchor:"middle",fontSize:11,fill:"var(--ink-3)",fontFamily:"Archivo,sans-serif"},t.id));});
+    chart=h("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Errors per test with the pass threshold at 3"},grid,
+      h("line",{x1:PL,y1:y(3),x2:W-PR,y2:y(3),stroke:"var(--blu)",strokeWidth:1.5,strokeDasharray:"5 4"}),
+      h("text",{x:W-PR,y:y(3)-7,textAnchor:"end",fontSize:11,fontWeight:600,fill:"var(--blu)",fontFamily:"Archivo,sans-serif"},"threshold 3"),
+      bars,h("text",{x:PL,y:H-4,fontSize:10.5,fill:"var(--ink-3)",fontFamily:"Archivo,sans-serif",letterSpacing:".08em"},"TESTS IN ORDER TAKEN"));
+  }
+  const ans=cards.filter(c=>c.answer!=="?"),by={};
+  ans.forEach(c=>{const r=by[c.topic]||(by[c.topic]=[0,0]);r[1]++;if(isClosed(c))r[0]++;});
+  const miss=cards.filter(c=>(c.wrong||0)>0).sort((a,b)=>b.wrong-a.wrong).slice(0,6);
+  return h("section",{hidden:!visible,role:"tabpanel"},
+    h("div.sect",null,h("h2",null,"Where every card stands"),
+      h("div.funnel",null,
+        h("div.stack",null,seg(b.closed,"var(--verde)"),seg(b.rightToday,"var(--verde-half)"),seg(b.dueToday,"var(--blu)"),
+          seg(b.dueAgain,"var(--rosso)"),seg(b.notStarted,"var(--line-2)"),seg(b.blocked,"var(--giallo)")),
+        h("div.ladder",null,
+          h("span.sub",null,"Drillable — "+b.drillable+" cards"),
+          row(b.closed,"var(--verde)","Closed","right on two different days — learned"),
+          row(b.rightToday,"var(--verde-half)","Right today","one more correct answer tomorrow closes it"),
+          row(b.dueToday,"var(--blu)","Due today","right on an earlier day — drill it now to close"),
+          row(b.dueAgain,"var(--rosso)","Due again","answered wrong — back in the queue"),
+          row(b.notStarted,"var(--line-2)","Not started","never drilled"),
+          h("span.sub",null,"Not drillable"),
+          row(b.blocked,"var(--giallo)","Blocked","no VERO/FALSO set — fix them in the Fix tab"),
+          h("div.sum",null,h("span.n",null,b.total),h("span",null,"cards in the deck"))))),
+    h("div.grid2",null,
+      h("div.tile",null,h("div.k",null,"Last 3 tests"),h("div.v",null,avg===null?"—":avg.toFixed(1)+" errors"),h("div.d",null,"pass threshold 3 · target ≤2")),
+      h("div.tile",null,h("div.k",null,"All tests"),h("div.v",null,all===null?"—":all.toFixed(1)+" errors"),h("div.d",null,tests.length+" tests logged"))),
+    h("div.sect",null,h("h2",null,"Errors per test — pass threshold is 3"),h("div.chartwrap",null,chart)),
+    h("div.sect",null,h("h2",null,"By topic"),
+      h("table",null,h("thead",null,h("tr",null,h("th",null,"Topic"),h("th",null,"Closed"),h("th"))),
+        h("tbody",null,Object.entries(by).sort((a,c)=>(a[1][0]/a[1][1])-(c[1][0]/c[1][1])||c[1][1]-a[1][1]).map(([t,[c,n]])=>
+          h("tr",{key:t,className:c/n<.5?"weak":""},h("td",null,t),h("td.num",null,c+"/"+n),
+            h("td",null,h("div.bar",null,h("i",{style:{width:(100*c/n)+"%"}})))))))),
+    h("div.sect",null,h("h2",null,"Most missed"),
+      h("table",null,h("thead",null,h("tr",null,h("th",null,"Question"),h("th",null,"Times wrong"))),
+        h("tbody",null,miss.length?miss.map(c=>h("tr",{key:c.id},h("td",null,c.question.slice(0,74)+(c.question.length>74?"…":"")),h("td.num",null,c.wrong)))
+          :h("tr",null,h("td",{colSpan:2,className:"note"},"Nothing missed yet."))))));
+}
+
+/* ============ Add ============ */
+function Add({visible,cards,tests,saveCard,saveTest,say,onDone}){
+  const [testName,setTestName]=useState("");
+  const [raw,setRaw]=useState("");
+  const [pending,setPending]=useState([]);
+  const [manual,setManual]=useState(-1);
+  const [drop,setDrop]=useState(false);
+  const fileRef=useRef(null);
+  const target=useRef(-1);
+
+  function review(){
+    const seen=new Set(cards.map(c=>c.question.toLowerCase().slice(0,60)));
+    const rows=raw.split("\n").map(parseLine).filter(Boolean).map(r=>{
+      const key=r.question.toLowerCase().slice(0,60),dup=seen.has(key);seen.add(key);
+      return Object.assign({},r,{topic:classify(r.question),dup,fig:needsFig(r.question),img:null});
+    });
+    setPending(rows);setManual(-1);
+    if(!rows.length)say("Nothing to read — one question per line",true);
+  }
+  const nextNeedy=rows=>{let i=rows.findIndex(p=>!p.dup&&p.fig&&!p.img);if(i<0)i=rows.findIndex(p=>!p.dup&&!p.img);return i;};
+  const active=manual>-1&&pending[manual]&&!pending[manual].img?manual:nextNeedy(pending);
+  const setRow=(i,patch)=>setPending(ps=>ps.map((p,j)=>j===i?Object.assign({},p,patch):p));
+
+  async function distribute(files,forced){
+    const list=Array.prototype.slice.call(files).filter(f=>/^image\//.test(f.type));
+    if(!list.length)return;
+    let rows=pending,done=0;
+    for(const f of list){
+      const i=forced>-1&&rows[forced]&&!rows[forced].img?forced:nextNeedy(rows);
+      forced=-1;
+      if(i<0)break;
+      const d=await shrink(f);
+      if(d){rows=rows.map((p,j)=>j===i?Object.assign({},p,{img:d}):p);done++;}
+    }
+    setPending(rows);setManual(-1);
+    say(done?done+" image"+(done>1?"s":"")+" attached":"No rows left needing an image",!done);
+  }
+
+  useEffect(()=>{
+    if(!visible)return;
+    const onPaste=e=>{const f=imageFromPaste(e);if(!f||!pending.length)return;e.preventDefault();distribute([f],active);};
+    document.addEventListener("paste",onPaste);return()=>document.removeEventListener("paste",onPaste);
+  });
+
+  async function commit(){
+    const name=testName.trim().toUpperCase();
+    if(!name){say("Give the test a name first",true);return;}
+    const fresh=pending.filter(p=>!p.dup);
+    if(!fresh.length){say("Nothing new to add",true);return;}
+    const ids=new Set(cards.map(c=>c.id));let n=0;
+    const made=fresh.map(p=>{let id;do{n++;id=name+"-"+n;}while(ids.has(id));ids.add(id);
+      const o={id,test:name,topic:p.topic,tag:p.tag,answer:p.answer,check:p.answer==="?"?"verify":"sure",question:p.question,
+        rule:p.note?"Your note: "+escHtml(p.note):"",figure:"",correctDays:[],wrong:0,seen:0};
+      if(p.img)o.img=p.img;return o;});
+    for(const c of made)await saveCard(c);
+    await saveTest({id:name,date:today(),errors:pending.length,order:tests.length});
+    const blockedNow=made.filter(c=>c.answer==="?").length;
+    setTestName("");setRaw("");setPending([]);setManual(-1);
+    say(made.length+" cards added to "+name+(blockedNow?" — "+blockedNow+" need an answer in Fix":""));onDone();
+  }
+
+  const fresh=pending.filter(p=>!p.dup),needing=pending.filter(p=>!p.dup&&!p.img).length;
+  return h("section",{hidden:!visible,role:"tabpanel"},
+    h("label.fld",null,h("span.k",null,"Test name"),h("input",{type:"text",value:testName,onChange:e=>setTestName(e.target.value),placeholder:"C17",autoComplete:"off"})),
+    h("label.fld",null,h("span.k",null,"Paste your errors — one per line"),
+      h("textarea",{value:raw,onChange:e=>setRaw(e.target.value),spellCheck:false,
+        placeholder:"La fermata è consentita davanti ai cassonetti dei rifiuti urbani\nIl poggiatesta è utile per rilassare la muscolatura"})),
+    h("p.hint",null,"Paste the question text straight from SIDA. In the next step you set the ",h("b",null,"tag"),", ",h("b",null,"topic")," and ",h("b",null,"answer"),
+      " per row, and attach screenshots. If you already write ",h("code",null,"K - question")," in your log, that pre-fills the tag."),
+    h("div.nav-row",null,h("button.btn.ghost",{onClick:review},"Review"),fresh.length?h("button.btn",{onClick:commit},"Add to deck ("+fresh.length+")"):null),
+    pending.length?h("div",{style:{marginTop:16}},
+      h("div.bulk",null,
+        h("button.mini",{onClick:()=>{target.current=-1;fileRef.current&&fileRef.current.click();}},"Add images for all — pick several at once"),
+        h("span.note",{style:{margin:0}},needing+" row"+(needing===1?"":"s")+" without an image")),
+      h("div",{className:"revlist"+(drop?" dropzone":""),
+          onDragOver:e=>{if(hasFiles(e)){e.preventDefault();setDrop(true);}},onDragLeave:()=>setDrop(false),
+          onDrop:e=>{if(hasFiles(e)){e.preventDefault();setDrop(false);distribute(e.dataTransfer.files,-1);}}},
+        pending.map((p,i)=>h("div",{key:i,className:"rev"+(p.dup?" dup":"")+(i===active?" act":""),onClick:()=>setManual(i)},
+          h("div.txt",null,p.question),
+          p.img?h("img.thumb",{src:p.img,alt:"Figure"}):null,
+          h("div.ctl",null,
+            h("span.lab",null,"tag"),h("select",{value:p.tag,onChange:e=>setRow(i,{tag:e.target.value})},TAGOPTS.map(t=>h("option",{key:t,value:t},t==="?"?"—":t))),
+            h("span.lab",null,"topic"),h("select",{value:p.topic,onChange:e=>setRow(i,{topic:e.target.value})},TOPICLIST.map(t=>h("option",{key:t,value:t},t))),
+            h("span.lab",null,"answer"),h("select",{value:p.answer,onChange:e=>setRow(i,{answer:e.target.value})},
+              h("option",{value:"?"},"—"),h("option",{value:"V"},"VERO"),h("option",{value:"F"},"FALSO")),
+            h("button.mini",{onClick:e=>{e.stopPropagation();target.current=i;fileRef.current&&fileRef.current.click();}},p.img?"Replace image":"Add image"),
+            p.img?h("button.mini",{onClick:e=>{e.stopPropagation();setRow(i,{img:null});}},"Remove"):null,
+            p.dup?h("span.fig",null,"already in deck"):(p.fig&&!p.img)?h("span.fig",null,"needs figure"):null)))),
+      h("p.note",null,fresh.length+" new"+(pending.length-fresh.length?", "+(pending.length-fresh.length)+" already in the deck (skipped)":"")+
+        ". Paste screenshots one after another (Cmd+V) — each lands on the highlighted row. Or drag a batch of files onto the list. Rows left on — for the answer go to the Fix tab."),
+      h("input",{ref:fileRef,type:"file",accept:"image/*",multiple:true,hidden:true,
+        onChange:e=>{const fs=e.target.files;if(fs&&fs.length)distribute(fs,target.current);e.target.value="";}})):null);
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(h(Boundary,null,h(App)));
+</script>
