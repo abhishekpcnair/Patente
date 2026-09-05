@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Patente Revenge Round — local server. No dependencies.
+
+    python3 server.py            # http://localhost:8765
+    python3 server.py --port 9000
+
+Serves the page and a tiny JSON API backed by data/db.json.
+Reachable from your phone on the same Wi-Fi at http://<this-mac's-ip>:8765
+"""
+import json, os, sys, socket, threading, tempfile
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from urllib.parse import urlparse, parse_qs, unquote
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PAGE = os.path.join(HERE, "patente-web.html")
+DATA = os.path.join(HERE, "data", "db.json")
+LOCK = threading.Lock()
+
+# The page is authored in the claude.ai artifact format (no <html>/<head>),
+# so wrap it the same way the artifact viewer does.
+SHELL_HEAD = ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+              "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+              "<style>body{margin:0;font:14px system-ui,sans-serif;background:#F1F3F1;color-scheme:light dark}"
+              "img{max-width:100%}[hidden]{display:none!important}</style></head><body>")
+SHELL_TAIL = "</body></html>"
+
+
+def load():
+    if not os.path.exists(DATA):
+        return {"version": 1, "cards": {}, "tests": {}}
+    with open(DATA, encoding="utf-8") as fh:
+        d = json.load(fh)
+    d.setdefault("version", 1); d.setdefault("cards", {}); d.setdefault("tests", {})
+    return d
+
+
+def save(state):
+    os.makedirs(os.path.dirname(DATA), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(DATA), suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(state, fh, ensure_ascii=False, indent=1)
+    os.replace(tmp, DATA)          # atomic: a crash mid-write never corrupts db.json
+
+
+STATE = load()
+
+
+def snapshot(since=None):
+    with LOCK:
+        if since is not None and since == STATE["version"]:
+            return {"version": STATE["version"]}
+        return {"version": STATE["version"],
+                "cards": list(STATE["cards"].values()),
+                "tests": list(STATE["tests"].values())}
+
+
+def upsert(kind, doc_id, body):
+    with LOCK:
+        body = dict(body); body["id"] = doc_id
+        STATE[kind][doc_id] = body
+        STATE["version"] += 1
+        save(STATE)
+        return STATE["version"]
+
+
+def remove(kind, doc_id):
+    with LOCK:
+        existed = STATE[kind].pop(doc_id, None) is not None
+        if existed:
+            STATE["version"] += 1
+            save(STATE)
+        return existed
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "patente/1"
+
+    def _json(self, code, obj):
+        raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _html(self, body):
+        raw = (SHELL_HEAD + body + SHELL_TAIL).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
+
+    def do_GET(self):
+        u = urlparse(self.path); p = u.path.rstrip("/") or "/"
+        if p in ("/", "/index.html"):
+            with open(PAGE, encoding="utf-8") as fh:
+                return self._html(fh.read())
+        if p == "/api/state":
+            q = parse_qs(u.query); since = q.get("since", [None])[0]
+            try: since = int(since) if since is not None else None
+            except ValueError: since = None
+            return self._json(200, snapshot(since))
+        if p == "/api/cards":  return self._json(200, snapshot()["cards"])
+        if p == "/api/tests":  return self._json(200, snapshot()["tests"])
+        if p == "/health":     return self._json(200, {"ok": True, "version": STATE["version"]})
+        self._json(404, {"error": "not found"})
+
+    def do_PUT(self):
+        parts = self.path.split("?")[0].strip("/").split("/")
+        if len(parts) == 3 and parts[0] == "api" and parts[1] in ("cards", "tests"):
+            try:
+                body = self._body()
+            except Exception as e:
+                return self._json(400, {"error": "bad json: %s" % e})
+            if not isinstance(body, dict):
+                return self._json(400, {"error": "document must be an object"})
+            return self._json(200, {"version": upsert(parts[1], unquote(parts[2]), body)})
+        self._json(404, {"error": "not found"})
+
+    def do_DELETE(self):
+        parts = self.path.split("?")[0].strip("/").split("/")
+        if len(parts) == 3 and parts[0] == "api" and parts[1] in ("cards", "tests"):
+            return self._json(200, {"deleted": remove(parts[1], unquote(parts[2]))})
+        self._json(404, {"error": "not found"})
+
+    def log_message(self, fmt, *args):   # keep the terminal quiet except for errors
+        if args and str(args[1]).startswith(("4", "5")):
+            sys.stderr.write("%s %s\n" % (self.address_string(), fmt % args))
+
+
+def lan_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(("10.255.255.255", 1))
+        ip = s.getsockname()[0]; s.close(); return ip
+    except Exception:
+        return None
+
+
+if __name__ == "__main__":
+    port = 8765
+    if "--port" in sys.argv:
+        port = int(sys.argv[sys.argv.index("--port") + 1])
+    srv = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    ip = lan_ip()
+    print("Patente Revenge Round")
+    print("  this computer : http://localhost:%d" % port)
+    if ip: print("  phone (same Wi-Fi): http://%s:%d" % (ip, port))
+    print("  data          : %s   (%d cards, %d tests)" % (DATA, len(STATE["cards"]), len(STATE["tests"])))
+    print("  stop with Ctrl-C")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\nstopped")

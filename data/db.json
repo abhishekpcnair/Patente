@@ -1,0 +1,666 @@
+{
+ "version": 1,
+ "cards": {
+  "E12-2": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "E12-2",
+   "question": "In presenza del segnale raffigurato è necessario tenere saldamente il volante, per controllare possibili sbandamenti",
+   "rule": "<b>Needs the figure.</b> <i>saldamente</i> = firmly.",
+   "seen": 0,
+   "tag": "L",
+   "test": "E12",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "C16-2": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "C16-2",
+   "question": "In presenza del segnale raffigurato si deve circolare il più possibile vicino alla striscia bianca che separa i sensi di marcia",
+   "rule": "<b>Needs the figure.</b> ",
+   "seen": 0,
+   "tag": "D",
+   "test": "C16",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "E5-4": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "E5-4",
+   "question": "In presenza del segnale raffigurato è consentito il transito di una macchina agricola alta 3,50 metri",
+   "rule": "<b>Needs the figure.</b> Read the number on the sign: the value shown is the maximum permitted height, load included.",
+   "seen": 0,
+   "tag": "D",
+   "test": "E5",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "E5-5": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "E5-5",
+   "question": "Il pannello integrativo raffigurato indica la presenza di cantieri stradali con escavatori e pale meccaniche in azione",
+   "rule": "<b>Needs the figure.</b> Supplementary panels aren't limited to snowploughs.",
+   "seen": 0,
+   "tag": "D",
+   "test": "E5",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "D6-1": {
+   "answer": "V",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "D6-1",
+   "last": "2026-09-05",
+   "question": "La corsia è limitata da strisce continue o discontinue",
+   "rule": "<i>limitata</i> = <b>bounded / delimited</b>, not 'restricted'. Lanes are bounded by longitudinal lines.",
+   "seen": 3,
+   "tag": "L",
+   "test": "D6",
+   "topic": "lanes",
+   "wrong": 0
+  },
+  "D15-1": {
+   "answer": "F",
+   "check": "sure",
+   "correctDays": [],
+   "figure": "",
+   "id": "D15-1",
+   "question": "In presenza del segnale raffigurato e del semaforo a tre luci dobbiamo dare la precedenza se il semaforo è spento e l'agente del traffico ci ordina di passare",
+   "rule": "<b>Hierarchy: officer &gt; traffic light &gt; vertical signs &gt; general rules.</b> The officer said go, so you go. A dead traffic light falls back to the signs.",
+   "seen": 0,
+   "tag": "L",
+   "test": "D15",
+   "topic": "right of way",
+   "wrong": 0
+  },
+  "C16-3": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "C16-3",
+   "question": "Quando è accesa la luce verde del semaforo in figura si deve proseguire diritto",
+   "rule": "<b>Needs the figure.</b> Attach the traffic-light figure to this card.",
+   "seen": 0,
+   "tag": "D",
+   "test": "C16",
+   "topic": "traffic lights",
+   "wrong": 0
+  },
+  "E12-3": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "E12-3",
+   "question": "Il vigile disposto con le braccia ad angolo retto come in figura vieta il passaggio ai veicoli che arrivano dalla sua sinistra",
+   "rule": "<b>Officer's arm positions.</b> Arms extended horizontally: stop for traffic facing their chest and their back, go for traffic from the sides. Arm raised vertically: stop for everyone. Arm straight ahead: stop for traffic in front.",
+   "seen": 0,
+   "tag": "R",
+   "test": "E12",
+   "topic": "right of way",
+   "wrong": 0
+  },
+  "E12-4": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "E12-4",
+   "question": "Il segnale raffigurato è posto all'inizio di un percorso riservato agli animali da soma",
+   "rule": "<b>Needs the figure.</b> <i>animali da soma</i> = pack animals (<i>da tiro</i> = draught, <i>da sella</i> = riding).",
+   "seen": 0,
+   "tag": "K,L",
+   "test": "E12",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "D14-2": {
+   "answer": "F",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "D14-2",
+   "question": "La striscia bianca laterale discontinua separa la carreggiata dalla corsia di emergenza",
+   "rule": "The <b>continuous</b> edge line separates the carriageway from the <i>corsia di emergenza</i>. A <b>broken</b> edge line signals something joining or leaving — accel/decel lane, junction, driveway.",
+   "seen": 0,
+   "tag": "D",
+   "test": "D14",
+   "topic": "road markings",
+   "wrong": 0
+  },
+  "C16-4": {
+   "answer": "F",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "C16-4",
+   "last": "2026-09-05",
+   "question": "Durante la sosta il conducente che lascia il veicolo su strada in salita, deve avere cura di inserire la quarta marcia",
+   "rule": "<b>First gear uphill, reverse downhill</b>, plus handbrake and wheels turned. Not 'any gear' — a specific one.",
+   "seen": 2,
+   "tag": "D",
+   "test": "C16",
+   "topic": "stopping & parking",
+   "wrong": 0
+  },
+  "D15-6": {
+   "answer": "F",
+   "check": "sure",
+   "correctDays": [],
+   "figure": "",
+   "id": "D15-6",
+   "question": "Nel caso in cui la sosta è espressamente vietata da una norma del codice della strada, l'osservanza di tale divieto è comunque condizionata dalla presenza di cartelli segnaletici",
+   "rule": "If the <b>law</b> forbids it, no sign is needed. <i>comunque condizionata da</i> = still dependent on — and it isn't. A legal prohibition never requires a sign to be valid.",
+   "seen": 0,
+   "tag": "L",
+   "test": "D15",
+   "topic": "general rules",
+   "wrong": 0
+  },
+  "E5-2": {
+   "answer": "F",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "E5-2",
+   "last": "2026-09-05",
+   "question": "Nella strada rappresentata, la corsia centrale è a doppio senso di circolazione",
+   "rule": "A <b>corsia</b> (lane) is never two-way. A <b>carreggiata</b> (carriageway) can be.",
+   "seen": 1,
+   "tag": "C",
+   "test": "E5",
+   "topic": "lanes",
+   "wrong": 0
+  },
+  "D6-6": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "D6-6",
+   "question": "Il segnale raffigurato consente il transito agli autobus",
+   "rule": "<b>Needs the figure.</b> ",
+   "seen": 0,
+   "tag": "R",
+   "test": "D6",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "E11-1": {
+   "answer": "V",
+   "check": "sure",
+   "correctDays": [],
+   "figure": "",
+   "id": "E11-1",
+   "question": "I delineatori raffigurati sono dei segnali complementari",
+   "rule": "Edge and curve delineators (<i>delineatori</i>) are the textbook <b>segnali complementari</b> — Art. 42.",
+   "seen": 0,
+   "tag": "K",
+   "test": "E11",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "E5-3": {
+   "answer": "F",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "E5-3",
+   "last": "2026-09-05",
+   "question": "La patente di categoria A1 abilita alla guida di tutti i motocicli di cilindrata fino a 125 cm3",
+   "rule": "A1 = up to 125 cm³ <b>AND</b> max 11 kW <b>AND</b> power/weight ≤ 0.1 kW/kg. The power cap is what the sentence leaves out. When a licence question gives only one number, suspect a missing second condition.",
+   "seen": 2,
+   "tag": "K",
+   "test": "E5",
+   "topic": "licences",
+   "wrong": 0
+  },
+  "C16-5": {
+   "answer": "F",
+   "check": "verify",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "C16-5",
+   "last": "2026-09-05",
+   "question": "Se un infortunato della strada ha avuto un trauma della gabbia toracica, bisogna farlo stare alzato, per diminuire la fuoriuscita di sangue",
+   "rule": "Chest trauma → <b>semi-seated</b> position, and the reason is <b>to help breathing</b>, not to reduce blood loss. When a first-aid question gives an action <b>plus a reason</b>, check the reason separately — the action can be right and the reason wrong.",
+   "seen": 1,
+   "tag": "L",
+   "test": "C16",
+   "topic": "first aid",
+   "wrong": 0
+  },
+  "D14-3": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "D14-3",
+   "question": "Il segnale raffigurato indica l'inizio del senso unico di circolazione",
+   "rule": "<b>Needs the figure.</b> You already know one-way is a rectangle. Apply Rule 1: don't change your answer unless you can name the rule.",
+   "seen": 0,
+   "tag": "D",
+   "test": "D14",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "E12-5": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "E12-5",
+   "question": "Il segnale raffigurato si può trovare all'interno di un segnale di direzione o di bivio stradale",
+   "rule": "<b>Needs the figure.</b> <i>bivio</i> = fork in the road.",
+   "seen": 0,
+   "tag": "K,L",
+   "test": "E12",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "D6-4": {
+   "answer": "F",
+   "check": "sure",
+   "correctDays": [],
+   "figure": "",
+   "id": "D6-4",
+   "question": "In presenza del segnale raffigurato è vietato il sorpasso",
+   "rule": "The sign was <b>strada dissestata</b> (broken surface), not a <i>dosso</i>. The overtaking ban follows <b>limited visibility</b> (dosso, curva) — not a bad surface (dissestata, cunetta). Ask: can I see what's coming?",
+   "seen": 0,
+   "tag": "K",
+   "test": "D6",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "E11-3": {
+   "answer": "V",
+   "check": "verify",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "E11-3",
+   "last": "2026-09-05",
+   "question": "La fermata è consentita davanti ai cassonetti dei rifiuti urbani",
+   "rule": "<i>Fermata</i> (brief, driver stays with the car) yes — <i>sosta</i> (parking) no. The whole question turns on <b>which noun it used</b>.",
+   "seen": 1,
+   "tag": "K",
+   "test": "E11",
+   "topic": "stopping & parking",
+   "wrong": 0
+  },
+  "C16-6": {
+   "answer": "V",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "C16-6",
+   "last": "2026-09-05",
+   "question": "In presenza di apposito segnale, il limite massimo di velocità consentito può essere di 150 km/h su tratti di autostrade con particolari caratteristiche",
+   "rule": "130 is the general limit. <b>150 is the signposted exception</b>, on motorways with three lanes plus a hard shoulder and safe traffic-monitoring systems.",
+   "seen": 1,
+   "tag": "K",
+   "test": "C16",
+   "topic": "speed",
+   "wrong": 0
+  },
+  "D15-4": {
+   "answer": "F",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "D15-4",
+   "last": "2026-09-05",
+   "question": "Il poggiatesta è particolarmente utile per rilassare la muscolatura durante la guida",
+   "rule": "The head restraint protects the cervical spine from <b>whiplash</b> in rear-end collisions. It is not a comfort feature.",
+   "seen": 2,
+   "tag": "D",
+   "test": "D15",
+   "topic": "equipment",
+   "wrong": 0
+  },
+  "E12-6": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "E12-6",
+   "question": "Il segnale raffigurato vieta il transito ai veicoli senza motore",
+   "rule": "<b>Needs the figure.</b> ",
+   "seen": 0,
+   "tag": "R",
+   "test": "E12",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "E12-7": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "E12-7",
+   "question": "Nell'incrocio rappresentato in figura il veicolo B non deve dare la precedenza al veicolo E",
+   "rule": "<b>Needs the figure.</b> Attach a screenshot of the junction to this card.",
+   "seen": 0,
+   "tag": "K",
+   "test": "E12",
+   "topic": "right of way",
+   "wrong": 0
+  },
+  "D14-1": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "D14-1",
+   "question": "Il segnale raffigurato indica che la strada che si incrocia è a senso unico verso sinistra",
+   "rule": "<b>Needs the figure.</b> One-way (<i>senso unico parallelo</i>) = blue <b>rectangle</b>, information. Compulsory direction = blue <b>circle</b>, obligation. No entry = red <b>circle</b>.",
+   "seen": 0,
+   "tag": "D",
+   "test": "D14",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "C16-7": {
+   "answer": "V",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "C16-7",
+   "question": "L'A.B.S. consente di correggere la traiettoria del veicolo anche durante una frenata di emergenza",
+   "rule": "<i>correggere la traiettoria</i> = <b>keep your line</b>. That is exactly what ABS does: the wheels don't lock, so you keep steering while braking hard.",
+   "seen": 1,
+   "tag": "L",
+   "test": "C16",
+   "topic": "equipment",
+   "wrong": 0
+  },
+  "D15-5": {
+   "answer": "F",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "D15-5",
+   "question": "Un'autovettura per poter circolare deve avere la polizza assicurativa del tipo \"kasko\"",
+   "rule": "Only <b>RCA</b> (third-party liability) is compulsory. <i>Kasko</i> is optional own-damage cover.",
+   "seen": 1,
+   "tag": "K",
+   "test": "D15",
+   "topic": "documents & insurance",
+   "wrong": 0
+  },
+  "D6-5": {
+   "answer": "F",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "D6-5",
+   "question": "Allorché di notte, su strada extraurbana, incrociamo un veicolo con fari a luce abbagliante accesi, occorre procedere a nostra volta con i fari abbaglianti, per veder meglio la strada",
+   "rule": "Always switch to <b>anabbaglianti</b> when meeting oncoming traffic, even if the other driver keeps their high beams on. <i>Allorché</i> = when.",
+   "seen": 1,
+   "tag": "K",
+   "test": "D6",
+   "topic": "lights",
+   "wrong": 0
+  },
+  "E11-2": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "E11-2",
+   "question": "Secondo le norme di precedenza nell'incrocio rappresentato in figura il veicolo L deve attendere il transito del veicolo R",
+   "rule": "<b>Needs the figure.</b> Attach a screenshot to this card so you can answer it.",
+   "seen": 0,
+   "tag": "D",
+   "test": "E11",
+   "topic": "right of way",
+   "wrong": 0
+  },
+  "E5-1": {
+   "answer": "F",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "E5-1",
+   "question": "Ai fini della circolazione i quadricicli leggeri sono assimilati ai motocicli",
+   "rule": "Light quadricycles are treated as <b>ciclomotori</b> (mopeds), not motorcycles. <i>assimilati a</i> = legally treated as, not merely 'similar to'.",
+   "seen": 1,
+   "tag": "L",
+   "test": "E5",
+   "topic": "vehicle classes",
+   "wrong": 0
+  },
+  "E11-5": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "E11-5",
+   "question": "Il segnale raffigurato è un segnale di indicazione",
+   "rule": "<b>Needs the figure.</b> Shape tells you the family before you read anything: rectangle = <i>indicazione</i>.",
+   "seen": 0,
+   "tag": "K",
+   "test": "E11",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "D6-2": {
+   "answer": "V",
+   "check": "sure",
+   "correctDays": [],
+   "figure": "divieto di sosta",
+   "id": "D6-2",
+   "question": "[divieto di sosta] Il segnale raffigurato cessa di validità dopo il primo incrocio, se non ripetuto",
+   "rule": "Applies to <b>divieto di sosta, di fermata, di sorpasso</b> and <b>speed limits</b>: they expire at the first junction unless repeated. High-frequency question — learn it as a sentence.",
+   "seen": 1,
+   "tag": "K",
+   "test": "D6",
+   "topic": "signs",
+   "wrong": 1
+  },
+  "E5-6": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "E5-6",
+   "question": "Il segnale raffigurato indica agli autocarri la direzione per il centro cittadino",
+   "rule": "<b>Needs the figure.</b> ",
+   "seen": 0,
+   "tag": "D",
+   "test": "E5",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "D15-2": {
+   "answer": "V",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "D15-2",
+   "question": "In un secondo, si percorrono circa m 42 se si viaggia a 150 km/h",
+   "rule": "km/h ÷ 3.6 = m/s. 150 ÷ 3.6 = 41.7 ≈ <b>42 m</b>. Worth memorising: 36→10, 72→20, 90→25, 108→30, 130→36, 150→42.",
+   "seen": 1,
+   "tag": "K",
+   "test": "D15",
+   "topic": "speed",
+   "wrong": 0
+  },
+  "E12-1": {
+   "answer": "V",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "E12-1",
+   "question": "La corsia può essere destinata al rallentamento dei veicoli in uscita dalle autostrade",
+   "rule": "<i>Corsia di decelerazione</i> = for vehicles <b>leaving</b>. <i>Corsia di accelerazione</i> = for those entering.",
+   "seen": 1,
+   "tag": "L",
+   "test": "E12",
+   "topic": "lanes",
+   "wrong": 0
+  },
+  "D15-3": {
+   "answer": "F",
+   "check": "verify",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "D15-3",
+   "question": "Qualora la linea di margine della carreggiata sia continua, non è consentito effettuare l'inversione di marcia",
+   "rule": "<b>margine</b> = the lateral edge line. <b>mezzeria</b> = the centre line. U-turns are governed by the centre line, not the edge. <i>Qualora</i> = if.",
+   "seen": 1,
+   "tag": "D,K",
+   "test": "D15",
+   "topic": "road markings",
+   "wrong": 0
+  },
+  "C16-1": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "C16-1",
+   "question": "Il segnale raffigurato preannuncia l'incrocio con una strada senza diritto di precedenza",
+   "rule": "<b>Needs the figure.</b> <i>senza diritto di precedenza</i> = does not have right of way.",
+   "seen": 0,
+   "tag": "R",
+   "test": "C16",
+   "topic": "signs",
+   "wrong": 0
+  },
+  "E11-4": {
+   "answer": "F",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "E11-4",
+   "question": "La patente di categoria BE abilita a condurre autotreni composti da un autoveicolo di massa massima autorizzata fino a 3.500 chilogrammi che traina un rimorchio di massa superiore a 3.500 chilogrammi",
+   "rule": "BE = trailer over 750 kg and <b>up to</b> 3,500 kg. Not above it.",
+   "seen": 1,
+   "tag": "K",
+   "test": "E11",
+   "topic": "licences",
+   "wrong": 0
+  },
+  "D6-3": {
+   "answer": "V",
+   "check": "sure",
+   "correctDays": [
+    "2026-09-05"
+   ],
+   "figure": "",
+   "id": "D6-3",
+   "last": "2026-09-05",
+   "question": "Il conducente di un veicolo non può pretendere di passare per primo quando sorge il dubbio che non gli venga concessa la precedenza",
+   "rule": "<i>pretendere</i> = to <b>insist</b>, not 'to pretend'. Any statement requiring prudence, or yielding when in doubt, is <b>TRUE</b>. The code never rewards insisting on your rights.",
+   "seen": 2,
+   "tag": "K",
+   "test": "D6",
+   "topic": "right of way",
+   "wrong": 1
+  },
+  "E5-7": {
+   "answer": "?",
+   "check": "verify",
+   "correctDays": [],
+   "figure": "",
+   "id": "E5-7",
+   "question": "Il segnale raffigurato prescrive di procedere a velocità particolarmente moderata",
+   "rule": "<b>Needs the figure.</b> <i>Velocità particolarmente moderata</i> is required at specific points — junctions, crossings, school exits, narrow roads, poor visibility — not as a blanket rule.",
+   "seen": 0,
+   "tag": "K",
+   "test": "E5",
+   "topic": "signs",
+   "wrong": 0
+  }
+ },
+ "tests": {
+  "E12": {
+   "date": "2026-09-02",
+   "errors": 7,
+   "id": "E12",
+   "order": 1
+  },
+  "E5": {
+   "date": "2026-09-03",
+   "errors": 7,
+   "id": "E5",
+   "order": 2
+  },
+  "D6": {
+   "date": "2026-09-03",
+   "errors": 6,
+   "id": "D6",
+   "order": 3
+  },
+  "D15": {
+   "date": "2026-09-05",
+   "errors": 7,
+   "id": "D15",
+   "order": 6
+  },
+  "E11": {
+   "date": "2026-09-01",
+   "errors": 5,
+   "id": "E11",
+   "order": 0
+  },
+  "D14": {
+   "date": "2026-09-03",
+   "errors": 9,
+   "id": "D14",
+   "order": 4
+  },
+  "C16": {
+   "date": "2026-09-05",
+   "errors": 7,
+   "id": "C16",
+   "order": 5
+  }
+ }
+}
