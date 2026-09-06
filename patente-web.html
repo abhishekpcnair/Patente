@@ -379,6 +379,8 @@ async function makeStore(){
   }
   return null;
 }
+const isChapter=t=>/^CH[-_ ]/i.test(t.id||"");
+const examTests=ts=>ts.filter(t=>!isChapter(t));
 const LINK_LABEL={connecting:"connecting",live:"live · claude.ai",server:"live · local server",local:"this browser only",error:"connection lost"};
 
 /* ============ images ============ */
@@ -484,7 +486,7 @@ function App(){
   },[store,say]);
 
   const b=buckets(cards);
-  const recent=tests.slice(-3);
+  const recent=examTests(tests).slice(-3);
   const avg=recent.length?recent.reduce((s,t)=>s+t.errors,0)/recent.length:null;
   const ready=recent.length>=3&&recent.every(t=>t.errors<=2);
   const n=b.drillable||1;
@@ -495,7 +497,7 @@ function App(){
     h("header",null,
       h("div",null,h("span.eyebrow",null,"Patente B · theory exam"),h("h1",null,"Revenge Round"),
         h("div",{className:"status"+(link==="error"||save==="failed"?" bad":"")},LINK_LABEL[link]||link,save?" · "+save:"")),
-      h("div.gate",null,h("span.eyebrow",null,"last 3 tests"),h("b",null,avg===null?"—":avg.toFixed(1)+" errors"),
+      h("div.gate",null,h("span.eyebrow",null,"last 3 mock exams"),h("b",null,avg===null?"—":avg.toFixed(1)+" errors"),
         recent.length?(ready?"ready — 3 straight at ≤2":"pass threshold 3 · target ≤2"):"no tests logged yet")),
     h("div.road",{"aria-hidden":"true"},
       h("div.road-half",{style:{width:Math.round(100*(b.closed+b.rightToday*.5+b.dueToday*.5)/n)+"%"}}),
@@ -785,7 +787,8 @@ function Cards({visible,cards,tests,saveCard,deleteCard,say}){
 
 /* ============ Progress ============ */
 function Progress({visible,cards,tests,b,avg}){
-  const all=tests.length?tests.reduce((s,t)=>s+t.errors,0)/tests.length:null;
+  const exams=examTests(tests),chapters=tests.length-exams.length;
+  const all=exams.length?exams.reduce((s,t)=>s+t.errors,0)/exams.length:null;
   const seg=(n,col)=>n?h("i",{key:col,style:{width:(100*n/(b.total||1))+"%",background:col}}):null;
   const row=(n,col,label,desc)=>[h("span.n",{key:label+"n"},n),
     h("span",{key:label},h("span.sw",{style:{background:col}}),label,desc?h("span.d",null,desc):null)];
@@ -799,13 +802,13 @@ function Progress({visible,cards,tests,b,avg}){
       h("line",{key:"g"+v,x1:PL,y1:y(v),x2:W-PR,y2:y(v),stroke:"var(--line)"}),
       h("text",{key:"t"+v,x:PL-8,y:y(v)+4,textAnchor:"end",fontSize:11,fill:"var(--ink-3)",fontFamily:"Archivo,sans-serif"},v));
     const bars=tests.map((t,i)=>{const cx=PL+step*i+step/2,hh=Math.max(2,(t.errors/max)*ih);return h("g",{key:t.id},
-      h("rect",{x:cx-bw/2,y:PT+ih-hh,width:bw,height:hh,rx:1,fill:t.errors<=3?"var(--verde)":"var(--rosso)"}),
+      h("rect",{x:cx-bw/2,y:PT+ih-hh,width:bw,height:hh,rx:1,fill:isChapter(t)?"var(--line-2)":t.errors<=3?"var(--verde)":"var(--rosso)"}),
       h("text",{x:cx,y:PT+ih-hh-6,textAnchor:"middle",fontSize:11.5,fontWeight:600,fill:"var(--ink-2)",fontFamily:"Archivo,sans-serif"},t.errors),
       h("text",{x:cx,y:H-PB+17,textAnchor:"middle",fontSize:11,fill:"var(--ink-3)",fontFamily:"Archivo,sans-serif"},t.id));});
     chart=h("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Errors per test with the pass threshold at 3"},grid,
       h("line",{x1:PL,y1:y(3),x2:W-PR,y2:y(3),stroke:"var(--blu)",strokeWidth:1.5,strokeDasharray:"5 4"}),
       h("text",{x:W-PR,y:y(3)-7,textAnchor:"end",fontSize:11,fontWeight:600,fill:"var(--blu)",fontFamily:"Archivo,sans-serif"},"threshold 3"),
-      bars,h("text",{x:PL,y:H-4,fontSize:10.5,fill:"var(--ink-3)",fontFamily:"Archivo,sans-serif",letterSpacing:".08em"},"TESTS IN ORDER TAKEN"));
+      bars,h("text",{x:PL,y:H-4,fontSize:10.5,fill:"var(--ink-3)",fontFamily:"Archivo,sans-serif",letterSpacing:".08em"},"TESTS IN ORDER TAKEN"+(chapters?" · GREY = CHAPTER DRILL, NOT COUNTED":"")));
   }
   const ans=cards.filter(c=>c.answer!=="?"),by={};
   ans.forEach(c=>{const r=by[c.topic]||(by[c.topic]=[0,0]);r[1]++;if(isClosed(c))r[0]++;});
@@ -826,8 +829,8 @@ function Progress({visible,cards,tests,b,avg}){
           row(b.blocked,"var(--giallo)","Blocked","no VERO/FALSO set — fix them in the Fix tab"),
           h("div.sum",null,h("span.n",null,b.total),h("span",null,"cards in the deck"))))),
     h("div.grid2",null,
-      h("div.tile",null,h("div.k",null,"Last 3 tests"),h("div.v",null,avg===null?"—":avg.toFixed(1)+" errors"),h("div.d",null,"pass threshold 3 · target ≤2")),
-      h("div.tile",null,h("div.k",null,"All tests"),h("div.v",null,all===null?"—":all.toFixed(1)+" errors"),h("div.d",null,tests.length+" tests logged"))),
+      h("div.tile",null,h("div.k",null,"Last 3 mock exams"),h("div.v",null,avg===null?"—":avg.toFixed(1)+" errors"),h("div.d",null,"pass threshold 3 · target ≤2")),
+      h("div.tile",null,h("div.k",null,"All mock exams"),h("div.v",null,all===null?"—":all.toFixed(1)+" errors"),h("div.d",null,exams.length+" exams"+(chapters?" · "+chapters+" chapter drills not counted":"")))),
     h("div.sect",null,h("h2",null,"Errors per test — pass threshold is 3"),h("div.chartwrap",null,chart)),
     h("div.sect",null,h("h2",null,"By topic"),
       h("table",null,h("thead",null,h("tr",null,h("th",null,"Topic"),h("th",null,"Closed"),h("th"))),
@@ -934,7 +937,8 @@ function Add({visible,cards,tests,saveCard,saveTest,say,onDone}){
       h("textarea",{value:raw,onChange:e=>setRaw(e.target.value),spellCheck:false,
         placeholder:"La fermata è consentita davanti ai cassonetti dei rifiuti urbani\nIl poggiatesta è utile per rilassare la muscolatura"})),
     h("p.hint",null,"Paste the question text straight from SIDA, one per line. A row appears below for each: set its ",h("b",null,"tag"),", ",h("b",null,"topic")," and ",h("b",null,"answer"),
-      ", attach a screenshot, then press the button at the bottom. If you write ",h("code",null,"K - question")," the tag is pre-filled."),
+      ", attach a screenshot, then press the button at the bottom. If you write ",h("code",null,"K - question")," the tag is pre-filled. ",
+      "Name a chapter drill ",h("code",null,"CH-DIVIETO")," (any name starting CH-) and it stays off the exam trend line."),
     tagLegend(),
     pending.length?h("div",{style:{marginTop:16}},
       h("div.bulk",null,
