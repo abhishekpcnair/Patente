@@ -64,6 +64,8 @@ main{padding-top:22px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .filters select{font-size:12.5px;padding:6px 26px 6px 9px;max-width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--ink-3);line-height:1.6;margin:-10px 0 16px}
+.legend b{color:var(--ink-2);font-weight:600;font-family:var(--ui)}
 .chip{appearance:none;font:inherit;font-size:11.5px;font-weight:500;cursor:pointer;background:var(--panel);
   color:var(--ink-2);border:1px solid var(--line);padding:4px 9px;border-radius:2px}
 .chip:hover{border-color:var(--line-2);color:var(--ink)}
@@ -156,6 +158,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .hint{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:-6px 0 16px}
 .hint code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--sunk);padding:1px 4px;border-radius:2px;color:var(--ink-2)}
 .bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.actionbar{position:sticky;bottom:0;z-index:5;background:var(--ground);border-top:1px solid var(--line);
+  margin-top:14px;padding:12px 0 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.actionbar .btn{font-size:14.5px;padding:12px 20px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:disabled:hover{opacity:.45}
 .revlist.dropzone{outline:2px dashed var(--blu);outline-offset:4px;background:var(--blu-w)}
 .rev{position:relative;background:var(--panel);border:1px solid var(--line);padding:13px 14px;margin-bottom:8px}
 .rev .txt{font-family:var(--serif);font-size:14.5px;line-height:1.45;color:var(--ink);margin-bottom:10px}
@@ -217,7 +224,12 @@ function h(tag,props,...kids){
 const {useState,useEffect,useMemo,useRef,useCallback}=React;
 
 /* ============ domain: tags, topics, parsing ============ */
-const TAGS={K:"K — didn't know the rule",C:"C — confused two rules",L:"L — Italian fooled me",R:"R — rushed / misread",D:"D — changed or doubted"};
+const TAG_DESC={K:"I didn't know the rule",C:"I confused two rules/signs",L:"Italian/wording fooled me",R:"rushed/read incorrectly",D:"I changed/doubted an answer"};
+const TAG_SHORT={K:"didn't know",C:"confused two",L:"Italian",R:"rushed",D:"doubted"};
+const TAGS={};Object.keys(TAG_DESC).forEach(k=>{TAGS[k]=k+" = "+TAG_DESC[k];});
+const tagLabel=t=>t.split(",").map(x=>x+" · "+(TAG_SHORT[x]||x)).join("  ");
+const tagFull=t=>t.split(",").map(x=>x+" = "+(TAG_DESC[x]||x)).join(" + ");
+const tagLegend=()=>h("div.legend",null,Object.keys(TAG_DESC).map(k=>h("span",{key:k},h("b",null,k)," "+TAG_DESC[k])));
 const TAGOPTS=["?","K","C","L","R","D","K,L","D,K"];
 const TOPICS={
  "right of way":[["precedenza",4],["incrocio",4],["intersezion",4],["dare la precedenza",5],["passare per primo",3],["vigile",4],["agente del traffico",4]],
@@ -558,7 +570,7 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
   const anyFilter=filter.topic||filter.tag||filter.day||filter.test;
   const chips=h("div.chips",null,
     h("button.chip",{"aria-pressed":String(!anyFilter),onClick:()=>setFilter(NO_FILTER)},"all due",h("span.n",null,open.length)),
-    Object.keys(gc).sort().map(t=>h("button.chip",{key:"t"+t,"aria-pressed":String(filter.tag===t),title:TAGS[t]||t,onClick:()=>setFilter(f=>Object.assign({},f,{topic:null,tag:f.tag===t?null:t}))},"tag "+t,h("span.n",null,gc[t]))),
+    Object.keys(gc).sort().map(t=>h("button.chip",{key:"t"+t,"aria-pressed":String(filter.tag===t),title:TAGS[t]||t,onClick:()=>setFilter(f=>Object.assign({},f,{topic:null,tag:f.tag===t?null:t}))},tagLabel(t),h("span.n",null,gc[t]))),
     Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([t,c])=>h("button.chip",{key:t,"aria-pressed":String(filter.topic===t),onClick:()=>setFilter(f=>Object.assign({},f,{tag:null,topic:f.topic===t?null:t}))},t,h("span.n",null,c))));
 
   let body;
@@ -584,7 +596,7 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
         onDrop:e=>{if(hasFiles(e)){e.preventDefault();setDrop(false);attach(e.dataTransfer.files[0]);}}},
       h("div.meta",null,
         h("span.id",null,cur.id),h("span.badge",null,cur.topic),
-        cur.tag&&cur.tag!=="?"?h("span.badge.tag",{title:TAGS[cur.tag]||cur.tag},cur.tag):null,
+        cur.tag&&cur.tag!=="?"?h("span.badge.tag",{title:tagFull(cur.tag)},tagLabel(cur.tag)):null,
         cur.check==="verify"?h("span.badge.ver",{title:"Answer set by Claude, not yet confirmed against SIDA"},"verify"):null,
         h("span.streak",{title:dn+" of 2 days"},h("span",{className:"pip"+(dn>=1?" on":"")}),h("span",{className:"pip"+(dn>=2?" on":"")}))),
       h("div.figwrap",null,
@@ -616,7 +628,7 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
   }else{
     body=h("div.empty",null,h("strong",null,"…"));
   }
-  return h("section",{hidden:!visible,role:"tabpanel"},selects,chips,body);
+  return h("section",{hidden:!visible,role:"tabpanel"},selects,chips,Object.keys(gc).length?tagLegend():null,body);
 }
 
 /* ============ Fix: blocked cards get their answer, figure and sign name here ============ */
@@ -654,7 +666,7 @@ function FixRow({c,active,onPick,saveCard,say}){
       onDragOver:e=>{if(hasFiles(e)){e.preventDefault();setDrop(true);}},onDragLeave:()=>setDrop(false),
       onDrop:e=>{if(hasFiles(e)){e.preventDefault();setDrop(false);attach(e.dataTransfer.files[0]);}}},
     h("div.meta",null,h("span.id",null,c.id),h("span.badge",null,c.topic),
-      c.tag&&c.tag!=="?"?h("span.badge.tag",{title:TAGS[c.tag]||c.tag},c.tag):null),
+      c.tag&&c.tag!=="?"?h("span.badge.tag",{title:tagFull(c.tag)},tagLabel(c.tag)):null),
     c.img?h("img.fig",{src:c.img,alt:"Figure for "+c.id}):null,
     c.figure?h("div.figname",null,"sign: "+c.figure):null,
     h("p.q",null,c.question),
@@ -738,15 +750,21 @@ function Add({visible,cards,tests,saveCard,saveTest,say,onDone}){
   const fileRef=useRef(null);
   const target=useRef(-1);
 
-  function review(){
-    const seen=new Set(cards.map(c=>c.question.toLowerCase().slice(0,60)));
-    const rows=raw.split("\n").map(parseLine).filter(Boolean).map(r=>{
-      const key=r.question.toLowerCase().slice(0,60),dup=seen.has(key);seen.add(key);
-      return Object.assign({},r,{topic:classify(r.question),dup,fig:needsFig(r.question),img:null});
+  useEffect(()=>{
+    const inDeck=new Set(cards.map(c=>c.question.toLowerCase().slice(0,60)));
+    setPending(prev=>{
+      const byKey={};prev.forEach(p=>{byKey[p.question.toLowerCase().slice(0,60)]=p;});
+      const local=new Set();
+      return raw.split("\n").map(parseLine).filter(Boolean).map(r=>{
+        const key=r.question.toLowerCase().slice(0,60);
+        const dup=inDeck.has(key)||local.has(key);local.add(key);
+        const old=byKey[key];
+        if(old)return Object.assign({},old,{question:r.question,dup,note:r.note||old.note,
+          tag:old.tag!=="?"?old.tag:r.tag,answer:old.answer!=="?"?old.answer:r.answer});
+        return Object.assign({},r,{topic:classify(r.question),dup,fig:needsFig(r.question),img:null});
+      });
     });
-    setPending(rows);setManual(-1);
-    if(!rows.length)say("Nothing to read — one question per line",true);
-  }
+  },[raw,cards]);
   const nextNeedy=rows=>{let i=rows.findIndex(p=>!p.dup&&p.fig&&!p.img);if(i<0)i=rows.findIndex(p=>!p.dup&&!p.img);return i;};
   const active=manual>-1&&pending[manual]&&!pending[manual].img?manual:nextNeedy(pending);
   const setRow=(i,patch)=>setPending(ps=>ps.map((p,j)=>j===i?Object.assign({},p,patch):p));
@@ -790,14 +808,25 @@ function Add({visible,cards,tests,saveCard,saveTest,say,onDone}){
   }
 
   const fresh=pending.filter(p=>!p.dup),needing=pending.filter(p=>!p.dup&&!p.img).length;
+  const named=!!testName.trim(),canAdd=fresh.length>0&&named;
+  const plural=n=>n+" card"+(n===1?"":"s");
+  const label=!pending.length?"Paste questions above to add them"
+    :!fresh.length?"Every pasted question is already in the deck"
+    :!named?"Enter a test name to add "+plural(fresh.length)
+    :"Add "+plural(fresh.length)+" to deck";
+  const actionbar=h("div.actionbar",null,
+    h("button.btn",{disabled:!canAdd,onClick:commit},label),
+    pending.length?h("span.note",{style:{margin:0}},fresh.length+" new"
+      +(pending.length-fresh.length?" · "+(pending.length-fresh.length)+" already in deck":"")
+      +(needing?" · "+needing+" without image":"")):null);
   return h("section",{hidden:!visible,role:"tabpanel"},
     h("label.fld",null,h("span.k",null,"Test name"),h("input",{type:"text",value:testName,onChange:e=>setTestName(e.target.value),placeholder:"C17",autoComplete:"off"})),
     h("label.fld",null,h("span.k",null,"Paste your errors — one per line"),
       h("textarea",{value:raw,onChange:e=>setRaw(e.target.value),spellCheck:false,
         placeholder:"La fermata è consentita davanti ai cassonetti dei rifiuti urbani\nIl poggiatesta è utile per rilassare la muscolatura"})),
-    h("p.hint",null,"Paste the question text straight from SIDA. In the next step you set the ",h("b",null,"tag"),", ",h("b",null,"topic")," and ",h("b",null,"answer"),
-      " per row, and attach screenshots. If you already write ",h("code",null,"K - question")," in your log, that pre-fills the tag."),
-    h("div.nav-row",null,h("button.btn.ghost",{onClick:review},"Review"),fresh.length?h("button.btn",{onClick:commit},"Add to deck ("+fresh.length+")"):null),
+    h("p.hint",null,"Paste the question text straight from SIDA, one per line. A row appears below for each: set its ",h("b",null,"tag"),", ",h("b",null,"topic")," and ",h("b",null,"answer"),
+      ", attach a screenshot, then press the button at the bottom. If you write ",h("code",null,"K - question")," the tag is pre-filled."),
+    tagLegend(),
     pending.length?h("div",{style:{marginTop:16}},
       h("div.bulk",null,
         h("button.mini",{onClick:()=>{target.current=-1;fileRef.current&&fileRef.current.click();}},"Add images for all — pick several at once"),
@@ -809,7 +838,7 @@ function Add({visible,cards,tests,saveCard,saveTest,say,onDone}){
           h("div.txt",null,p.question),
           p.img?h("img.thumb",{src:p.img,alt:"Figure"}):null,
           h("div.ctl",null,
-            h("span.lab",null,"tag"),h("select",{value:p.tag,onChange:e=>setRow(i,{tag:e.target.value})},TAGOPTS.map(t=>h("option",{key:t,value:t},t==="?"?"—":t))),
+            h("span.lab",null,"tag"),h("select",{value:p.tag,onChange:e=>setRow(i,{tag:e.target.value})},TAGOPTS.map(t=>h("option",{key:t,value:t},t==="?"?"— why did I get it wrong?":tagFull(t)))),
             h("span.lab",null,"topic"),h("select",{value:p.topic,onChange:e=>setRow(i,{topic:e.target.value})},TOPICLIST.map(t=>h("option",{key:t,value:t},t))),
             h("span.lab",null,"answer"),h("select",{value:p.answer,onChange:e=>setRow(i,{answer:e.target.value})},
               h("option",{value:"?"},"—"),h("option",{value:"V"},"VERO"),h("option",{value:"F"},"FALSO")),
@@ -819,7 +848,8 @@ function Add({visible,cards,tests,saveCard,saveTest,say,onDone}){
       h("p.note",null,fresh.length+" new"+(pending.length-fresh.length?", "+(pending.length-fresh.length)+" already in the deck (skipped)":"")+
         ". Paste screenshots one after another (Cmd+V) — each lands on the highlighted row. Or drag a batch of files onto the list. Rows left on — for the answer go to the Fix tab."),
       h("input",{ref:fileRef,type:"file",accept:"image/*",multiple:true,hidden:true,
-        onChange:e=>{const fs=e.target.files;if(fs&&fs.length)distribute(fs,target.current);e.target.value="";}})):null);
+        onChange:e=>{const fs=e.target.files;if(fs&&fs.length)distribute(fs,target.current);e.target.value="";}})):null,
+    actionbar);
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(h(Boundary,null,h(App)));
