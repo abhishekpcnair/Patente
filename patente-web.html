@@ -943,7 +943,7 @@ function Add({visible,cards,tests,saveCard,saveTest,say,onDone}){
       h("div",{className:"revlist"+(drop?" dropzone":""),
           onDragOver:e=>{if(hasFiles(e)){e.preventDefault();setDrop(true);}},onDragLeave:()=>setDrop(false),
           onDrop:e=>{if(hasFiles(e)){e.preventDefault();setDrop(false);distribute(e.dataTransfer.files,-1);}}},
-        pending.map((p,i)=>h("div",{key:i,className:"rev"+(p.dup&&!p.force?" dup":"")+(i===active?" act":""),onClick:()=>setManual(i)},
+        pending.map((p,i)=>h("div",{key:i,className:"rev"+(isDup(p)?" dup":"")+(i===active?" act":""),onClick:()=>setManual(i)},
           h("div.txt",null,p.question),
           p.img?h("img.thumb",{src:p.img,alt:"Figure"}):null,
           h("div.ctl",null,
