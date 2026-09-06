@@ -170,7 +170,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .rev .ctl .lab{font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
 .rev .fig{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--giallo);background:var(--giallo-w);
   padding:3px 7px;border-radius:2px;margin-left:auto}
-.rev.dup{opacity:.5}
+.rev.dup{opacity:.6}
+.rev .twin{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ink-2)}
+.rev .twin img{height:44px;border:1px solid var(--line-2);border-radius:2px;background:#fff}
+.rev .fig.soft{color:var(--blu);background:var(--blu-w)}
 .rev.act{border-color:var(--blu);box-shadow:inset 0 0 0 1px var(--blu)}
 .rev.act::after{content:"paste lands here";position:absolute;top:-1px;right:-1px;font-size:9.5px;font-weight:600;letter-spacing:.07em;
   text-transform:uppercase;background:var(--blu);color:#fff;padding:2px 6px}
@@ -848,23 +851,28 @@ function Add({visible,cards,tests,saveCard,saveTest,say,onDone}){
   const target=useRef(-1);
 
   useEffect(()=>{
-    const inDeck={};cards.forEach(c=>{inDeck[qkey(c.question)]=c.id;});
+    const inDeck={};cards.forEach(c=>{const k=qkey(c.question);(inDeck[k]=inDeck[k]||[]).push(c);});
     setPending(prev=>{
-      const byKey={};prev.forEach(p=>{byKey[qkey(p.question)]=p;});
-      const local=new Set();
+      // per-row state survives re-parses, keyed by (text, nth occurrence) so identical lines stay separate rows
+      const byKey={},seenPrev={};
+      prev.forEach(p=>{const k=qkey(p.question),n=seenPrev[k]||0;byKey[k+"#"+n]=p;seenPrev[k]=n+1;});
+      const seen={};
       return raw.split("\n").map(parseLine).filter(Boolean).map(r=>{
-        const key=qkey(r.question);
-        const dupOf=inDeck[key]||null, repeat=local.has(key);local.add(key);
-        const dup=!!dupOf||repeat;
-        const old=byKey[key];
-        if(old)return Object.assign({},old,{question:r.question,dup,dupOf,repeat,note:r.note||old.note,
-          tag:old.tag!=="?"?old.tag:r.tag,answer:old.answer!=="?"?old.answer:r.answer});
-        return Object.assign({},r,{topic:classify(r.question),dup,dupOf,repeat,force:false,fig:needsFig(r.question),img:null});
+        const k=qkey(r.question),n=seen[k]||0;seen[k]=n+1;
+        const old=byKey[k+"#"+n];
+        const row=old?Object.assign({},old,{question:r.question,note:r.note||old.note,
+            tag:old.tag!=="?"?old.tag:r.tag,answer:old.answer!=="?"?old.answer:r.answer})
+          :Object.assign({},r,{topic:classify(r.question),fig:needsFig(r.question),img:null,force:false});
+        row.sameText=inDeck[k]||[];   // existing cards with exactly this text
+        row.twin=n;                   // >0: an earlier line in this paste has the same text
+        return row;
       });
     });
   },[raw,cards]);
-  const isFresh=p=>!p.repeat&&(!p.dup||p.force);
-  const nextNeedy=rows=>{let i=rows.findIndex(p=>isFresh(p)&&p.fig&&!p.img);if(i<0)i=rows.findIndex(p=>isFresh(p)&&!p.img);return i;};
+  const isDup=p=>p.sameText&&p.sameText.length>0&&!p.img&&!p.force;
+  const isFresh=p=>!isDup(p);
+  // any row without an image may receive one — attaching a figure is what turns a "duplicate" into a new variant
+  const nextNeedy=rows=>{let i=rows.findIndex(p=>p.fig&&!p.img);if(i<0)i=rows.findIndex(p=>!p.img);return i;};
   const active=manual>-1&&pending[manual]&&!pending[manual].img?manual:nextNeedy(pending);
   const setRow=(i,patch)=>setPending(ps=>ps.map((p,j)=>j===i?Object.assign({},p,patch):p));
 
@@ -912,13 +920,13 @@ function Add({visible,cards,tests,saveCard,saveTest,say,onDone}){
   const named=!!testName.trim(),canAdd=fresh.length>0&&named;
   const plural=n=>n+" card"+(n===1?"":"s");
   const label=!pending.length?"Paste questions above to add them"
-    :!fresh.length?"Already in the deck — see the card id on each row, or press Add anyway"
+    :!fresh.length?"Same text as cards already in the deck — attach each one's figure, or press Add anyway"
     :!named?"Enter a test name to add "+plural(fresh.length)
     :"Add "+plural(fresh.length)+" to deck";
   const actionbar=h("div.actionbar",null,
     h("button.btn",{disabled:!canAdd,onClick:commit},label),
     pending.length?h("span.note",{style:{margin:0}},fresh.length+" new"
-      +(pending.length-fresh.length?" · "+(pending.length-fresh.length)+" already in deck":"")
+      +(pending.length-fresh.length?" · "+(pending.length-fresh.length)+" same text as existing, no figure yet":"")
       +(needing?" · "+needing+" without image":"")):null);
   return h("section",{hidden:!visible,role:"tabpanel"},
     h("label.fld",null,h("span.k",null,"Test name"),h("input",{type:"text",value:testName,onChange:e=>setTestName(e.target.value),placeholder:"C17",autoComplete:"off"})),
@@ -945,12 +953,16 @@ function Add({visible,cards,tests,saveCard,saveTest,say,onDone}){
               h("option",{value:"?"},"—"),h("option",{value:"V"},"VERO"),h("option",{value:"F"},"FALSO")),
             h("button.mini",{onClick:e=>{e.stopPropagation();target.current=i;fileRef.current&&fileRef.current.click();}},p.img?"Replace image":"Add image"),
             p.img?h("button.mini",{onClick:e=>{e.stopPropagation();setRow(i,{img:null});}},"Remove"):null,
-            p.repeat?h("span.fig",null,"same line twice")
-            :p.dup&&!p.force?[h("span.fig",{key:"d"},"already in deck as "+p.dupOf),
-                h("button.mini",{key:"f",onClick:e=>{e.stopPropagation();setRow(i,{force:true});}},"Add anyway")]
-            :p.dup&&p.force?[h("span.fig",{key:"d",style:{color:"var(--blu)",background:"var(--blu-w)"}},"adding as a new card"),
-                h("button.mini",{key:"u",onClick:e=>{e.stopPropagation();setRow(i,{force:false});}},"Undo")]
-            :(p.fig&&!p.img)?h("span.fig",null,"needs figure"):null)))),
+            isDup(p)?h("span.fig",null,"same text as "+p.sameText.map(c=>c.id).join(", ")+" — needs its own figure")
+            :p.sameText.length&&p.img?h("span.fig.soft",null,"new variant of "+p.sameText.map(c=>c.id).join(", "))
+            :p.sameText.length&&p.force?h("span.fig.soft",null,"adding as a new card")
+            :(p.fig&&!p.img)?h("span.fig",null,"needs figure"+(p.twin?" — "+(p.twin+1)+"ª identical line":"")):null),
+          p.sameText.length?h("div.twin",{onClick:e=>e.stopPropagation()},
+            p.sameText.slice(0,4).map(c=>c.img?h("img",{key:c.id,src:c.img,alt:c.id,title:c.id+(c.figure?" · "+c.figure:"")}):
+              h("span",{key:c.id,className:"note",style:{margin:0}},c.id+(c.figure?" · "+c.figure:" · no figure"))),
+            h("span",null,"← already in the deck with this text. Attach the "+(p.img?"":"new sign's ")+"screenshot to add this one as its own card."),
+            isDup(p)?h("button.mini",{onClick:()=>setRow(i,{force:true})},"Add anyway"):null,
+            p.force&&!p.img?h("button.mini",{onClick:()=>setRow(i,{force:false})},"Undo"):null):null))),
       h("p.note",null,fresh.length+" new"+(pending.length-fresh.length?", "+(pending.length-fresh.length)+" already in the deck (skipped)":"")+
         ". Paste screenshots one after another (Cmd+V) — each lands on the highlighted row. Or drag a batch of files onto the list. Rows left on — for the answer go to the Fix tab."),
       h("input",{ref:fileRef,type:"file",accept:"image/*",multiple:true,hidden:true,
