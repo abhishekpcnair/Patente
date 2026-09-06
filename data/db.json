@@ -1,5 +1,5 @@
 {
- "version": 147,
+ "version": 148,
  "cards": {
   "E12-2": {
    "answer": "V",
@@ -771,8 +771,8 @@
    "answer": "V",
    "check": "sure",
    "question": "Il segnale raffigurato prescrive di marciare a velocità inferiore o uguale a 80 km/h",
-   "rule": "",
-   "figure": "",
+   "rule": "<b>Limite massimo di velocità 80 km/h</b> — red ring, black number. It <i>prescrive</i> (round = prescrizione) a top speed of 80: anything <b>at or below</b> 80 is fine, so <i>inferiore o uguale a 80</i> is exactly right → VERO. You tagged this R: the trap is skimming <i>inferiore o uguale</i> as if it said <i>inferiore</i>. Remember it expires at the first junction unless repeated.",
+   "figure": "limite massimo di velocità 80 km/h",
    "correctDays": [],
    "wrong": 0,
    "seen": 0,
