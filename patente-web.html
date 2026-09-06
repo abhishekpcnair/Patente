@@ -175,6 +175,24 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .rev.act::after{content:"paste lands here";position:absolute;top:-1px;right:-1px;font-size:9.5px;font-weight:600;letter-spacing:.07em;
   text-transform:uppercase;background:var(--blu);color:#fff;padding:2px 6px}
 .rev .thumb{display:block;max-width:100%;max-height:150px;border:1px solid var(--line-2);border-radius:2px;margin-bottom:10px;background:#fff}
+.searchrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.searchrow input[type=text]{flex:1;min-width:180px;font-size:14px}
+.dayhead{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:20px 0 8px;display:flex;justify-content:space-between}
+.cardrow{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin-bottom:6px;cursor:pointer}
+.cardrow:hover{border-color:var(--line-2)}
+.cardrow.open{border-color:var(--ink-3);cursor:default}
+.cardrow .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.cardrow .qq{font-family:var(--serif);font-size:15px;line-height:1.45;color:var(--ink)}
+.cardrow .more{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.cardrow img.fig{display:block;max-width:100%;max-height:220px;border:1px solid var(--line-2);border-radius:2px;margin:0 0 10px;background:#fff}
+.cardrow .kv{font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.cardrow .kv b{color:var(--ink)}
+.ans.v{color:var(--verde);font-weight:700} .ans.f{color:var(--rosso);font-weight:700} .ans.q{color:var(--giallo);font-weight:700}
+.pill{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2.5px 7px;border-radius:2px;margin-left:auto}
+.pill.closed{background:var(--verde-w);color:var(--verde)} .pill.today{background:var(--verde-w);color:var(--verde-half)}
+.pill.due{background:var(--blu-w);color:var(--blu)} .pill.blocked{background:var(--giallo-w);color:var(--giallo)}
+.pill.fresh{background:var(--sunk);color:var(--ink-3)}
+.mini.danger{color:var(--rosso);border-color:var(--rosso)}
 .empty{background:var(--panel);border:1px dashed var(--line-2);padding:30px 20px;text-align:center;color:var(--ink-3)}
 .empty p{margin:0 0 4px;font-size:14px}
 .empty strong{color:var(--ink);font-size:15px;display:block;margin-bottom:6px}
@@ -318,7 +336,8 @@ function claudeStore(d){
       return()=>{u1();u2();};
     },
     saveCard:c=>d.doc("cards/"+c.id).set(c),
-    saveTest:t=>d.doc("tests/"+t.id).set(t)};
+    saveTest:t=>d.doc("tests/"+t.id).set(t),
+    deleteCard:id=>d.doc("cards/"+id).delete()};
 }
 function apiStore(){
   const put=async(path,body)=>{
@@ -344,7 +363,8 @@ function apiStore(){
       return()=>{alive=false;clearTimeout(timer);};
     },
     saveCard:c=>put("/api/cards/"+encodeURIComponent(c.id),c),
-    saveTest:t=>put("/api/tests/"+encodeURIComponent(t.id),t)};
+    saveTest:t=>put("/api/tests/"+encodeURIComponent(t.id),t),
+    deleteCard:async id=>{const r=await fetch("/api/cards/"+encodeURIComponent(id),{method:"DELETE"});if(!r.ok)throw new Error("server said HTTP "+r.status);}};
 }
 async function makeStore(){
   if(typeof claude!=="undefined"&&claude.use){
@@ -449,6 +469,11 @@ function App(){
     try{await store.saveCard(next);setSave("saved");}
     catch(e){setSave("failed");say("Not saved: "+((e&&e.message)||e),true);}
   },[store,say]);
+  const deleteCard=useCallback(async id=>{
+    setCards(cs=>cs.filter(c=>c.id!==id));
+    if(!store)return;
+    try{await store.deleteCard(id);}catch(e){say("Not deleted: "+((e&&e.message)||e),true);}
+  },[store,say]);
   const saveTest=useCallback(async t=>{
     setTests(ts=>ts.filter(x=>x.id!==t.id).concat([t]).sort((a,b)=>(a.order||0)-(b.order||0)));
     if(!store)return;
@@ -461,7 +486,7 @@ function App(){
   const ready=recent.length>=3&&recent.every(t=>t.errors<=2);
   const n=b.drillable||1;
   const due=b.dueToday+b.dueAgain;
-  const tabs=[["drill","Drill"],["fix","Fix"],["prog","Progress"],["add","Add"]];
+  const tabs=[["drill","Drill"],["fix","Fix"],["cards","Cards"],["prog","Progress"],["add","Add"]];
 
   return h("div.wrap",null,
     h("header",null,
@@ -485,6 +510,7 @@ function App(){
     h("main",null,
       h(Drill,{visible:view==="drill",cards,byId,tests,saveCard,say,round,goFix:()=>setView("fix")}),
       h(Fix,{visible:view==="fix",cards,saveCard,say}),
+      h(Cards,{visible:view==="cards",cards,tests,saveCard,deleteCard,say}),
       h(Progress,{visible:view==="prog",cards,tests,b,avg}),
       h(Add,{visible:view==="add",cards,tests,saveCard,saveTest,say,onDone:()=>{setRound(r=>r+1);setView("drill");}})),
     toast&&h("div",{className:"toast"+(toast.warn?" warn":""),role:"status",key:toast.k},toast.msg));
@@ -682,6 +708,76 @@ function FixRow({c,active,onPick,saveCard,say}){
       h("button.pick-f",{onClick:e=>{e.stopPropagation();setAns("F");}},"The answer is FALSO")),
     h("input",{ref:fileRef,type:"file",accept:"image/*",hidden:true,onClick:e=>e.stopPropagation(),
       onChange:e=>{const f=e.target.files&&e.target.files[0];if(f)attach(f);e.target.value="";}}));
+}
+
+/* ============ Cards: browse the deck without being quizzed ============ */
+const stripTags=s=>String(s||"").replace(/<[^>]+>/g,"");
+function statusOf(c){
+  if(c.answer==="?")return["blocked","blocked"];
+  if(isClosed(c))return["closed","closed"];
+  if(rightToday(c))return["today","right today"];
+  if(days(c).length===1)return["due","due today"];
+  if(c.seen)return["due","due again"];
+  return["fresh","not started"];
+}
+function Cards({visible,cards,tests,saveCard,deleteCard,say}){
+  const [q,setQ]=useState("");
+  const [day,setDay]=useState("");
+  const [test,setTest]=useState("");
+  const [status,setStatus]=useState("");
+  const [open,setOpen]=useState(null);
+  const [confirmDel,setConfirmDel]=useState(null);
+  const testDate=useMemo(()=>{const m={};(tests||[]).forEach(t=>{m[t.id]=t.date;});return m;},[tests]);
+  const dayOf=c=>c.added||testDate[c.test]||"";
+  useEffect(()=>{if(!confirmDel)return;const id=setTimeout(()=>setConfirmDel(null),4000);return()=>clearTimeout(id);},[confirmDel]);
+
+  const needle=q.trim().toLowerCase();
+  const shown=cards.filter(c=>
+    (!day||dayOf(c)===day)&&(!test||c.test===test)&&(!status||statusOf(c)[0]===status)&&
+    (!needle||[c.id,c.question,c.figure,stripTags(c.rule),c.topic].join(" ").toLowerCase().indexOf(needle)>-1));
+  const groups={};shown.forEach(c=>{(groups[dayOf(c)]=groups[dayOf(c)]||[]).push(c);});
+  const dayKeys=Object.keys(groups).sort().reverse();
+  const allDays=Array.from(new Set(cards.map(dayOf))).sort().reverse();
+  const allTests=Array.from(new Set(cards.map(c=>c.test))).sort((a,b)=>{const ta=testDate[a]||"",tb=testDate[b]||"";return tb<ta?-1:tb>ta?1:a<b?1:-1;});
+
+  function setAnswer(c,a){saveCard(Object.assign({},c,{answer:a,check:"sure",correctDays:[],wrong:0}));say(c.id+" set to "+(a==="V"?"VERO":"FALSO")+" — progress on it reset");}
+
+  return h("section",{hidden:!visible,role:"tabpanel"},
+    h("div.searchrow",null,
+      h("input",{type:"text",value:q,onChange:e=>setQ(e.target.value),placeholder:"Search question, sign, rule or id…"}),
+      h("select",{value:day,onChange:e=>setDay(e.target.value),"aria-label":"Day added"},h("option",{value:""},"Any day added"),
+        allDays.map(d=>h("option",{key:d||"none",value:d},fmtDay(d)))),
+      h("select",{value:test,onChange:e=>setTest(e.target.value),"aria-label":"Test"},h("option",{value:""},"Any test"),
+        allTests.map(t=>h("option",{key:t,value:t},t+(testDate[t]?" · "+fmtDay(testDate[t]):"")))),
+      h("select",{value:status,onChange:e=>setStatus(e.target.value),"aria-label":"Status"},h("option",{value:""},"Any status"),
+        [["closed","closed"],["today","right today"],["due","due"],["fresh","not started"],["blocked","blocked"]].map(([v,l])=>h("option",{key:v,value:v},l)))),
+    h("p.note",{style:{marginTop:0}},shown.length+" of "+cards.length+" cards"+(needle||day||test||status?" match":"")+". Tap a card to see its answer, figure and rule."),
+    shown.length?dayKeys.map(d=>[
+      h("div.dayhead",{key:"h"+d},h("span",null,fmtDay(d)+" · added"),h("span",null,groups[d].length+" card"+(groups[d].length===1?"":"s"))),
+      ...groups[d].map(c=>{
+        const [cls,lab]=statusOf(c),isOpen=open===c.id;
+        return h("div",{key:c.id,className:"cardrow"+(isOpen?" open":""),onClick:()=>setOpen(isOpen?null:c.id)},
+          h("div.top",null,h("span.id",{style:{fontSize:11,fontWeight:600,color:"var(--ink-3)"}},c.id),
+            h("span.badge",null,c.topic),
+            c.tag&&c.tag!=="?"?h("span.badge.tag",{title:tagFull(c.tag)},tagLabel(c.tag)):null,
+            c.img?h("span",{title:"has a figure",style:{fontSize:11,color:"var(--ink-3)"}},"▣"):null,
+            h("span",{className:"pill "+cls},lab)),
+          h("div.qq",null,c.question),
+          isOpen?h("div.more",{onClick:e=>e.stopPropagation()},
+            c.img?h("img.fig",{src:c.img,alt:"Figure for "+c.id}):null,
+            h("div.kv",null,"Answer: ",h("span",{className:"ans "+(c.answer==="V"?"v":c.answer==="F"?"f":"q")},c.answer==="V"?"VERO":c.answer==="F"?"FALSO":"not set"),
+              c.check==="verify"?h("span.note",{style:{margin:"0 0 0 8px"}},"(set by Claude — verify)"):null),
+            c.figure?h("div.kv",null,"Sign: ",h("b",null,c.figure)):null,
+            h("div.kv",null,"From test ",h("b",null,c.test)," · added ",h("b",null,fmtDay(dayOf(c))),
+              " · right on ",h("b",null,days(c).length)," day"+(days(c).length===1?"":"s")," · wrong ",h("b",null,c.wrong||0)," time"+((c.wrong||0)===1?"":"s")),
+            c.rule?h("p.rule",{dangerouslySetInnerHTML:{__html:c.rule}}):h("p.rule",{style:{color:"var(--ink-3)"}},"No rule written yet."),
+            h("div.nav-row",{style:{marginTop:12}},
+              c.answer!=="V"?h("button.mini",{onClick:()=>setAnswer(c,"V")},"Answer is VERO"):null,
+              c.answer!=="F"?h("button.mini",{onClick:()=>setAnswer(c,"F")},"Answer is FALSO"):null,
+              confirmDel===c.id
+                ?h("button.mini.danger",{onClick:()=>{deleteCard(c.id);setConfirmDel(null);setOpen(null);say(c.id+" deleted");}},"Really delete "+c.id+"?")
+                :h("button.mini",{onClick:()=>setConfirmDel(c.id)},"Delete"))):null);
+      })]):h("div.empty",null,h("strong",null,"No cards match"),h("p",null,"Clear the search or filters.")));
 }
 
 /* ============ Progress ============ */
