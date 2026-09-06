@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "patente-web.html")
 DATA = os.path.join(HERE, "data", "db.json")
 LOCK = threading.Lock()
+COLLECTIONS = ("cards", "tests", "chapters")   # chapters: chapter-drill results (score only, no cards)
 
 # The page is authored in the claude.ai artifact format (no <html>/<head>),
 # so wrap it the same way the artifact viewer does.
@@ -27,10 +28,12 @@ SHELL_TAIL = "</body></html>"
 
 def load():
     if not os.path.exists(DATA):
-        return {"version": 1, "cards": {}, "tests": {}}
+        return {"version": 1, "cards": {}, "tests": {}, "chapters": {}}
     with open(DATA, encoding="utf-8") as fh:
         d = json.load(fh)
-    d.setdefault("version", 1); d.setdefault("cards", {}); d.setdefault("tests", {})
+    d.setdefault("version", 1)
+    for k in COLLECTIONS:
+        d.setdefault(k, {})
     return d
 
 
@@ -49,9 +52,10 @@ def snapshot(since=None):
     with LOCK:
         if since is not None and since == STATE["version"]:
             return {"version": STATE["version"]}
-        return {"version": STATE["version"],
-                "cards": list(STATE["cards"].values()),
-                "tests": list(STATE["tests"].values())}
+        out = {"version": STATE["version"]}
+        for k in COLLECTIONS:
+            out[k] = list(STATE[k].values())
+        return out
 
 
 def upsert(kind, doc_id, body):
@@ -107,14 +111,15 @@ class Handler(BaseHTTPRequestHandler):
             try: since = int(since) if since is not None else None
             except ValueError: since = None
             return self._json(200, snapshot(since))
-        if p == "/api/cards":  return self._json(200, snapshot()["cards"])
-        if p == "/api/tests":  return self._json(200, snapshot()["tests"])
+        for k in COLLECTIONS:
+            if p == "/api/" + k:
+                return self._json(200, snapshot()[k])
         if p == "/health":     return self._json(200, {"ok": True, "version": STATE["version"]})
         self._json(404, {"error": "not found"})
 
     def do_PUT(self):
         parts = self.path.split("?")[0].strip("/").split("/")
-        if len(parts) == 3 and parts[0] == "api" and parts[1] in ("cards", "tests"):
+        if len(parts) == 3 and parts[0] == "api" and parts[1] in COLLECTIONS:
             try:
                 body = self._body()
             except Exception as e:
@@ -126,7 +131,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         parts = self.path.split("?")[0].strip("/").split("/")
-        if len(parts) == 3 and parts[0] == "api" and parts[1] in ("cards", "tests"):
+        if len(parts) == 3 and parts[0] == "api" and parts[1] in COLLECTIONS:
             return self._json(200, {"deleted": remove(parts[1], unquote(parts[2]))})
         self._json(404, {"error": "not found"})
 
@@ -152,7 +157,7 @@ if __name__ == "__main__":
     print("Patente Revenge Round")
     print("  this computer : http://localhost:%d" % port)
     if ip: print("  phone (same Wi-Fi): http://%s:%d" % (ip, port))
-    print("  data          : %s   (%d cards, %d tests)" % (DATA, len(STATE["cards"]), len(STATE["tests"])))
+    print("  data          : %s   (%d cards, %d tests, %d chapter results)" % (DATA, len(STATE["cards"]), len(STATE["tests"]), len(STATE["chapters"])))
     print("  stop with Ctrl-C")
     try:
         srv.serve_forever()

@@ -196,6 +196,32 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .pill.due{background:var(--blu-w);color:var(--blu)} .pill.blocked{background:var(--giallo-w);color:var(--giallo)}
 .pill.fresh{background:var(--sunk);color:var(--ink-3)}
 .mini.danger{color:var(--rosso);border-color:var(--rosso)}
+input[type=number],input[type=date]{font:inherit;padding:9px 10px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);border-radius:2px}
+input[type=number]{width:5.5em;font-variant-numeric:tabular-nums}
+.chform{background:var(--panel);border:1px solid var(--line);padding:16px;margin-bottom:22px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.chform .full{grid-column:1/-1}
+.chform label{display:block}
+.chform label .k{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:5px}
+.chform select,.chform input[type=text]{width:100%}
+.chform .score{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink-2)}
+.chrow{background:var(--panel);border:1px solid var(--line);padding:13px 15px;margin-bottom:6px}
+.chrow .head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.chrow .name{font-weight:600;font-size:15px}
+.chrow .trend{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:14px}
+.chrow .trend b{color:var(--ink)}
+.attempts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.attempt{font-size:11.5px;color:var(--ink-2);background:var(--panel-2);border:1px solid var(--line);padding:3px 8px;border-radius:2px;
+  font-variant-numeric:tabular-nums;display:inline-flex;gap:6px;align-items:center}
+.attempt button{appearance:none;border:0;background:none;color:var(--ink-3);cursor:pointer;font:inherit;padding:0 2px;line-height:1}
+.attempt button:hover{color:var(--rosso)}
+.attempt.confirm{border-color:var(--rosso);color:var(--rosso)}
+.rate{height:6px;background:var(--sunk);border-radius:1px;position:relative;margin-top:10px}
+.rate i{position:absolute;left:0;top:0;bottom:0;border-radius:1px}
+.rate .thr{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--blu)}
+.untouched{display:flex;gap:6px;flex-wrap:wrap}
+.untouched button{appearance:none;font:inherit;font-size:12px;cursor:pointer;color:var(--ink-3);background:none;border:1px dashed var(--line-2);padding:4px 9px;border-radius:2px}
+.untouched button:hover{color:var(--ink);border-color:var(--ink-3)}
+@media (max-width:520px){.chform{grid-template-columns:1fr}}
 .empty{background:var(--panel);border:1px dashed var(--line-2);padding:30px 20px;text-align:center;color:var(--ink-3)}
 .empty p{margin:0 0 4px;font-size:14px}
 .empty strong{color:var(--ink);font-size:15px;display:block;margin-bottom:6px}
@@ -325,22 +351,25 @@ function fmtDay(iso){if(!iso)return"undated";const[y,m,d]=iso.split("-");return(
 
 /* ============ local cache (first paint only; the store is the truth) ============ */
 const LS="patente-deck-v3";
-function restore(){try{const d=JSON.parse(localStorage.getItem(LS)||"null");if(d&&Array.isArray(d.cards))return{cards:d.cards,tests:d.tests||[]};}catch(e){}return{cards:[],tests:[]};}
-function cache(cards,tests){try{localStorage.setItem(LS,JSON.stringify({cards,tests}));}catch(e){}}
+function restore(){try{const d=JSON.parse(localStorage.getItem(LS)||"null");if(d&&Array.isArray(d.cards))return{cards:d.cards,tests:d.tests||[],chapters:d.chapters||[]};}catch(e){}return{cards:[],tests:[],chapters:[]};}
+function cache(cards,tests,chapters){try{localStorage.setItem(LS,JSON.stringify({cards,tests,chapters}));}catch(e){}}
 const BOOT=restore();
 
 /* ============ storage adapters: claude.ai db  →  local server API  →  this browser only ============
    subscribe(onCards,onTests,onStatus) returns an unsubscribe fn. onStatus("ok"|"error", err?) */
 function claudeStore(d){
   return{kind:"live",
-    subscribe(onCards,onTests,onStatus){
+    subscribe(onCards,onTests,onStatus,onChapters){
       const u1=d.collection("cards").onSnapshot(s=>{onCards(s.docs.map(x=>x.data()).filter(Boolean));onStatus("ok");},e=>onStatus("error",e));
       const u2=d.collection("tests").onSnapshot(s=>onTests(s.docs.map(x=>x.data()).filter(Boolean)),()=>{});
-      return()=>{u1();u2();};
+      const u3=d.collection("chapters").onSnapshot(s=>onChapters(s.docs.map(x=>x.data()).filter(Boolean)),()=>{});
+      return()=>{u1();u2();u3();};
     },
     saveCard:c=>d.doc("cards/"+c.id).set(c),
     saveTest:t=>d.doc("tests/"+t.id).set(t),
-    deleteCard:id=>d.doc("cards/"+id).delete()};
+    deleteCard:id=>d.doc("cards/"+id).delete(),
+    saveChapter:r=>d.doc("chapters/"+r.id).set(r),
+    deleteChapter:id=>d.doc("chapters/"+id).delete()};
 }
 function apiStore(){
   const put=async(path,body)=>{
@@ -348,7 +377,7 @@ function apiStore(){
     if(!r.ok)throw new Error("server said HTTP "+r.status);
   };
   return{kind:"server",
-    subscribe(onCards,onTests,onStatus){
+    subscribe(onCards,onTests,onStatus,onChapters){
       let alive=true,timer=null,ver=-1;
       const tick=async()=>{
         if(!alive)return;
@@ -357,7 +386,7 @@ function apiStore(){
           const r=await fetch("/api/state?since="+ver,{cache:"no-store"});
           if(!r.ok)throw new Error("HTTP "+r.status);
           const j=await r.json();
-          if(j.version!==ver){ver=j.version;if(j.cards)onCards(j.cards);if(j.tests)onTests(j.tests);}
+          if(j.version!==ver){ver=j.version;if(j.cards)onCards(j.cards);if(j.tests)onTests(j.tests);if(j.chapters)onChapters(j.chapters);}
           onStatus("ok");
         }catch(e){onStatus("error",e);}
         if(alive)timer=setTimeout(tick,2500);
@@ -367,7 +396,9 @@ function apiStore(){
     },
     saveCard:c=>put("/api/cards/"+encodeURIComponent(c.id),c),
     saveTest:t=>put("/api/tests/"+encodeURIComponent(t.id),t),
-    deleteCard:async id=>{const r=await fetch("/api/cards/"+encodeURIComponent(id),{method:"DELETE"});if(!r.ok)throw new Error("server said HTTP "+r.status);}};
+    deleteCard:async id=>{const r=await fetch("/api/cards/"+encodeURIComponent(id),{method:"DELETE"});if(!r.ok)throw new Error("server said HTTP "+r.status);},
+    saveChapter:async r=>{try{await put("/api/chapters/"+encodeURIComponent(r.id),r);}catch(e){throw new Error(/404/.test(e.message)?"restart server.py — this version has no chapters yet":e.message);}},
+    deleteChapter:async id=>{const r=await fetch("/api/chapters/"+encodeURIComponent(id),{method:"DELETE"});if(!r.ok)throw new Error("server said HTTP "+r.status);}};
 }
 async function makeStore(){
   if(typeof claude!=="undefined"&&claude.use){
@@ -433,6 +464,7 @@ class Boundary extends React.Component{
 function App(){
   const [cards,setCards]=useState(BOOT.cards);
   const [tests,setTests]=useState(BOOT.tests);
+  const [chapters,setChapters]=useState(BOOT.chapters||[]);
   const [store,setStore]=useState(null);
   const [link,setLink]=useState("connecting");
   const [save,setSave]=useState("");
@@ -442,7 +474,7 @@ function App(){
   const [hint,setHint]=useState(()=>{try{return!localStorage.getItem("patente-hint-seen");}catch(e){return true;}});
   const byId=useMemo(()=>{const m={};cards.forEach(c=>{if(c&&c.id)m[c.id]=c;});return m;},[cards]);
 
-  useEffect(()=>{cache(cards,tests);},[cards,tests]);
+  useEffect(()=>{cache(cards,tests,chapters);},[cards,tests,chapters]);
   useEffect(()=>{if(!toast)return;const id=setTimeout(()=>setToast(null),2800);return()=>clearTimeout(id);},[toast]);
   const say=useCallback((msg,warn)=>setToast({msg,warn,k:Date.now()}),[]);
 
@@ -462,7 +494,8 @@ function App(){
       unsub=s.subscribe(
         inc=>setCards(prev=>inc.length?inc:prev),
         inc=>setTests(inc.slice().sort((a,b)=>(a.order||0)-(b.order||0))),
-        (st,e)=>setLink(st==="ok"?s.kind:"error"));
+        (st,e)=>setLink(st==="ok"?s.kind:"error"),
+        inc=>setChapters(inc));
     })();
     return()=>{alive=false;if(unsub)unsub();};
   },[]);
@@ -479,6 +512,16 @@ function App(){
     if(!store)return;
     try{await store.deleteCard(id);}catch(e){say("Not deleted: "+((e&&e.message)||e),true);}
   },[store,say]);
+  const saveChapter=useCallback(async r=>{
+    setChapters(cs=>cs.filter(x=>x.id!==r.id).concat([r]));
+    if(!store)return;
+    try{await store.saveChapter(r);}catch(e){say("Not saved: "+((e&&e.message)||e),true);}
+  },[store,say]);
+  const deleteChapter=useCallback(async id=>{
+    setChapters(cs=>cs.filter(x=>x.id!==id));
+    if(!store)return;
+    try{await store.deleteChapter(id);}catch(e){say("Not deleted: "+((e&&e.message)||e),true);}
+  },[store,say]);
   const saveTest=useCallback(async t=>{
     setTests(ts=>ts.filter(x=>x.id!==t.id).concat([t]).sort((a,b)=>(a.order||0)-(b.order||0)));
     if(!store)return;
@@ -491,7 +534,7 @@ function App(){
   const ready=recent.length>=3&&recent.every(t=>t.errors<=2);
   const n=b.drillable||1;
   const due=b.dueToday+b.dueAgain;
-  const tabs=[["drill","Drill"],["fix","Fix"],["cards","Cards"],["prog","Progress"],["add","Add"]];
+  const tabs=[["drill","Drill"],["fix","Fix"],["cards","Cards"],["chap","Chapters"],["prog","Progress"],["add","Add"]];
 
   return h("div.wrap",null,
     h("header",null,
@@ -516,6 +559,7 @@ function App(){
       h(Drill,{visible:view==="drill",cards,byId,tests,saveCard,say,round,goFix:()=>setView("fix")}),
       h(Fix,{visible:view==="fix",cards,saveCard,say}),
       h(Cards,{visible:view==="cards",cards,tests,saveCard,deleteCard,say}),
+      h(Chapters,{visible:view==="chap",chapters,saveChapter,deleteChapter,say}),
       h(Progress,{visible:view==="prog",cards,tests,b,avg}),
       h(Add,{visible:view==="add",cards,tests,saveCard,saveTest,say,onDone:()=>{setRound(r=>r+1);setView("drill");}})),
     toast&&h("div",{className:"toast"+(toast.warn?" warn":""),role:"status",key:toast.k},toast.msg));
@@ -783,6 +827,76 @@ function Cards({visible,cards,tests,saveCard,deleteCard,say}){
                 ?h("button.mini.danger",{onClick:()=>{deleteCard(c.id);setConfirmDel(null);setOpen(null);say(c.id+" deleted");}},"Really delete "+c.id+"?")
                 :h("button.mini",{onClick:()=>setConfirmDel(c.id)},"Delete"))):null);
       })]):h("div.empty",null,h("strong",null,"No cards match"),h("p",null,"Clear the search or filters.")));
+}
+
+/* ============ Chapters: score-only log of chapter drills ============ */
+const CHAPTERS=["Segnali di pericolo","Segnali di divieto","Segnali di obbligo","Segnali di precedenza","Segnali di indicazione",
+  "Pannelli integrativi","Segnaletica orizzontale","Semafori e agenti del traffico","Segnali complementari e temporanei",
+  "Norme sulla precedenza","Sorpasso","Velocità e distanza di sicurezza","Sosta e fermata","Uso delle luci","Patenti e documenti",
+  "Primo soccorso","Alcol, droghe, stanchezza","Cinture, casco, equipaggiamento","Assicurazione e responsabilità","Inquinamento e ambiente"];
+const SIGN_CHAPTERS=new Set(CHAPTERS.slice(0,9));
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+function Chapters({visible,chapters,saveChapter,deleteChapter,say}){
+  const [ch,setCh]=useState(CHAPTERS[1]);
+  const [custom,setCustom]=useState("");
+  const [date,setDate]=useState(today());
+  const [total,setTotal]=useState("30");
+  const [errors,setErrors]=useState("");
+  const [note,setNote]=useState("");
+  const [confirmDel,setConfirmDel]=useState(null);
+  useEffect(()=>{if(!confirmDel)return;const id=setTimeout(()=>setConfirmDel(null),4000);return()=>clearTimeout(id);},[confirmDel]);
+  const name=ch==="__other"?custom.trim():ch;
+  const T=parseInt(total,10),E=parseInt(errors,10);
+  const canLog=!!name&&!isNaN(T)&&T>0&&!isNaN(E)&&E>=0&&E<=T;
+  async function log(){
+    if(!canLog)return;
+    const r={id:slug(name)+"-"+Date.now().toString(36),chapter:name,date,total:T,errors:E,note:note.trim(),ts:Date.now()};
+    await saveChapter(r);
+    setErrors("");setNote("");
+    say("Logged "+name+": "+E+" wrong of "+T);
+  }
+  const sorted=chapters.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)||(a.date<b.date?-1:1));
+  const by={};sorted.forEach(r=>{(by[r.chapter]=by[r.chapter]||[]).push(r);});
+  const rows=Object.entries(by).map(([c,rs])=>{const last=rs[rs.length-1];return{chapter:c,rs,last,rate:last.errors/last.total};})
+    .sort((a,b)=>b.rate-a.rate||a.chapter.localeCompare(b.chapter));
+  const untouched=CHAPTERS.filter(c=>!by[c]);
+  const ready=rows.filter(r=>r.rate<=0.1).length;
+  const pct=r=>Math.round(100*(1-r.errors/r.total));
+  const color=rate=>rate<=0.1?"var(--verde)":rate<=0.2?"var(--giallo)":"var(--rosso)";
+  return h("section",{hidden:!visible,role:"tabpanel"},
+    h("div.chform",null,
+      h("label",{className:ch==="__other"?"":"full"},h("span.k",null,"Chapter"),
+        h("select",{value:ch,onChange:e=>setCh(e.target.value)},
+          h("optgroup",{label:"Signs"},CHAPTERS.slice(0,9).map(c=>h("option",{key:c,value:c},c))),
+          h("optgroup",{label:"Rules & behaviour"},CHAPTERS.slice(9).map(c=>h("option",{key:c,value:c},c))),
+          h("option",{value:"__other"},"Other…"))),
+      ch==="__other"?h("label",null,h("span.k",null,"Chapter name"),h("input",{type:"text",value:custom,onChange:e=>setCustom(e.target.value),placeholder:"e.g. Segnali di pericolo 2"})):null,
+      h("label",null,h("span.k",null,"Date"),h("input",{type:"date",value:date,onChange:e=>setDate(e.target.value)})),
+      h("label",null,h("span.k",null,"Result"),h("div.score",null,
+        h("input",{type:"number",min:0,value:errors,onChange:e=>setErrors(e.target.value),placeholder:"0",autoFocus:false,"aria-label":"errors"}),
+        h("span",null,"wrong of"),
+        h("input",{type:"number",min:1,value:total,onChange:e=>setTotal(e.target.value),"aria-label":"questions"}),
+        canLog?h("span",{style:{color:color(E/T),fontWeight:600}},Math.round(100*(1-E/T))+"%"):null)),
+      h("label.full",null,h("span.k",null,"Note (optional)"),h("input",{type:"text",value:note,onChange:e=>setNote(e.target.value),placeholder:"what kept tripping you"})),
+      h("div.full.nav-row",{style:{marginTop:0}},
+        h("button.btn",{disabled:!canLog,onClick:log},!name?"Pick a chapter":errors===""?"Enter how many you got wrong":canLog?"Log result":"Check the numbers"),
+        h("span.note",{style:{margin:0}},"Exam pace is ≤10% wrong (3 of 30). A chapter is exam-ready when its last result is under that."))),
+    rows.length?[
+      h("p.note",{key:"s",style:{marginTop:0}},rows.length+" chapter"+(rows.length===1?"":"s")+" drilled · "+chapters.length+" result"+(chapters.length===1?"":"s")
+        +" · "+ready+" exam-ready · worst first"),
+      ...rows.map(r=>h("div.chrow",{key:r.chapter},
+        h("div.head",null,h("span.name",null,r.chapter),
+          h("span.trend",null,r.rs.map((a,i)=>[i?" → ":"",h("b",{key:i},a.errors)]),h("span",{style:{color:"var(--ink-3)"}}," wrong of "+r.last.total)),
+          h("span",{className:"pill "+(r.rate<=0.1?"closed":r.rate<=0.2?"blocked":"due")},r.rate<=0.1?"exam-ready":r.rate<=0.2?"close":"working")),
+        h("div.rate",null,h("i",{style:{width:Math.min(100,Math.round(100*r.rate))+"%",background:color(r.rate)}}),h("span.thr",{style:{left:"10%"},title:"exam pace: 10% wrong"})),
+        h("div.attempts",null,r.rs.map(a=>h("span",{key:a.id,className:"attempt"+(confirmDel===a.id?" confirm":"")},
+          fmtDay(a.date)+" · "+a.errors+"/"+a.total+" · "+pct(a)+"%",a.note?h("span",{style:{color:"var(--ink-3)"}}," — "+a.note):null,
+          confirmDel===a.id?h("button",{onClick:()=>{deleteChapter(a.id);setConfirmDel(null);},title:"delete"},"delete?")
+                           :h("button",{onClick:()=>setConfirmDel(a.id),title:"delete this result"},"×"))))))
+    ]:h("div.empty",null,h("strong",null,"No chapter results yet"),h("p",null,"Log the score of each chapter test above. Only the number matters here — the wrong questions themselves go in through Add.")),
+    untouched.length?h("div.sect",{style:{marginTop:24}},h("h2",null,"Not yet drilled"),
+      h("div.untouched",null,untouched.map(c=>h("button",{key:c,onClick:()=>{setCh(c);window.scrollTo({top:0,behavior:"smooth"});}},(SIGN_CHAPTERS.has(c)?"▲ ":"")+c))),
+      h("p.note",null,"▲ = signs chapters. Click one to select it in the form.")):null);
 }
 
 /* ============ Progress ============ */
