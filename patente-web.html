@@ -61,6 +61,8 @@ nav button{appearance:none;background:none;border:0;border-bottom:2px solid tran
 nav button:hover{color:var(--ink-2)}
 nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--rosso)}
 main{padding-top:22px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.filters select{font-size:12.5px;padding:6px 26px 6px 9px;max-width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
 .chip{appearance:none;font:inherit;font-size:11.5px;font-weight:500;cursor:pointer;background:var(--panel);
   color:var(--ink-2);border:1px solid var(--line);padding:4px 9px;border-radius:2px}
@@ -283,6 +285,9 @@ function buckets(cards){
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function matchFilter(c,f){return(!f.topic||c.topic===f.topic)&&(!f.tag||(c.tag||"").split(",").indexOf(f.tag)>-1);}
+const NO_FILTER={topic:null,tag:null,day:null,test:null};
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDay(iso){if(!iso)return"undated";const[y,m,d]=iso.split("-");return(+d)+" "+MONTHS[(+m)-1];}
 
 /* ============ local cache (first paint only; the store is the truth) ============ */
 const LS="patente-deck-v3";
@@ -465,7 +470,7 @@ function App(){
       tabs.map(([k,label])=>h("button",{key:k,role:"tab","aria-selected":String(view===k),onClick:()=>setView(k)},label,
         k==="fix"&&b.blocked?h("span.cnt",null,b.blocked):null))),
     h("main",null,
-      h(Drill,{visible:view==="drill",cards,byId,saveCard,say,round,goFix:()=>setView("fix")}),
+      h(Drill,{visible:view==="drill",cards,byId,tests,saveCard,say,round,goFix:()=>setView("fix")}),
       h(Fix,{visible:view==="fix",cards,saveCard,say}),
       h(Progress,{visible:view==="prog",cards,tests,b,avg}),
       h(Add,{visible:view==="add",cards,tests,saveCard,saveTest,say,onDone:()=>{setRound(r=>r+1);setView("drill");}})),
@@ -473,8 +478,11 @@ function App(){
 }
 
 /* ============ Drill ============ */
-function Drill({visible,cards,byId,saveCard,say,round,goFix}){
-  const [filter,setFilter]=useState({topic:null,tag:null});
+function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
+  const [filter,setFilter]=useState(NO_FILTER);
+  const testDate=useMemo(()=>{const m={};(tests||[]).forEach(t=>{m[t.id]=t.date;});return m;},[tests]);
+  const dayOf=useCallback(c=>c.added||testDate[c.test]||null,[testDate]);
+  const fits=useCallback(c=>matchFilter(c,filter)&&(!filter.day||dayOf(c)===filter.day)&&(!filter.test||c.test===filter.test),[filter,dayOf]);
   const [queue,setQueue]=useState([]);
   const [qi,setQi]=useState(0);
   const [verdict,setVerdict]=useState(null);   // {id,pick,right,dup}
@@ -484,9 +492,9 @@ function Drill({visible,cards,byId,saveCard,say,round,goFix}){
   const started=useRef(false);
 
   const start=useCallback(()=>{
-    setQueue(shuffle(cards.filter(c=>isDue(c)&&matchFilter(c,filter)).map(c=>c.id)));
+    setQueue(shuffle(cards.filter(c=>isDue(c)&&fits(c)).map(c=>c.id)));
     setQi(0);setVerdict(null);
-  },[cards,filter]);
+  },[cards,fits]);
 
   useEffect(()=>{ if(!started.current){ if(cards.length){started.current=true;start();} } },[cards.length,start]);
   useEffect(()=>{ if(started.current)start(); },[filter,round]); // eslint-disable-line
@@ -536,26 +544,38 @@ function Drill({visible,cards,byId,saveCard,say,round,goFix}){
   const open=cards.filter(isDue);
   const tc={},gc={};
   open.forEach(c=>{tc[c.topic]=(tc[c.topic]||0)+1;(c.tag||"").split(",").forEach(t=>{if(t&&t!=="?")gc[t]=(gc[t]||0)+1;});});
+  const dayCounts={},testCounts={};
+  open.forEach(c=>{const d=dayOf(c)||"";dayCounts[d]=(dayCounts[d]||0)+1;testCounts[c.test]=(testCounts[c.test]||0)+1;});
+  const allDays=Array.from(new Set(cards.map(c=>dayOf(c)||""))).sort().reverse();
+  const allTests=Array.from(new Set(cards.map(c=>c.test))).sort((a,b)=>{const ta=testDate[a]||"",tb=testDate[b]||"";return tb<ta?-1:tb>ta?1:a<b?1:-1;});
+  const selects=h("div.filters",null,
+    h("select",{value:filter.day||"","aria-label":"Day added",onChange:e=>setFilter(f=>Object.assign({},f,{day:e.target.value||null}))},
+      h("option",{value:""},"Any day added"),
+      allDays.map(d=>h("option",{key:d||"none",value:d},fmtDay(d)+(dayCounts[d]?" · "+dayCounts[d]+" due":" · none due")))),
+    h("select",{value:filter.test||"","aria-label":"Test",onChange:e=>setFilter(f=>Object.assign({},f,{test:e.target.value||null}))},
+      h("option",{value:""},"Any test"),
+      allTests.map(t=>h("option",{key:t,value:t},t+(testDate[t]?" · "+fmtDay(testDate[t]):"")+(testCounts[t]?" · "+testCounts[t]+" due":" · none due")))));
+  const anyFilter=filter.topic||filter.tag||filter.day||filter.test;
   const chips=h("div.chips",null,
-    h("button.chip",{"aria-pressed":String(!filter.topic&&!filter.tag),onClick:()=>setFilter({topic:null,tag:null})},"all due",h("span.n",null,open.length)),
-    Object.keys(gc).sort().map(t=>h("button.chip",{key:"t"+t,"aria-pressed":String(filter.tag===t),title:TAGS[t]||t,onClick:()=>setFilter({topic:null,tag:t})},"tag "+t,h("span.n",null,gc[t]))),
-    Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([t,c])=>h("button.chip",{key:t,"aria-pressed":String(filter.topic===t),onClick:()=>setFilter({topic:t,tag:null})},t,h("span.n",null,c))));
+    h("button.chip",{"aria-pressed":String(!anyFilter),onClick:()=>setFilter(NO_FILTER)},"all due",h("span.n",null,open.length)),
+    Object.keys(gc).sort().map(t=>h("button.chip",{key:"t"+t,"aria-pressed":String(filter.tag===t),title:TAGS[t]||t,onClick:()=>setFilter(f=>Object.assign({},f,{topic:null,tag:f.tag===t?null:t}))},"tag "+t,h("span.n",null,gc[t]))),
+    Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([t,c])=>h("button.chip",{key:t,"aria-pressed":String(filter.topic===t),onClick:()=>setFilter(f=>Object.assign({},f,{tag:null,topic:f.topic===t?null:t}))},t,h("span.n",null,c))));
 
   let body;
   if(!cards.length){
     body=h("div.empty",null,h("strong",null,"Loading your deck…"),h("p",null,"If this stays, the page can't reach its data. Check the status line under the title."));
   }else if(finished){
-    const bb=buckets(cards),left=cards.filter(c=>isDue(c)&&matchFilter(c,filter)).length;
+    const bb=buckets(cards),left=cards.filter(c=>isDue(c)&&fits(c)).length;
     body=h("div.empty",null,
       h("strong",null,left?"Round finished":"Done for today"),
       bb.rightToday?h("p",null,h("b",null,bb.rightToday+" right today."),
         " Each needs one more correct answer on a different day to close."):null,
-      left?h("p",null,left+" still due today."):h("p",null,"Nothing else is due until tomorrow — cards you got right today are held back so you're not drilled on them twice in one day."),
+      left?h("p",null,left+" still due today"+(anyFilter?" in this selection":"")+"."):h("p",null,(anyFilter?"Nothing due in this selection. ":"Nothing else is due until tomorrow — ")+"cards you got right today are held back so you're not drilled on them twice in one day."),
       bb.blocked?h("p.note",null,bb.blocked+" cards are blocked: nobody has set their correct answer yet, so they can't be drilled."):null,
       h("div.nav-row",{style:{justifyContent:"center"}},
         left?h("button.btn",{onClick:start},"Next round ("+left+")"):null,
         bb.blocked?h("button.btn",{className:left?"ghost":"",onClick:goFix},"Fix "+bb.blocked+" blocked cards"):null,
-        h("button.btn.ghost",{onClick:()=>{setQueue(shuffle(cards.filter(c=>c.answer!=="?"&&matchFilter(c,filter)).map(c=>c.id)));setQi(0);setVerdict(null);}},"Review everything")));
+        h("button.btn.ghost",{onClick:()=>{setQueue(shuffle(cards.filter(c=>c.answer!=="?"&&fits(c)).map(c=>c.id)));setQi(0);setVerdict(null);}},anyFilter?"Review everything in this selection":"Review everything")));
   }else if(cur){
     const dn=days(cur).length,left=2-days(cur).length;
     const bcls=p=>showV?" was"+(verdict.pick===p?(verdict.right?"-ok":"-no"):""):"";
@@ -596,7 +616,7 @@ function Drill({visible,cards,byId,saveCard,say,round,goFix}){
   }else{
     body=h("div.empty",null,h("strong",null,"…"));
   }
-  return h("section",{hidden:!visible,role:"tabpanel"},chips,body);
+  return h("section",{hidden:!visible,role:"tabpanel"},selects,chips,body);
 }
 
 /* ============ Fix: blocked cards get their answer, figure and sign name here ============ */
@@ -759,7 +779,7 @@ function Add({visible,cards,tests,saveCard,saveTest,say,onDone}){
     if(!fresh.length){say("Nothing new to add",true);return;}
     const ids=new Set(cards.map(c=>c.id));let n=0;
     const made=fresh.map(p=>{let id;do{n++;id=name+"-"+n;}while(ids.has(id));ids.add(id);
-      const o={id,test:name,topic:p.topic,tag:p.tag,answer:p.answer,check:p.answer==="?"?"verify":"sure",question:p.question,
+      const o={id,test:name,added:today(),topic:p.topic,tag:p.tag,answer:p.answer,check:p.answer==="?"?"verify":"sure",question:p.question,
         rule:p.note?"Your note: "+escHtml(p.note):"",figure:"",correctDays:[],wrong:0,seen:0};
       if(p.img)o.img=p.img;return o;});
     for(const c of made)await saveCard(c);
