@@ -1,0 +1,153 @@
+{
+  "C16-4": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "C16-5": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "C16-6": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "C16-7": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "D14-2": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "D15-1": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "D15-2": {
+    "correct_days": [],
+    "seen": 1,
+    "wrong": 1
+  },
+  "D15-3": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "D15-4": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "D15-5": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "D15-6": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "D6-1": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "D6-2": {
+    "correct_days": [],
+    "seen": 0,
+    "wrong": 0
+  },
+  "D6-3": {
+    "correct_days": [],
+    "seen": 1,
+    "wrong": 1
+  },
+  "D6-4": {
+    "correct_days": [],
+    "seen": 0,
+    "wrong": 0
+  },
+  "D6-5": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "E11-1": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "E11-3": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "E11-4": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "E12-1": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "E5-1": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  },
+  "E5-2": {
+    "correct_days": [],
+    "seen": 0,
+    "wrong": 0
+  },
+  "E5-3": {
+    "correct_days": [
+      "2026-09-05"
+    ],
+    "seen": 1,
+    "wrong": 0
+  }
+}
