@@ -5,10 +5,13 @@ const js=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')
 const start=js.indexOf('/* ============ Coach:'),end=js.indexOf('/* ============ Coach screens');
 const pre=js.slice(js.indexOf('function shuffle'),js.indexOf('function matchFilter'))+js.slice(js.indexOf('const MONTHS'),js.indexOf('function fmtDay'))+
   'const isChapter=t=>/^CH[-_ ]/i.test(t.id||"");const examTests=ts=>ts.filter(t=>!isChapter(t));';
-const ctx={};new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{indexBank,buildModel,passChance,todayPlan,revisionSuggestions,lday,addDays,EXAM_N});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
+const ctx={};new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{examDraw,DOUBLE,indexBank,buildModel,passChance,todayPlan,revisionSuggestions,lday,addDays,EXAM_N});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
 const B=ctx.indexBank(JSON.parse(fs.readFileSync(bankPath,'utf8')),{words:[]});
 let fails=0;const check=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(info!==undefined?'  ('+info+')':''));if(!ok)fails++;};
 const flat=p=>B.chapters.map(()=>p);
+{const sum=B.quota.reduce((a,b)=>a+b,0);check('quota follows the ministry table (30, doubles on 5 chapters)',sum===30&&ctx.DOUBLE.every(c=>B.quota[c]===2),ctx.DOUBLE.map(c=>B.chapters[c].name).join(', '));
+ let ok=true;for(let r=0;r<200;r++){const d=ctx.examDraw(B),c=B.chapters.map(()=>0);d.forEach(i=>c[B.q[i][0]]++);if(d.length!==30||c.some((n,i)=>n!==B.quota[i]))ok=false;}
+ check('200 mocks: exactly the ministry count per chapter',ok);}
 check('E=6 (all 20%) gives about 12% pass',Math.abs(ctx.passChance(B,flat(0.2))-0.123)<0.02,ctx.passChance(B,flat(0.2)).toFixed(3));
 check('E=1.8 (all 6%) gives about 89% pass',Math.abs(ctx.passChance(B,flat(0.06))-0.89)<0.03,ctx.passChance(B,flat(0.06)).toFixed(3));
 const now=Date.now(),day=864e5;

@@ -46,8 +46,13 @@ home LAN); backup `~/patente/data/db.json.bak-20261218-coach`. Cards linked in t
 3 ambiguous + 5 unmatched still to pick in Deck › Fix. The public URL returns 403 from i3 itself.
 
 Open, needs the owner:
-- Which list the exam uses now (2021 or the 2024 circular): only 862 bank texts are identical in the 2024 list.
-- The per-chapter question count of the real exam (the ministry's "scheda di sintesi"): the model assumes 1 per chapter + 5 by size.
+- Which list: checked 18/12/2026 against the owner's 61 SIDA mocks (1,830 statements): 1,805 are word for word in the
+  2021 list, so SIDA still drills the 2021 list, like this app. The 2024 circular leaves its start date to a later
+  decree; none found. Recheck if SIDA's wording changes.
+- Per-chapter count: settled from the MIT "scheda di sintesi" (with circolare 19281): 1 question per chapter, 2 for
+  Segnali di precedenza, Distanza di sicurezza, Norme di circolazione, Norme varie e autostrade (ingombro, carico,
+  autostrade), Alcool/droga/primo soccorso. `DOUBLE` in the page; mocks and `E` follow it.
+- SIDA history (61 mocks, 1,813 answers, 23% wrong, about 7 per exam) is not imported: SIDA shows no dates.
 - Notes are thin on insurance (RCA, Fondo vittime, massimali, bonus-malus) and crossing figures.
 
 ## Official sources
