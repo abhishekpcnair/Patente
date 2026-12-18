@@ -270,6 +270,76 @@ input[type=number]{width:5.5em;font-variant-numeric:tabular-nums}
 .answers.small button{padding:10px 8px;font-size:13.5px}
 .flip{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 nav button .cnt{font-size:10.5px;font-weight:600;background:var(--giallo-w);color:var(--giallo);padding:1px 6px;border-radius:9px;margin-left:5px;vertical-align:1px}
+
+/* ---- coach ---- */
+.ring{display:flex;gap:14px;align-items:center}
+.ring .k{font-size:10.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3)}
+.ring .d{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.45}
+.mile{padding:10px 0;border-top:1px solid var(--line)}
+.tile .mile{border-top:0;padding:6px 0 0}
+.mhead{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+.mhead span{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.mile.done .mhead span{color:var(--verde);font-weight:600}
+.mbar{height:6px;background:var(--sunk);margin:6px 0;position:relative;border-radius:1px}
+.mbar i{position:absolute;left:0;top:0;bottom:0;background:var(--blu);border-radius:1px}
+.mile.done .mbar i{background:var(--verde)}
+.mgoal{font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.mdet{font-size:12px;color:var(--ink-3);margin-top:2px}
+.pace{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--blu);padding:12px 14px;margin-bottom:26px;font-size:14px;line-height:1.55}
+.sect .pace{margin-bottom:0}
+.pace p{margin:0}
+.pace p+p{margin-top:8px}
+.pace .big{font-size:16px;color:var(--blu)}
+.pace.ok{border-left-color:var(--verde)}
+.pace .ontrack{color:var(--verde)} .pace .behind{color:var(--rosso)}
+.whatif{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13px;color:var(--ink-2)}
+.sugg{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--giallo);padding:11px 13px;margin-bottom:8px}
+.sugg b{font-size:14.5px}
+.sugg .sub,.mrow .sub,.chrow .sub{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
+.block{background:var(--panel);border:1px solid var(--line);padding:11px 13px;margin-bottom:7px}
+.block p{margin:4px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+.bhead{display:flex;gap:9px;align-items:baseline}
+.bhead b{font-size:14.5px;flex:1}
+.bn{width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--ground);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.bcount{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.btn.big{font-size:15px;padding:13px 22px}
+.timechip{font-size:12px;color:var(--ink-3)}
+.revcard{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:18px}
+.rtitle{font-size:21px;margin:4px 0 2px}
+.rsect{margin-top:18px}
+.rsect h3{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.rsubs{list-style:none;margin:0;padding:0}
+.rsubs li{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:5px 0;border-top:1px solid var(--line)}
+.rsubs li span:last-child{font-size:12px;white-space:nowrap}
+.truth{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.truth img,.related img{width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--line-2);flex:none}
+.truth p{margin:0;font-family:var(--serif);font-size:15px;line-height:1.45}
+.truth .sub,.qres .sub{display:block;font-family:var(--ui);font-size:12px;color:var(--verde);margin-top:3px}
+.related{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.related .k,.tile .k{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.related p{display:flex;gap:9px;align-items:flex-start;margin:7px 0 0;font-family:var(--serif);font-size:14.5px;line-height:1.45}
+details{margin-top:8px}
+details summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--blu)}
+.notehtml{font-size:13.5px;line-height:1.55;color:var(--ink-2);overflow-x:auto}
+.notehtml table{font-size:12.5px;margin:6px 0}
+.notehtml td,.notehtml th{padding:5px 8px 5px 0}
+.notehtml p,.notehtml ul{margin:6px 0}
+.rule.small{display:block;font-size:12.5px;margin-top:4px}
+table.words td{font-size:13px;padding:6px 10px 6px 0;vertical-align:top}
+table.words td:last-child{text-align:left}
+.tagrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.subnav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px}
+.mgroup{border-top:1px solid var(--line)}
+.mhead2{appearance:none;background:none;border:0;font:inherit;color:inherit;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;cursor:pointer;text-align:left}
+.mhead2 b{font-size:14.5px}
+.subhead{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:12px 0 4px}
+.mrow{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px dashed var(--line);position:relative}
+.mrow img{width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--line-2);flex:none}
+.mrow p{margin:0;font-family:var(--serif);font-size:14.5px;line-height:1.45;padding-right:14px}
+.mrow.closed{opacity:.55}
+.mrow .risk{position:absolute;right:0;top:14px;width:8px;height:8px;border-radius:50%}
+.picker{display:flex;flex-direction:column;gap:5px;margin-top:7px;align-items:flex-start}
+.picker .mini{text-align:left}
 </style>
 
 <div id="root"><div class="wrap"><div class="empty" style="margin-top:40px"><strong>Loading…</strong></div></div></div>
@@ -374,8 +444,8 @@ function fmtDay(iso){if(!iso)return"undated";const[y,m,d]=iso.split("-");return(
 
 /* ============ local cache (first paint only; the store is the truth) ============ */
 const LS="patente-deck-v3";
-function restore(){try{const d=JSON.parse(localStorage.getItem(LS)||"null");if(d&&Array.isArray(d.cards))return{cards:d.cards,tests:d.tests||[],chapters:d.chapters||[]};}catch(e){}return{cards:[],tests:[],chapters:[]};}
-function cache(cards,tests,chapters){try{localStorage.setItem(LS,JSON.stringify({cards,tests,chapters}));}catch(e){}}
+function restore(){try{const d=JSON.parse(localStorage.getItem(LS)||"null");if(d&&Array.isArray(d.cards))return{cards:d.cards,tests:d.tests||[],chapters:d.chapters||[],prefs:d.prefs||null};}catch(e){}return{cards:[],tests:[],chapters:[],prefs:null};}
+function cache(cards,tests,chapters,prefs){try{localStorage.setItem(LS,JSON.stringify({cards,tests,chapters,prefs}));}catch(e){}}
 const BOOT=restore();
 
 /* ============ storage adapters: claude.ai db  →  local server API  →  this browser only ============
@@ -400,7 +470,7 @@ function apiStore(){
     if(!r.ok)throw new Error("server said HTTP "+r.status);
   };
   return{kind:"server",
-    subscribe(onCards,onTests,onStatus,onChapters){
+    subscribe(onCards,onTests,onStatus,onChapters,onPrefs){
       let alive=true,timer=null,ver=-1;
       const tick=async()=>{
         if(!alive)return;
@@ -409,7 +479,7 @@ function apiStore(){
           const r=await fetch("/api/state?since="+ver,{cache:"no-store"});
           if(!r.ok)throw new Error("HTTP "+r.status);
           const j=await r.json();
-          if(j.version!==ver){ver=j.version;if(j.cards)onCards(j.cards);if(j.tests)onTests(j.tests);if(j.chapters)onChapters(j.chapters);}
+          if(j.version!==ver){ver=j.version;if(j.cards)onCards(j.cards);if(j.tests)onTests(j.tests);if(j.chapters)onChapters(j.chapters);if(j.prefs&&onPrefs)onPrefs(j.prefs);}
           onStatus("ok");
         }catch(e){onStatus("error",e);}
         if(alive)timer=setTimeout(tick,2500);
@@ -421,7 +491,8 @@ function apiStore(){
     saveTest:t=>put("/api/tests/"+encodeURIComponent(t.id),t),
     deleteCard:async id=>{const r=await fetch("/api/cards/"+encodeURIComponent(id),{method:"DELETE"});if(!r.ok)throw new Error("server said HTTP "+r.status);},
     saveChapter:async r=>{try{await put("/api/chapters/"+encodeURIComponent(r.id),r);}catch(e){throw new Error(/404/.test(e.message)?"restart server.py — this version has no chapters yet":e.message);}},
-    deleteChapter:async id=>{const r=await fetch("/api/chapters/"+encodeURIComponent(id),{method:"DELETE"});if(!r.ok)throw new Error("server said HTTP "+r.status);}};
+    deleteChapter:async id=>{const r=await fetch("/api/chapters/"+encodeURIComponent(id),{method:"DELETE"});if(!r.ok)throw new Error("server said HTTP "+r.status);},
+    savePrefs:p=>put("/api/prefs/me",p)};
 }
 async function makeStore(){
   if(typeof claude!=="undefined"&&claude.use){
@@ -484,21 +555,29 @@ class Boundary extends React.Component{
 }
 
 /* ============ App ============ */
+const PREFS_DEFAULT={id:"me",revise:true,budget:25,buffer:7,examDate:null,hidden:{},revised:{},tags:{}};
 function App(){
   const [cards,setCards]=useState(BOOT.cards);
   const [tests,setTests]=useState(BOOT.tests);
   const [chapters,setChapters]=useState(BOOT.chapters||[]);
+  const [prefs,setPrefs]=useState(()=>Object.assign({},PREFS_DEFAULT,BOOT.prefs||{}));
   const [store,setStore]=useState(null);
   const [link,setLink]=useState("connecting");
   const [save,setSave]=useState("");
-  const [view,setView]=useState("drill");
+  const [view,setView]=useState("today");
+  const [deckView,setDeckView]=useState("drill");
   const [toast,setToast]=useState(null);
   const [round,setRound]=useState(0);
-  const [hint,setHint]=useState(()=>{try{return!localStorage.getItem("patente-hint-seen");}catch(e){return true;}});
+  const [bank,setBank]=useState(BANK);
+  const [bankErr,setBankErr]=useState("");
+  const [docs,setDocs]=useState(null);
+  const [outboxVer,setOutboxVer]=useState(0);
+  const [session,setSession]=useState(null);   // a running session spec
+  const [rev,setRev]=useState(null);           // an open revision card
   const byId=useMemo(()=>{const m={};cards.forEach(c=>{if(c&&c.id)m[c.id]=c;});return m;},[cards]);
 
-  useEffect(()=>{cache(cards,tests,chapters);},[cards,tests,chapters]);
-  useEffect(()=>{if(!toast)return;const id=setTimeout(()=>setToast(null),2800);return()=>clearTimeout(id);},[toast]);
+  useEffect(()=>{cache(cards,tests,chapters,prefs);},[cards,tests,chapters,prefs]);
+  useEffect(()=>{if(!toast)return;const id=setTimeout(()=>setToast(null),3200);return()=>clearTimeout(id);},[toast]);
   const say=useCallback((msg,warn)=>setToast({msg,warn,k:Date.now()}),[]);
 
   useEffect(()=>{
@@ -518,10 +597,26 @@ function App(){
         inc=>setCards(prev=>inc.length?inc:prev),
         inc=>setTests(inc.slice().sort((a,b)=>(a.order||0)-(b.order||0))),
         (st,e)=>setLink(st==="ok"?s.kind:"error"),
-        inc=>setChapters(inc));
+        inc=>setChapters(inc),
+        inc=>{const me=(inc||[]).find(x=>x.id==="me");if(me)setPrefs(Object.assign({},PREFS_DEFAULT,me));});
     })();
     return()=>{alive=false;if(unsub)unsub();};
   },[]);
+
+  // the coach needs the server: the question list, and the answer log
+  const server=!!(store&&store.kind==="server");
+  const reloadLog=useCallback(async()=>{
+    const r=await flushOutbox();setOutboxVer(v=>v+1);
+    try{setDocs(await fetchLog());}catch(e){if(!docs)setDocs([]);}
+    return r;
+  },[docs]);
+  useEffect(()=>{if(!server)return;
+    loadBank().then(setBank).catch(e=>setBankErr(String((e&&e.message)||e)));
+    reloadLog();
+    const onVis=()=>{if(!document.hidden)reloadLog();};
+    document.addEventListener("visibilitychange",onVis);
+    return()=>document.removeEventListener("visibilitychange",onVis);
+  },[server]);   // eslint-disable-line
 
   const saveCard=useCallback(async next=>{
     setCards(cs=>cs.some(c=>c.id===next.id)?cs.map(c=>c.id===next.id?next:c):cs.concat([next]));
@@ -550,6 +645,29 @@ function App(){
     if(!store)return;
     try{await store.saveTest(t);}catch(e){say("Test not saved: "+((e&&e.message)||e),true);}
   },[store,say]);
+  const prefsRef=useRef(prefs);prefsRef.current=prefs;
+  const savePrefs=useCallback(async patch=>{
+    const next=Object.assign({},prefsRef.current,patch,{id:"me"});prefsRef.current=next;setPrefs(next);
+    if(!store||!store.savePrefs)return;
+    try{await store.savePrefs(next);}catch(e){say("Setting not saved: "+((e&&e.message)||e),true);}
+  },[store,say]);
+
+  const m=useMemo(()=>bank&&docs?buildModel(bank,docs,outboxRead(),cards,tests,prefs):null,[bank,docs,outboxVer,cards,tests,prefs]);   // eslint-disable-line
+  const plan=useMemo(()=>m?todayPlan(bank,m):null,[m]);   // eslint-disable-line
+  const sugg=useMemo(()=>m?revisionSuggestions(bank,m):[],[m]);   // eslint-disable-line
+
+  const top=()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:"smooth"}));
+  const start=spec=>{setRev(null);setSession(Object.assign({key:Date.now()},spec));top();};
+  const startPlan=()=>{if(!plan)return;const blocks=plan.blocks;
+    if(blocks.length===1&&blocks[0].exam){start({title:"Mock exam",mode:"x",exam:true,blocks:[{label:"Mock exam",mode:"x",items:examDraw(bank).map(qi=>({qi,mode:"x"}))}]});return;}
+    start({title:"Today",mode:"t",blocks:blocks.filter(b=>!b.exam)});};
+  const logRevision=(target,ms)=>{
+    const r=Object.assign({},prefs.revised||{}),d=lday();r["ch:"+target.ch]=d;if(target.key)r[target.key]=d;
+    (target.subs||[]).forEach(s=>{r["sub:"+subKey(target.ch,s)]=d;});
+    savePrefs({revised:r});
+    if(ms>5000)queueBatch({day:d,session:{id:"rev-"+Date.now().toString(36),start:Date.now()-ms,end:Date.now(),activeMs:ms,mode:"rev",title:"Revision · "+target.name},events:[]}).then(()=>reloadLog());
+  };
+  const openRev=t=>{setSession(null);setRev(t);top();};
 
   const b=buckets(cards);
   const recent=examTests(tests).slice(-3);
@@ -557,12 +675,43 @@ function App(){
   const ready=recent.length>=3&&recent.every(t=>t.errors<=2);
   const n=b.drillable||1;
   const due=b.dueToday+b.dueAgain+b.review;
-  const tabs=[["drill","Drill"],["quiz","Quiz"],["fix","Fix"],["cards","Cards"],["chap","Chapters"],["prog","Progress"],["add","Add"]];
+  const tabs=[["today","Today"],["practice","Practice"],["mistakes","Mistakes"],["progress","Progress"],["deck","Deck"]];
+  const deckTabs=[["drill","Drill"],["fix","Fix"],["cards","Cards"],["add","Add"]];
+  const pending=outboxRead().length;
+
+  let coach=null;
+  if(!server)coach=h("div.empty",null,h("strong",null,link==="connecting"?"Connecting…":"The coach needs the server"),h("p",null,"Today, Practice, Mistakes and Progress read the question list and your answer log from server.py. The Deck works without it."));
+  else if(bankErr)coach=h("div.empty",null,h("strong",null,"The question list did not load"),h("p",null,bankErr),h("div.nav-row",{style:{justifyContent:"center"}},h("button.btn",{onClick:()=>{setBankErr("");loadBank().then(setBank).catch(e=>setBankErr(String(e.message||e)));}},"Try again")));
+  else if(!m)coach=h("div.empty",null,h("strong",null,"Loading the question list and your answers…"));
+
+  const inCoach=view!=="deck";
+  let main;
+  if(inCoach&&!coach&&session)main=h(Session,{key:session.key,B:bank,m,spec:session,cards,saveCard,saveTest,savePrefs,prefs,say,
+    onSaved:()=>reloadLog(),onEnd:()=>{setSession(null);setRound(r=>r+1);top();}});
+  else if(inCoach&&!coach&&rev)main=h(Revision,{B:bank,m,target:rev,
+    onTest:(qs,ms)=>{logRevision(rev,ms);start({title:"Test me · "+rev.name,mode:"v",blocks:[{label:"Test me · "+rev.name,mode:"v",items:qs.map(qi=>({qi,mode:"v"}))}]});},
+    onDone:ms=>{logRevision(rev,ms);setRev(null);top();},doneLabel:"Done"});
+  else main=[
+    h("section",{key:"t",hidden:view!=="today",role:"tabpanel"},coach||h(Today,{B:bank,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress:()=>setView("progress")})),
+    h("section",{key:"p",hidden:view!=="practice",role:"tabpanel"},coach||h(Practice,{B:bank,m,start,openRev})),
+    h("section",{key:"m",hidden:view!=="mistakes",role:"tabpanel"},coach||h(Mistakes,{B:bank,m,start,openRev,saveCard,say})),
+    h("section",{key:"g",hidden:view!=="progress",role:"tabpanel"},coach||h(CoachProgress,{B:bank,m,prefs,savePrefs}),
+      h("div.sect",{style:{marginTop:28}},h("h2",null,"Deck and earlier tests")),
+      h(Progress,{visible:true,cards,tests,b,avg}),
+      h("div.sect",null,h("h2",null,"Chapter drill scores (logged by hand)")),
+      h(Chapters,{visible:true,chapters,saveChapter,deleteChapter,say})),
+    h("section",{key:"d",hidden:view!=="deck",role:"tabpanel"},
+      h("div.subnav",null,deckTabs.map(([k,label])=>h("button.chip",{key:k,"aria-pressed":String(deckView===k),onClick:()=>setDeckView(k)},label,
+        k==="fix"&&b.blocked?h("span.n",null,b.blocked):null))),
+      h(Drill,{visible:deckView==="drill",cards,byId,tests,saveCard,say,round,goFix:()=>setDeckView("fix")}),
+      h(Fix,{visible:deckView==="fix",cards,saveCard,say}),
+      h(Cards,{visible:deckView==="cards",cards,tests,saveCard,deleteCard,say}),
+      h(Add,{visible:deckView==="add",cards,tests,saveCard,saveTest,say,onDone:()=>{setRound(r=>r+1);setDeckView("drill");}}))];
 
   return h("div.wrap",null,
     h("header",null,
       h("div",null,h("span.eyebrow",null,"Patente B · theory exam"),h("h1",null,"Revenge Round"),
-        h("div",{className:"status"+(link==="error"||save==="failed"?" bad":"")},LINK_LABEL[link]||link,save?" · "+save:"")),
+        h("div",{className:"status"+(link==="error"||save==="failed"?" bad":"")},LINK_LABEL[link]||link,save?" · "+save:"",pending?" · "+pending+" session"+(pending>1?"s":"")+" not sent yet":"")),
       h("div.gate",null,h("span.eyebrow",null,"last 3 mock exams"),h("b",null,avg===null?"—":avg.toFixed(1)+" errors"),
         recent.length?(ready?"ready — 3 straight at ≤2":"pass threshold 3 · target ≤2"):"no tests logged yet")),
     h("div.road",{"aria-hidden":"true"},
@@ -571,21 +720,12 @@ function App(){
       h("div.road-dash")),
     h("div.roadcap",null,
       h("span",null,b.closed+" closed · ",h("b",null,b.rightToday+" right today"),due?" · "+due+" due":"",b.notStarted?" · "+b.notStarted+" not started":""),
-      h("span",null,b.blocked?b.blocked+" blocked — see Fix":"")),
-    hint?h("div.hintbar",null,
-      h("span",null,"How it works: a card ",h("b",null,"closes")," after two correct answers on two ",h("b",null,"different days"),". Cards you get right today come back tomorrow; get one wrong and it starts over. A closed card comes back for one re-check after "+REVIEW_DAYS+" days."),
-      h("button.mini",{onClick:()=>{setHint(false);try{localStorage.setItem("patente-hint-seen","1");}catch(e){}}},"Got it")):null,
+      h("span",null,b.blocked?b.blocked+" blocked — see Deck › Fix":"")),
     h("nav",{role:"tablist"},
-      tabs.map(([k,label])=>h("button",{key:k,role:"tab","aria-selected":String(view===k),onClick:()=>setView(k)},label,
-        k==="fix"&&b.blocked?h("span.cnt",null,b.blocked):null))),
-    h("main",null,
-      h(Drill,{visible:view==="drill",cards,byId,tests,saveCard,say,round,goFix:()=>setView("fix")}),
-      h(Quiz,{visible:view==="quiz",cards,tests,saveCard,saveTest,saveChapter,say,onDone:()=>{setRound(r=>r+1);setView("drill");}}),
-      h(Fix,{visible:view==="fix",cards,saveCard,say}),
-      h(Cards,{visible:view==="cards",cards,tests,saveCard,deleteCard,say}),
-      h(Chapters,{visible:view==="chap",chapters,saveChapter,deleteChapter,say}),
-      h(Progress,{visible:view==="prog",cards,tests,b,avg}),
-      h(Add,{visible:view==="add",cards,tests,saveCard,saveTest,say,onDone:()=>{setRound(r=>r+1);setView("drill");}})),
+      tabs.map(([k,label])=>h("button",{key:k,role:"tab","aria-selected":String(view===k),onClick:()=>{if(session&&!window.confirm("Leave this session? Answers so far are not saved."))return;setSession(null);setRev(null);setView(k);}},label,
+        k==="mistakes"&&m&&m.M.items.filter(it=>it.due<=m.today).length?h("span.cnt",null,m.M.items.filter(it=>it.due<=m.today).length):null,
+        k==="deck"&&b.blocked?h("span.cnt",null,b.blocked):null))),
+    h("main",null,main),
     toast&&h("div",{className:"toast"+(toast.warn?" warn":""),role:"status",key:toast.k},toast.msg));
 }
 
@@ -740,209 +880,757 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
   return h("section",{hidden:!visible,role:"tabpanel"},h("div.fbarrow",null,fbar,allBtn),fOpen?selects:null,fOpen?chips:null,fOpen&&Object.keys(gc).length?tagLegend():null,body);
 }
 
-/* ============ Quiz: mock exams and chapter practice from the full official list ============ */
-const EXAM_N=30,EXAM_SECS=20*60,EXAM_MAX=3;
-let BANK=null,BANKP=null;
-function loadBank(){
-  return BANKP||(BANKP=fetch("bank/quiz.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
-    .then(d=>(BANK=d)).catch(e=>{BANKP=null;throw e;}));
-}
-const bankImg=n=>n?"bank/img/"+n+".png":null;
-function examDraw(bank){   // one question from every chapter, the rest at random: each mock covers the whole programme
-  const by=bank.chapters.map(()=>[]);bank.q.forEach((q,i)=>by[q[0]].push(i));
-  const pick=new Set();by.forEach(a=>{if(a.length)pick.add(a[Math.floor(Math.random()*a.length)]);});
-  while(pick.size<EXAM_N)pick.add(Math.floor(Math.random()*bank.q.length));
-  return shuffle(Array.from(pick)).slice(0,EXAM_N);
-}
-/* ---- learning model. Small statistics, not a trained model: one person's answers are too few for that.
-   log.q[i]=[times right, times wrong, latest answer right (1/0), day]. A chapter's error rate is the share of its seen
-   questions whose latest answer was wrong, pulled toward your overall rate while the chapter has few answers. ---- */
-const PRIOR_K=6,BASE_RATE=0.2;   // 0.2 = 6 errors in 30, the average of the three real exams
-function mastery(bank,log){
-  const Q=(log&&log.q)||{},ch=bank.chapters.map((c,i)=>({i,name:c.name,n:c.n,seen:0,bad:0}));
-  let S=0,B=0;
-  for(const k in Q){const q=bank.q[k];if(!q)continue;const c=ch[q[0]];c.seen++;S++;if(!Q[k][2]){c.bad++;B++;}}
-  const base=S>=30?(B+BASE_RATE*10)/(S+10):BASE_RATE;
-  ch.forEach(c=>{c.p=(c.bad+base*PRIOR_K)/(c.seen+PRIOR_K);c.w=1+(EXAM_N-ch.length)*c.n/bank.q.length;c.cost=c.w*c.p;});
-  // chance of 3 errors or fewer in a mock: one question per chapter plus the extra ones at the average rate
-  const ps=ch.map(c=>c.p),avg=ch.reduce((s,c)=>s+c.n*c.p,0)/bank.q.length;
-  for(let i=ch.length;i<EXAM_N;i++)ps.push(avg);
-  let d=[1];ps.forEach(p=>{const nx=new Array(d.length+1).fill(0);d.forEach((v,k)=>{nx[k]+=v*(1-p);nx[k+1]+=v*p;});d=nx;});
-  return{ch,seen:S,bad:B,exp:ps.reduce((a,b)=>a+b,0),pass:d.slice(0,EXAM_MAX+1).reduce((a,b)=>a+b,0)};
-}
-function smartDraw(bank,log,m,ci){   // ci<0: any chapter, weak ones more often; else that chapter only
-  const Q=(log&&log.q)||{},by=bank.chapters.map(()=>({bad:[],fresh:[],old:[]}));
-  bank.q.forEach((q,i)=>{const e=Q[i],b=by[q[0]];if(!e)b.fresh.push(i);else if(!e[2])b.bad.push(i);else b.old.push(i);});
-  by.forEach(b=>{b.bad=shuffle(b.bad);b.fresh=shuffle(b.fresh);b.old=shuffle(b.old);});
-  const out=[];
-  for(let k=0;k<EXAM_N;k++){
-    let c=ci;
-    if(c<0){let bs=-1;m.ch.forEach(x=>{const b=by[x.i];if(!(b.bad.length+b.fresh.length+b.old.length))return;
-      // expected exam errors from this chapter, plus a bonus while it has few answers, times a random factor
-      const s=x.w*(x.p+0.25/Math.sqrt(x.seen+1))*(0.35+Math.random());if(s>bs){bs=s;c=x.i;}});}
-    if(c<0)break;
-    const b=by[c],src=b.bad.length&&(Math.random()<0.4||!b.fresh.length)?b.bad:b.fresh.length?b.fresh:b.old;
-    if(!src.length)break;
-    out.push(src.pop());
-  }
-  return shuffle(out);
-}
-const PATTERNS=[["True statements",q=>q[2]===1],["False statements",q=>q[2]===0],["With a figure",q=>!!q[3]],["Text only",q=>!q[3]],
-  ["With “non”",q=>/\bnon\b/i.test(q[1])],["With sempre, solo, mai, tutti…",q=>/\b(sempre|solo|soltanto|mai|tutti|tutte|esclusivamente|qualunque|qualsiasi|comunque|unicamente)\b/i.test(q[1])]];
-function patterns(bank,log){
-  const Q=(log&&log.q)||{};
-  return PATTERNS.map(([label,f])=>{let n=0,w=0;for(const k in Q){const q=bank.q[k];if(q&&f(q)){n+=Q[k][0]+Q[k][1];w+=Q[k][1];}}return{label,n,w};});
-}
+/* ============ Coach: the question bank, the answer log, and the model that plans the work ============
+   Everything here is plain statistics on one person's answers, not a trained model.
+   Log event: [qid, ok 1/0, ms to answer, changed (0 no, 1 right→wrong, 2 other), mode, ts, session id]
+   Modes: d baseline · p practice · w weak-subtopic block · g reading set · f fresh · x mock exam
+          r review of a mistake · s related question in a review · v "test me" after revision · k deck drill
+   Review modes (r s k) move mistakes through the review ladder but are left out of the error-rate estimates,
+   because they are drawn from what you already got wrong. */
+const EXAM_N=30,EXAM_SECS=20*60,EXAM_MAX=3,EXTRA=EXAM_N-25;
+const HALF_DAYS=21,K_SUB=4,K_CH=6,BASE_RATE=0.2,TARGET_E=1.8;
+const REVIEW_MODES=new Set(["r","s","k"]);   // "test me" (v) is drawn at random from the chapter, so it counts
+const LADDER=[1,3,7,14,30];          // days until a mistake comes back, by its streak of right answers
+const MODE_NAME={d:"Baseline",p:"Practice",w:"Weak spot",g:"Reading",f:"New questions",x:"Mock exam",r:"Review",s:"Related",v:"Test me",k:"Deck drill"};
+const pad2=n=>String(n).padStart(2,"0");
+const lday=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());};
+const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return lday(d.getTime());};
+const daysBetween=(a,b)=>Math.round((Date.parse(b+"T12:00:00")-Date.parse(a+"T12:00:00"))/864e5);
 const pct=x=>Math.round(100*x)+"%";
 const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
-function Quiz({visible,cards,tests,saveCard,saveTest,saveChapter,say,onDone}){
-  const [bank,setBank]=useState(BANK);
-  const [err,setErr]=useState("");
-  const [log,setLog]=useState(null);     // answer log: {id:"all",q:{bankIndex:[right,wrong,latestRight,day]}}
-  const [run,setRun]=useState(null);     // {kind,name,chapter,ids,i,first,pick,start,done,result}
-  const [now,setNow]=useState(Date.now());
-  const top=useRef(null);
-  useEffect(()=>{if(visible&&!bank&&!err)loadBank().then(setBank).catch(e=>setErr(String((e&&e.message)||e)));},[visible,bank,err]);
-  const readLog=async()=>{const r=await fetch("/api/seen",{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
-    const a=await r.json();return(Array.isArray(a)&&a.find(x=>x.id==="all"))||{id:"all",q:{}};};
-  useEffect(()=>{if(visible&&!log)readLog().then(setLog).catch(()=>setLog({id:"all",q:{}}));},[visible,log]);
-  const m=useMemo(()=>bank&&log?mastery(bank,log):null,[bank,log]);
-  async function saveLog(upd){      // read the latest log first, so answers from another device are kept
-    let cur=log;try{cur=await readLog();}catch(e){}
-    const q=Object.assign({},(cur&&cur.q)||{}),d=today();
-    for(const k in upd){const e=(q[k]||[0,0,0,d]).slice();if(upd[k])e[0]++;else e[1]++;e[2]=upd[k];e[3]=d;q[k]=e;}
-    const next={id:"all",q};setLog(next);
-    try{const r=await fetch("/api/seen/all",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(next)});if(!r.ok)throw new Error("HTTP "+r.status);}
-    catch(e){say("Answer log not saved: "+((e&&e.message)||e),true);}
-  }
-  const live=!!(run&&!run.done),exam=!!(run&&run.kind==="exam");
-  useEffect(()=>{if(!live||!exam)return;const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t);},[live,exam]);
-  const left=exam?Math.max(0,EXAM_SECS-Math.floor((now-run.start)/1000)):0;
-  useEffect(()=>{if(live&&exam&&left<=0)finish();});   // time is up
-  const toTop=()=>{if(top.current&&window.innerWidth<=520)requestAnimationFrame(()=>top.current&&top.current.scrollIntoView({block:"start",behavior:"smooth"}));};
-  const ansOf=qi=>bank.q[qi][2]?"V":"F";
+const fmtDate=iso=>{const[y,m,d]=iso.split("-");return(+d)+" "+MONTHS[(+m)-1];};
+const fmtHours=h=>h<1?Math.round(h*60)+" min":(h<10?h.toFixed(1):Math.round(h))+" h";
+const ABS_RE=/\b(sempre|solo|soltanto|mai|tutti|tutte|esclusivamente|qualunque|qualsiasi|comunque|unicamente|in ogni caso)\b/i;
+const NON_RE=/\bnon\b/i;
+const PATTERNS=[["With “non”",q=>NON_RE.test(q[1])],["With sempre, solo, mai, tutti…",q=>ABS_RE.test(q[1])],
+  ["True statements",q=>q[2]===1],["False statements",q=>q[2]===0],["With a figure",q=>!!q[3]],["Text only",q=>!q[3]]];
+const TAG_SOURCE=t=>/^EXAM/i.test(t||"")?"real exam":/^SIDA/i.test(t||"")?"SIDA":"mock";
+const SOURCE_W={"real exam":1.5,"SIDA":1.2,"mock":1.2,"practice":1};
 
-  function start(kind,ci){
-    if(ci===undefined)ci=run&&run.kind===kind&&run.ci!==undefined?run.ci:-1;
-    const ids=kind==="exam"?examDraw(bank):smartDraw(bank,log,m,ci);
-    if(!ids.length){say("No questions left to draw",true);return;}
-    const d=today().slice(5).replace("-",""),taken=new Set(tests.map(t=>t.id).concat(cards.map(c=>c.test)));
-    let n=1,name;do{name=(kind==="exam"?"MOCK-":"CH-")+d+"-"+(n++);}while(taken.has(name));
-    setNow(Date.now());
-    setRun({kind,name,ci,chapter:ci<0?"Smart practice":bank.chapters[ci].name,ids,i:0,first:{},pick:{},start:Date.now(),done:false});
-    toTop();
-  }
-  function pick(a){
-    if(!live)return;
-    const k=run.i;
-    if(!exam&&run.pick[k])return;                       // practice: the first answer stands
-    const next=Object.assign({},run,{pick:Object.assign({},run.pick,{[k]:a}),first:run.first[k]?run.first:Object.assign({},run.first,{[k]:a})});
-    if(exam&&k<run.ids.length-1){next.i=k+1;toTop();}   // exam: go on at once, like the real screen
-    setRun(next);
-  }
-  const go=i=>{setRun(r=>Object.assign({},r,{i:Math.max(0,Math.min(r.ids.length-1,i))}));toTop();};
-  async function finish(){
-    if(!run||run.done)return;
-    const rows=run.ids.map((qi,k)=>({qi,k,pick:run.pick[k]||null,first:run.first[k]||null,ans:ansOf(qi)}));
-    const counted=exam?rows:rows.filter(r=>r.pick);      // exam: a blank is an error; practice: only what you answered
-    if(!counted.length){setRun(null);return;}
-    const wrong=counted.filter(r=>r.pick!==r.ans);
-    const changed=rows.filter(r=>r.first&&r.pick&&r.first!==r.pick);
-    const result={total:counted.length,wrong,changed:changed.length,hurt:changed.filter(r=>r.first===r.ans).length,
-      secs:Math.min(EXAM_SECS,Math.floor((Date.now()-run.start)/1000))};
-    setRun(Object.assign({},run,{done:true,result}));toTop();
-    const upd={};counted.forEach(r=>{upd[r.qi]=r.pick===r.ans?1:0;});
-    await saveLog(upd);
-    let n=0,fresh=0;const ids=new Set(cards.map(c=>c.id));
-    for(const r of wrong){
-      const q=bank.q[r.qi],img=bankImg(q[3]),key=qkey(q[1]);
-      const old=cards.find(c=>qkey(c.question)===key&&(img?c.img===img:!c.img));
-      if(old){await saveCard(Object.assign({},old,{wrong:(old.wrong||0)+1,seen:(old.seen||0)+1,correctDays:[],last:today()}));continue;}
-      let id;do{n++;id=run.name+"-"+n;}while(ids.has(id));ids.add(id);fresh++;
-      const c={id,test:run.name,added:today(),topic:bank.chapters[q[0]].topic,tag:r.first===r.ans&&r.pick?"D":"?",answer:r.ans,check:"sure",
-        question:q[1],rule:"",figure:"",correctDays:[],wrong:1,seen:1,last:today()};
-      if(img)c.img=img;
-      await saveCard(c);
+let BANK=null,BANKP=null,NOTES=null;
+function loadBank(){
+  return BANKP||(BANKP=Promise.all([
+      fetch("bank/quiz.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}),
+      fetch("bank/notes.json").then(r=>r.ok?r.json():{rules:[],words:[],reading:""}).catch(()=>({rules:[],words:[],reading:""}))])
+    .then(([d,n])=>{NOTES=n;BANK=indexBank(d,n);return BANK;}).catch(e=>{BANKP=null;throw e;}));
+}
+const bankImg=n=>n?"bank/img/"+n+".png":null;
+const subKey=(c,s)=>c+":"+s;
+
+/* bank index: everything the model and the planner look up often */
+function indexBank(bank,notes){
+  const N=bank.q.length,byQid={},byCh=bank.chapters.map(()=>[]),bySub={},checked=[];
+  bank.q.forEach((q,i)=>{byQid[q[5]]=byQid[q[5]]===undefined?i:byQid[q[5]];byCh[q[0]].push(i);
+    (bySub[subKey(q[0],q[4])]||(bySub[subKey(q[0],q[4])]=[])).push(i);if(q[6])checked.push(i);});
+  const quota=bank.chapters.map(c=>1+EXTRA*c.n/N);   // one question per chapter plus the five extra drawn by size
+  // trap words that really occur in a chapter's questions
+  const words=(notes&&notes.words)||[],trap=bank.chapters.map(()=>[]);
+  words.forEach(([it,en])=>{const k=it.toLowerCase().replace(/[^a-zàèéìòù ]/g,"").trim();if(k.length<4)return;
+    bank.chapters.forEach((c,ci)=>{let n=0;for(const i of byCh[ci]){if(bank.q[i][1].toLowerCase().indexOf(k)>-1&&++n>=2)break;}if(n>=2)trap[ci].push([it,en]);});});
+  return Object.assign({},bank,{N,byQid,byCh,bySub,checked,quota,trap});
+}
+
+/* ---- the log: server documents plus batches not sent yet ---- */
+const OUTBOX="patente-outbox-v1";
+const outboxRead=()=>{try{return JSON.parse(localStorage.getItem(OUTBOX)||"[]");}catch(e){return[];}};
+const outboxWrite=a=>{try{localStorage.setItem(OUTBOX,JSON.stringify(a));}catch(e){}};
+async function sendBatch(b){
+  const r=await fetch("/api/log",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),redirect:"manual"});
+  if(r.type==="opaqueredirect"||r.status===401||r.status===403)throw new Error("sign-in needed");
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  if(!/json/.test(r.headers.get("content-type")||""))throw new Error("unexpected reply (sign-in page?)");
+}
+let FLUSHING=null;
+function flushOutbox(){
+  if(FLUSHING)return FLUSHING;
+  FLUSHING=(async()=>{let sent=0,err=null;
+    for(const b of outboxRead()){
+      try{await sendBatch(b);sent++;outboxWrite(outboxRead().filter(x=>x.session.id!==b.session.id));}
+      catch(e){err=e;break;}
     }
-    if(exam)await saveTest({id:run.name,date:today(),errors:wrong.length,order:tests.length});
-    else await saveChapter({id:slug(run.chapter)+"-"+Date.now().toString(36),chapter:run.chapter,date:today(),total:counted.length,errors:wrong.length,note:"Quiz tab",ts:Date.now()});
-    say(wrong.length?wrong.length+" errors saved to the deck"+(fresh<wrong.length?" ("+(wrong.length-fresh)+" were there already)":""):"No errors");
+    return{sent,left:outboxRead().length,err};})().finally(()=>{FLUSHING=null;});
+  return FLUSHING;
+}
+function queueBatch(b){outboxWrite(outboxRead().filter(x=>x.session.id!==b.session.id).concat([b]));return flushOutbox();}
+async function fetchLog(){
+  const r=await fetch("/api/log?since=",{cache:"no-store",redirect:"manual"});
+  if(!r.ok||!/json/.test(r.headers.get("content-type")||""))throw new Error("log not loaded");
+  return r.json();
+}
+/* all events and sessions, oldest first; batches still in the outbox count already */
+function flatten(docs,outbox){
+  const ev=[],ses=[],seen=new Set();
+  (docs||[]).forEach(d=>{Object.values(d.sessions||{}).forEach(s=>{seen.add(s.id);ses.push(Object.assign({day:d.day},s));});
+    (d.events||[]).forEach(e=>ev.push(e));});
+  (outbox||[]).forEach(b=>{if(seen.has(b.session.id))return;ses.push(Object.assign({day:b.day,pending:true},b.session));
+    b.events.forEach(e=>ev.push(e.slice(0,6).concat([b.session.id])));});
+  ev.sort((a,b)=>a[5]-b[5]);
+  return{ev,ses};
+}
+
+/* ---- estimates ---- */
+function chapterRates(B,ev,now){   // decayed error rates per chapter and subtopic; ev: estimation events only
+  const C=B.chapters.length,Nc=new Array(C).fill(0),Wc=new Array(C).fill(0),rawC=new Array(C).fill(0),sub={};
+  let N=0,W=0,raw=0;
+  for(const e of ev){const qi=B.byQid[e[0]];if(qi===undefined||e[5]>now)continue;const q=B.q[qi];
+    const w=Math.pow(0.5,(now-e[5])/864e5/HALF_DAYS),bad=e[1]?0:1;
+    Nc[q[0]]+=w;Wc[q[0]]+=w*bad;rawC[q[0]]++;N+=w;W+=w*bad;raw++;
+    const k=subKey(q[0],q[4]),s=sub[k]||(sub[k]={N:0,W:0,raw:0,bad:0});s.N+=w;s.W+=w*bad;s.raw++;s.bad+=bad;}
+  const pg=(W+BASE_RATE*10)/(N+10);
+  const pc=Nc.map((n,c)=>(Wc[c]+K_CH*pg)/(n+K_CH));
+  for(const k in sub){const c=+k.split(":")[0],s=sub[k];s.p=(s.W+K_SUB*pc[c])/(s.N+K_SUB);}
+  const E=pc.reduce((a,p,c)=>a+B.quota[c]*p,0);
+  return{pg,pc,Nc,rawC,sub,E,raw};
+}
+function passChance(B,pc){   // chance of 3 errors or fewer: one question per chapter, five more at the size-weighted rate
+  const ps=pc.slice(),avg=pc.reduce((a,p,c)=>a+p*B.chapters[c].n,0)/B.N;
+  for(let i=0;i<EXTRA;i++)ps.push(avg);
+  let d=[1];ps.forEach(p=>{const nx=new Array(d.length+1).fill(0);d.forEach((v,k)=>{nx[k]+=v*(1-p);nx[k+1]+=v*p;});d=nx;});
+  return d.slice(0,EXAM_MAX+1).reduce((a,b)=>a+b,0);
+}
+const subRate=(R,c,s)=>{const x=R.sub[subKey(c,s)];return x?x.p:R.pc[c];};
+function theilSen(pts){const sl=[];for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[j][0]-pts[i][0];if(dx>1e-6)sl.push((pts[j][1]-pts[i][1])/dx);}
+  if(!sl.length)return null;sl.sort((a,b)=>a-b);return sl[Math.floor(sl.length/2)];}
+
+/* ---- mistakes: every question ever answered wrong, plus every card of the deck ---- */
+function buildMistakes(B,ev,cards,prefs,now){
+  const per={};   // qi -> history
+  for(const e of ev){const qi=B.byQid[e[0]];if(qi===undefined)continue;
+    const m=per[qi]||(per[qi]={qi,ev:[]});m.ev.push(e);}
+  const items=[],byQi={};
+  const mk=(qi,card)=>{
+    const h=(per[qi]&&per[qi].ev)||[];
+    const wrongs=h.filter(e=>!e[1]);
+    if(!wrongs.length&&!card)return null;
+    let streak=0,okDays=[];for(let i=h.length-1;i>=0;i--){if(!h[i][1])break;streak++;okDays.push(lday(h[i][5]));}
+    let lastTs=h.length?h[h.length-1][5]:0;
+    if(card&&!h.length){   // an old card never answered in the new log: its deck drill history stands in
+      const cd=(card.correctDays||[]).slice().sort();streak=cd.length;okDays=cd.slice();
+      lastTs=Date.parse((card.last||cd[cd.length-1]||card.added||"2026-09-01")+"T12:00:00");}
+    const lastOkDay=okDays.length?okDays.slice().sort().pop():null;
+    const span=okDays.length?daysBetween(okDays.slice().sort()[0],lastOkDay):0;
+    const closed=streak>=3&&span>=3;
+    const due=lday(lastTs+LADDER[Math.min(streak,LADDER.length-1)]*864e5);
+    const lastWrong=wrongs.length?wrongs[wrongs.length-1]:null;
+    const source=card?TAG_SOURCE(card.test):wrongs.some(e=>e[4]==="x")?"mock":"practice";
+    const tags=((card&&card.tag&&card.tag!=="?"?card.tag:"")||(prefs.tags&&B.q[qi]?prefs.tags[B.q[qi][5]]:"")||(lastWrong&&lastWrong[3]===1?"D":"")||"").split(",").filter(Boolean);
+    let pAgain=[0.6,0.35,0.2,0.1][Math.min(streak,3)];if(lastOkDay&&daysBetween(lastOkDay,lday(now))>14)pAgain+=0.1;
+    const risk=pAgain*(SOURCE_W[source]||1)*(tags.some(t=>t==="L"||t==="D")?1.2:1);
+    return{qi,card,times:wrongs.length+(card&&!h.length?Math.max(1,card.wrong||1):0),streak,closed,due,lastTs,lastWrong,source,tags,risk,
+      ch:qi>=0?B.q[qi][0]:(card?card.ch:-1),sub:qi>=0?B.q[qi][4]:(card?card.sub:-1)};
+  };
+  const linked=new Set();
+  cards.forEach(c=>{if(c.answer==="?")return;const qi=c.qid!==undefined&&B.byQid[c.qid]!==undefined?B.byQid[c.qid]:-1;
+    if(qi>=0){if(byQi[qi]){byQi[qi].cards=(byQi[qi].cards||[]).concat([c]);return;}linked.add(qi);}
+    const it=mk(qi,c);if(it){it.cards=[c];items.push(it);if(qi>=0)byQi[qi]=it;}});
+  for(const qi in per){if(byQi[qi])continue;const it=mk(+qi,null);if(it){items.push(it);byQi[qi]=it;}}
+  items.forEach(it=>{if(it.ch===undefined||it.ch===null)it.ch=-1;if(it.sub===undefined||it.sub===null)it.sub=-1;});
+  return{items,byQi};
+}
+
+/* ---- the whole model ---- */
+function buildModel(B,docs,outbox,cards,tests,prefs){
+  const now=Date.now(),today_=lday(now);
+  const {ev,ses}=flatten(docs,outbox);
+  const est=ev.filter(e=>!REVIEW_MODES.has(e[4]));
+  const R=chapterRates(B,est,now);
+  const pass=passChance(B,R.pc);
+  const M=buildMistakes(B,ev,cards,prefs,now);
+  const open=M.items.filter(it=>!it.closed);
+  // seconds per answer: median of the last 200, 30 until there are 20
+  const ms=ev.slice(-200).map(e=>e[2]).filter(x=>x>500&&x<120000).sort((a,b)=>a-b);
+  const secs=ms.length>=20?Math.min(90,Math.max(8,ms[Math.floor(ms.length/2)]/1000)):30;
+  // reading patterns on estimation answers of the last 60 days
+  const recent=est.filter(e=>now-e[5]<60*864e5);
+  const pat=PATTERNS.map(([label,f])=>{let n=0,w=0;for(const e of recent){const qi=B.byQid[e[0]];if(qi===undefined||!f(B.q[qi]))continue;n++;if(!e[1])w++;}return{label,n,w,rate:n?w/n:null};});
+  let tn=0,tw=0,pn=0,pw=0;
+  for(const e of recent){const qi=B.byQid[e[0]];if(qi===undefined)continue;const t=B.q[qi][1];
+    if(NON_RE.test(t)||ABS_RE.test(t)){tn++;if(!e[1])tw++;}else{pn++;if(!e[1])pw++;}}
+  const examEv=ev.filter(e=>e[4]==="x").slice(-90);
+  const hurt=examEv.filter(e=>e[3]===1).length;
+  const reading={tn,tw,pn,pw,trapRate:tn?tw/tn:null,plainRate:pn?pw/pn:null,examN:examEv.length,hurtPer30:examEv.length?30*hurt/examEv.length:null};
+  // time
+  const dayMs={};ses.forEach(s=>{dayMs[s.day]=(dayMs[s.day]||0)+(s.activeMs||0);});
+  const loggedIds=new Set(ses.map(s=>s.id));
+  const estTests=tests.filter(t=>!isChapter(t)&&!loggedIds.has("mock-"+t.id));
+  const spentH=Object.values(dayMs).reduce((a,b)=>a+b,0)/36e5,estH=estTests.length*20/60;
+  const studyDays=Object.keys(dayMs).filter(d=>dayMs[d]>60000).sort();
+  let last7=0;for(let i=0;i<7;i++)last7+=dayMs[addDays(today_,-i)]||0;
+  const pace7=last7/7/60000;   // minutes a day, days without study included
+  // E at the end of each recent study day, against cumulative hours: is it going down, and how fast
+  let H_emp=null,slope=null;const series=[];
+  if(studyDays.length>=5){
+    let cum=estH;const all=Object.keys(dayMs).sort();
+    for(const d of all){cum+=dayMs[d]/36e5;if(daysBetween(d,today_)>14)continue;
+      const end=Date.parse(addDays(d,1)+"T00:00:00");series.push([cum,chapterRates(B,est.filter(e=>e[5]<end),end).E,d]);}
+    slope=theilSen(series);
+    if(slope!==null&&slope<-0.01)H_emp=Math.max(0,(R.E-TARGET_E)/(-slope));
   }
+  const mdl={now,today:today_,ev,ses,est,R,E:R.E,pass,M,open,secs,pat,reading,dayMs,spentH,estH,studyDays,pace7,H_emp,slope,series,prefs,tests,cards};
+  mdl.miles=milestones(B,mdl);
+  mdl.time=timeLeft(B,mdl);
+  return mdl;
+}
+
+/* ---- milestones ---- */
+function milestones(B,m){
+  const R=m.R,C=B.chapters.length,rd=m.reading;
+  const exams=examTests(m.tests).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.order||0)-(b.order||0));
+  const last5=exams.slice(-5),last3=exams.slice(-3);
+  const subsOpen=new Set(m.open.filter(it=>it.ch>=0).map(it=>subKey(it.ch,it.sub)));
+  const chOk=c=>R.rawC[c]>=20&&R.pc[c]<=(B.quota[c]>=1.4?0.07:0.10);
+  const out=[];
+  const add=(id,name,goal,done,progress,detail)=>out.push({id,name,goal,done,progress:Math.max(0,Math.min(1,progress)),detail});
+  add("M0","Baseline","120 answers spread over the whole programme, so the plan knows where you stand",
+    R.raw>=120,R.raw/120,R.raw+" of 120 answers");
+  const rOk=rd.tn>=60&&rd.plainRate!==null&&rd.trapRate<=1.3*Math.max(rd.plainRate,0.03);
+  const dOk=rd.examN<30||rd.hurtPer30<=1;
+  add("M1","Reading","Sentences with “non” or sempre/solo/mai cost you no more than plain ones; you stop changing right answers",
+    rOk&&dOk,Math.min(1,rd.tn/60)*(rOk?1:0.8)*(dOk?1:0.8),
+    (rd.tn?pct(rd.trapRate)+" wrong on trap sentences vs "+pct(rd.plainRate||0)+" on plain ones · "+rd.tn+" of 60 answers":"no trap sentences answered yet")+
+    (rd.examN>=30?" · "+rd.hurtPer30.toFixed(1)+" right answers changed to wrong per mock":" · answer changes are measured in mocks"));
+  const okC=B.chapters.filter((_,c)=>chOk(c)).length;
+  add("M2","Coverage","Every chapter has 20 answers and at most 10% wrong (7% for the two biggest sign chapters)",
+    okC===C,okC/C,okC+" of "+C+" chapters there");
+  const m3=m.open.length<=10&&R.E<=2.5;
+  add("M3","Mistakes cleared","At most 10 open mistakes, each closed by right answers on days at least 3 days apart; about 2.5 exam errors expected",
+    m3,0.5*Math.min(1,10/Math.max(10,m.open.length))+0.5*Math.min(1,Math.max(0,(6-R.E)/(6-2.5))),
+    m.open.length+" open mistakes in "+subsOpen.size+" subtopics · "+R.E.toFixed(1)+" errors expected");
+  const good5=last5.filter(t=>t.errors<=3).length,mean5=last5.length?last5.reduce((a,t)=>a+t.errors,0)/last5.length:null;
+  const timeOk=last5.every(t=>t.secs===undefined||t.secs<=EXAM_SECS-180);
+  const m4=last5.length===5&&good5>=4&&mean5<=2&&timeOk;
+  add("M4","Mock form","4 of your last 5 mocks with 3 errors or fewer, 2.0 on average, each finished with 3 minutes to spare",
+    m4,last5.length?(good5/4)*0.6+(mean5!==null?Math.min(1,2/Math.max(2,mean5))*0.4:0):0,
+    last5.length?good5+" of last "+last5.length+" passed · average "+mean5.toFixed(1):"no mocks yet");
+  const three=last3.length===3&&last3.every(t=>t.errors<=2)&&new Set(last3.map(t=>t.date)).size===3;
+  const m5=m4&&three&&R.E<=2.0&&R.raw>=400;
+  add("M5","Book the exam","3 mocks in a row with 2 errors or fewer on 3 different days, 2.0 errors expected, 400 answers",
+    m5,(three?0.4:0.4*last3.filter(t=>t.errors<=2).length/3)+0.3*Math.min(1,R.raw/400)+0.3*(R.E<=2?1:Math.max(0,(6-R.E)/4)),
+    last3.filter(t=>t.errors<=2).length+" of last 3 mocks at 2 or fewer · "+R.raw+" answers");
+  return out;
+}
+const currentMile=miles=>miles.find(x=>!x.done)||null;
+
+/* ---- time left, ready range, tentative exam date ---- */
+function nextWeekday(iso){let d=iso;while([0,6].indexOf(new Date(d+"T12:00:00").getDay())>-1)d=addDays(d,1);return d;}
+function timeLeft(B,m){
+  const R=m.R,pr=m.prefs,C=B.chapters.length;
+  if(m.miles.every(x=>x.done))return{H:0,ready:true};
+  let A=0;for(let c=0;c<C;c++)A+=Math.max(0,20-R.rawC[c]);
+  const weak=Object.keys(R.sub).filter(k=>R.sub[k].raw>=3&&R.sub[k].p>=0.15).length;
+  A+=10*weak+3*m.open.length+Math.max(0,120-R.raw);
+  const mocks14=examTests(m.tests).filter(t=>t.date&&daysBetween(t.date,m.today)<=14).length;
+  const H_model=A*m.secs/3600+Math.max(0,5-mocks14)*0.4;
+  const H=Math.max(H_model,m.H_emp||0);
+  const planned=m.studyDays.length<3;
+  const pace=planned?(+pr.budget||25):Math.max(5,m.pace7);
+  const dateAt=(hours,mins)=>addDays(m.today,Math.ceil(hours*60/mins));
+  const lo=dateAt(0.8*H,pace),hi=dateAt(1.5*H,pace);
+  const buffer=+pr.buffer>=0?+pr.buffer:7;
+  const exam=nextWeekday(addDays(hi,buffer));
+  const whatIf=[20,40,60].map(mins=>({mins,exam:nextWeekday(addDays(dateAt(1.5*H,mins),buffer))}));
+  let booked=null;
+  if(pr.examDate){const left=Math.max(1,daysBetween(m.today,pr.examDate)-buffer);
+    const need=H*60/left,ahead=pace*left/60-H;
+    booked={date:pr.examDate,daysLeft:daysBetween(m.today,pr.examDate),need,ahead,onTrack:ahead>=0};}
+  return{A,weak,H_model,H_emp:m.H_emp,H,lo,hi,exam,whatIf,pace,planned,booked,buffer,ready:false};
+}
+
+/* ---- drawing questions ---- */
+const recentlyAnswered=(m,days)=>{const s=new Set(),t=m.now-days*864e5;for(const e of m.ev)if(e[5]>=t)s.add(e[0]);return s;};
+function examDraw(B){   // checked questions only: one from every chapter, five more at random (which follows chapter size)
+  const by=B.chapters.map(()=>[]);B.checked.forEach(i=>by[B.q[i][0]].push(i));
+  const pick=new Set();by.forEach(a=>{if(a.length)pick.add(a[Math.floor(Math.random()*a.length)]);});
+  while(pick.size<EXAM_N)pick.add(B.checked[Math.floor(Math.random()*B.checked.length)]);
+  return shuffle(Array.from(pick)).slice(0,EXAM_N);
+}
+function pickFrom(B,pool,n,avoid,prefer){   // prefer: questions never answered; avoid: qids answered lately
+  const a=shuffle(pool.filter(i=>!avoid.has(B.q[i][5])));
+  const fresh=a.filter(i=>!prefer.has(B.q[i][5])),old=a.filter(i=>prefer.has(B.q[i][5]));
+  return fresh.concat(old).slice(0,n);
+}
+function siblings(B,qi,n,avoid,answered){   // questions on the same rule, at least one with the other answer
+  const q=B.q[qi],pool=(B.bySub[subKey(q[0],q[4])]||[]).filter(i=>i!==qi&&B.q[i][6]&&!avoid.has(B.q[i][5]));
+  const other=shuffle(pool.filter(i=>B.q[i][2]!==q[2])),same=shuffle(pool.filter(i=>B.q[i][2]===q[2]));
+  const out=[];if(other.length)out.push(other[0]);for(const i of same.concat(other.slice(1))){if(out.length>=n)break;if(out.indexOf(i)<0)out.push(i);}
+  return out;
+}
+function subGain(B,R,c,s){const x=R.sub[subKey(c,s)],n=(B.bySub[subKey(c,s)]||[]).length;
+  return B.quota[c]*(n/B.chapters[c].n)*(subRate(R,c,s)-0.05)+0.25/Math.sqrt((x?x.raw:0)+1);}
+function weakSubs(B,m,count,skip){
+  const R=m.R,all=[];
+  for(const k in B.bySub){const[c,s]=k.split(":").map(Number);if(skip&&skip.has(k))continue;all.push({c,s,k,g:subGain(B,R,c,s)});}
+  all.sort((a,b)=>b.g-a.g);
+  const out=[],chs=new Set();
+  for(const x of all){if(out.length>=count)break;if(chs.has(x.c)&&all.length>count*3)continue;out.push(x);chs.add(x.c);}
+  return out;
+}
+function smartDraw(B,m,ci,n){   // Practice: ci<0 any chapter, weak ones more often; else that chapter, weakest subtopics first
+  const avoid=recentlyAnswered(m,1),known=new Set(m.ev.map(e=>e[0])),out=[];
+  if(ci>=0){
+    const subs=B.chapters[ci].subs.map((_,s)=>({s,g:subGain(B,m.R,ci,s)})).sort((a,b)=>b.g-a.g);
+    let k=0;while(out.length<n&&k<n*4){const s=subs[k%subs.length].s;const got=pickFrom(B,(B.bySub[subKey(ci,s)]||[]),1,new Set([...avoid,...out.map(i=>B.q[i][5])]),known);if(got.length)out.push(got[0]);k++;}
+    return shuffle(out);
+  }
+  const subs=weakSubs(B,m,12);
+  let k=0;while(out.length<n&&k<n*4){const x=subs[Math.floor(Math.pow(Math.random(),1.6)*subs.length)];
+    const got=pickFrom(B,(B.bySub[x.k]||[]).filter(i=>B.q[i][6]),1,new Set([...avoid,...out.map(i=>B.q[i][5])]),known);if(got.length)out.push(got[0]);k++;}
+  return shuffle(out);
+}
+
+/* ---- revision suggestions ---- */
+function hiddenNow(pr,key,today_){const v=pr.hidden&&pr.hidden[key];return v==="never"||(v&&v>today_);}
+function revisedRecently(pr,key,today_,days){const d=pr.revised&&pr.revised[key];return d&&daysBetween(d,today_)<days;}
+function revisionSuggestions(B,m){
+  const pr=m.prefs;if(pr.revise===false)return[];
+  const R=m.R,out=[],t=m.today;
+  // from errors: subtopics with 2 or more open mistakes, or twice as bad as their chapter
+  const bySub={};m.open.forEach(it=>{if(it.ch<0)return;const k=subKey(it.ch,it.sub>=0?it.sub:-1);(bySub[k]||(bySub[k]=[])).push(it);});
+  const cand={};
+  for(const k in R.sub){const x=R.sub[k],c=+k.split(":")[0];if(x.raw>=3&&x.p>=2*R.pc[c])(cand[k]||(cand[k]={k,c,subs:[+k.split(":")[1]],mist:[]}));}
+  for(const k in bySub){if(bySub[k].length>=2){const[c,s]=k.split(":").map(Number);(cand[k]||(cand[k]={k,c,subs:s>=0?[s]:[],mist:[]})).mist=bySub[k];}}
+  const byCh={};Object.values(cand).forEach(x=>{(byCh[x.c]||(byCh[x.c]=[])).push(x);});
+  const list=[];
+  for(const c in byCh){const xs=byCh[c],ch=+c;
+    const g=xs.reduce((a,x)=>a+(x.subs.length?subGain(B,R,ch,x.subs[0]):B.quota[ch]*R.pc[ch]),0);
+    const mist=xs.reduce((a,x)=>a.concat(x.mist||[]),[]);
+    const key=xs.length>=2?"ch:"+ch:"sub:"+xs[0].k;
+    const subs=xs.length>=2?xs.reduce((a,x)=>a.concat(x.subs),[]):xs[0].subs;
+    const name=xs.length>=2||!subs.length?B.chapters[ch].name:B.chapters[ch].subs[subs[0]];
+    const sx=subs.map(s=>R.sub[subKey(ch,s)]).filter(Boolean),n=sx.reduce((a,x)=>a+x.raw,0),w=sx.reduce((a,x)=>a+x.bad,0);
+    const why=mist.length>=2?mist.length+" open mistakes here"+(n?" · "+w+" of your "+n+" answers wrong":""):w+" of your "+n+" answers wrong, twice your rate in "+B.chapters[ch].name;
+    list.push({kind:"errors",key,ch,subs,name,why,g,mist});}
+  list.sort((a,b)=>b.g-a.g);
+  for(const x of list){if(out.length>=2)break;if(hiddenNow(pr,x.key,t)||revisedRecently(pr,x.key,t,3)||revisedRecently(pr,"ch:"+x.ch,t,3))continue;out.push(x);}
+  // next chapter never tried, biggest in the exam first
+  const untried=B.chapters.map((c,i)=>i).filter(i=>R.rawC[i]<5&&!(pr.revised&&pr.revised["ch:"+i])).sort((a,b)=>B.quota[b]-B.quota[a]);
+  const nx=untried.find(i=>!hiddenNow(pr,"first:"+i,t));
+  if(nx!==undefined)out.push({kind:"first",key:"first:"+nx,ch:nx,subs:[],name:B.chapters[nx].name,why:"not tried yet · about "+B.quota[nx].toFixed(1)+" questions of every exam",g:0});
+  return out;
+}
+const needsFirstRevision=(m,ch)=>m.prefs.revise!==false&&m.R.rawC[ch]<5&&!(m.prefs.revised&&m.prefs.revised["ch:"+ch]);
+
+/* ---- today's plan ---- */
+function todayPlan(B,m){
+  const pr=m.prefs,budget=+pr.budget||25,N=Math.max(10,Math.round(budget*60/m.secs));
+  const avoid=recentlyAnswered(m,1),known=new Set(m.ev.map(e=>e[0])),used=new Set();
+  const take=list=>{const out=[];for(const i of list){const k=B.q[i][5];if(used.has(k))continue;used.add(k);out.push(i);}return out;};
+  const blocks=[];
+  // 1. reviews due, highest risk first, each with related questions
+  const due=m.M.items.filter(it=>it.due<=m.today&&(!it.closed||it.due<=m.today)).sort((a,b)=>b.risk-a.risk);
+  const revCap=Math.floor(N*0.4),items=[];let nrev=0;
+  for(const it of due){if(nrev>=revCap)break;
+    if(it.qi>=0){if(used.has(B.q[it.qi][5]))continue;used.add(B.q[it.qi][5]);items.push({qi:it.qi,mode:"r"});nrev++;
+      for(const s of take(siblings(B,it.qi,it.closed?1:2,avoid,known))){items.push({qi:s,mode:"s"});nrev++;}}
+    else if(it.card&&it.card.answer!=="?"){items.push({card:it.card.id,mode:"k"});nrev++;}}
+  if(items.length)blocks.push({id:"rev",label:"Review your mistakes",mode:"r",items,
+    why:due.length+" mistake"+(due.length>1?"s":"")+" due"+(due.length>items.filter(x=>x.mode!=="s").length?", the riskiest first":"")+" · each with related questions so you learn the rule, not the sentence"});
+  const left=()=>N-blocks.reduce((a,b)=>a+b.items.length,0);
+  const ex=examTests(m.tests),lastMock=ex.length?ex.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).pop():null;
+  const cm=currentMile(m.miles);   // mocks start once every earlier milestone is reached (working on M4 or M5)
+  const mockDue=!!cm&&(cm.id==="M4"||cm.id==="M5")&&(!lastMock||daysBetween(lastMock.date,m.today)>=2);
+  if(!m.miles[0].done){
+    // baseline: spread by exam weight, the chapters furthest from their share first
+    const need=Math.min(left(),120-m.R.raw),out=[];
+    const target=B.chapters.map((_,c)=>120*B.quota[c]/EXAM_N);
+    const got=m.R.rawC.slice();
+    for(let k=0;k<need;k++){let best=-1,bv=-1e9;B.chapters.forEach((_,c)=>{const v=target[c]-got[c];if(v>bv){bv=v;best=c;}});
+      const p=take(pickFrom(B,B.byCh[best].filter(i=>B.q[i][6]),1,avoid,known));if(p.length)out.push(p[0]);got[best]++;}
+    if(out.length)blocks.push({id:"base",label:"Baseline",mode:"d",items:shuffle(out).map(qi=>({qi,mode:"d"})),
+      why:(120-m.R.raw)+" baseline answers to go · questions from every chapter in exam proportion, so the plan can find your weak spots"});
+  }else if(mockDue){
+    blocks.push({id:"mock",label:"Mock exam",mode:"x",exam:true,items:[],why:"you reached mock form level · 30 questions, 20 minutes, result at the end"});
+  }else{
+    // 2. two weak subtopics
+    weakSubs(B,m,2).forEach((x,j)=>{
+      const ch=B.chapters[x.c],pool=(B.bySub[x.k]||[]).filter(i=>B.q[i][6]);
+      let qs=take(pickFrom(B,pool,8,avoid,known));
+      if(qs.length<8){const more=B.chapters[x.c].subs.map((_,s)=>s).filter(s=>s!==x.s).sort((a,b)=>subRate(m.R,x.c,b)-subRate(m.R,x.c,a));
+        for(const s of more){if(qs.length>=8)break;qs=qs.concat(take(pickFrom(B,(B.bySub[subKey(x.c,s)]||[]).filter(i=>B.q[i][6]),8-qs.length,avoid,known)));}}
+      const sx=m.R.sub[x.k],r=subRate(m.R,x.c,x.s);
+      if(qs.length)blocks.push({id:"w"+j,label:ch.subs[x.s]+" · "+ch.name,mode:"w",ch:x.c,sub:x.s,stopAfter:6,items:qs.map(qi=>({qi,mode:"w"})),
+        revise:needsFirstRevision(m,x.c)?{kind:"first",ch:x.c,subs:[],name:ch.name}:null,
+        why:(sx&&sx.raw?sx.bad+" of "+sx.raw+" wrong here, ":"new to you, ")+"about "+pct(r)+" wrong · worth about "+(B.quota[x.c]*(B.bySub[x.k]||[]).length/ch.n*r).toFixed(2)+" exam errors · stops early after 6 right in a row"});
+    });
+    // 3. reading set while M1 is open
+    if(!m.miles[1].done&&left()>4){
+      const worst=m.reading.tn>=10&&m.reading.trapRate!==null?(m.pat[0].rate||0)>=(m.pat[1].rate||0)?0:1:1;
+      const f=PATTERNS[worst][1];
+      const pool=B.checked.filter(i=>f(B.q[i]));
+      const qs=take(pickFrom(B,pool,Math.min(6,left()),avoid,known));
+      if(qs.length)blocks.push({id:"read",label:"Reading set · "+PATTERNS[worst][0],mode:"g",lock:3,items:qs.map(qi=>({qi,mode:"g"})),
+        why:"the buttons wait 3 seconds: find the verb, the “non” and the absolute word before you answer"+(m.reading.tn?" · trap sentences: "+pct(m.reading.trapRate)+" wrong":"")});
+    }
+  }
+  // 4. fill with new questions by exam weight
+  const room=left();
+  if(room>0&&!blocks.some(b=>b.exam)){
+    const out=[];for(let k=0;k<room;k++){let c=0,r=Math.random()*EXAM_N;for(;c<B.chapters.length-1;c++){r-=B.quota[c];if(r<=0)break;}
+      const p=take(pickFrom(B,B.byCh[c].filter(i=>B.q[i][6]),1,avoid,known));if(p.length)out.push(p[0]);}
+    if(out.length)blocks.push({id:"fresh",label:"Mixed questions",mode:"f",items:out.map(qi=>({qi,mode:"f"})),why:"spread like the exam, to keep every chapter warm"});
+  }
+  const total=blocks.reduce((a,b)=>a+(b.exam?EXAM_N:b.items.length),0);
+  return{blocks,N,total,mins:Math.round(blocks.reduce((a,b)=>a+(b.exam?20:b.items.length*m.secs/60),0)),budget};
+}
+
+/* ============ Coach screens ============ */
+const tone=p=>p>0.15?"var(--rosso)":p>0.1?"var(--giallo)":"var(--verde)";
+const vf=a=>a==="V"||a===1?"VERO":"FALSO";
+function Ring({value,label,sub,color}){
+  const r=34,c=2*Math.PI*r;
+  return h("div.ring",null,
+    h("svg",{viewBox:"0 0 84 84",width:84,height:84,"aria-hidden":"true"},
+      h("circle",{cx:42,cy:42,r,fill:"none",stroke:"var(--sunk)",strokeWidth:8}),
+      h("circle",{cx:42,cy:42,r,fill:"none",stroke:color,strokeWidth:8,strokeDasharray:c,strokeDashoffset:c*(1-value),transform:"rotate(-90 42 42)",strokeLinecap:"butt"}),
+      h("text",{x:42,y:47,textAnchor:"middle",fontSize:17,fontWeight:600,fill:"var(--ink)",fontFamily:"Archivo,sans-serif"},pct(value))),
+    h("div",null,h("div.k",null,label),h("div.d",null,sub)));
+}
+function MileBar({x,compact}){
+  return h("div",{className:"mile"+(x.done?" done":"")},
+    h("div.mhead",null,h("b",null,x.id+" · "+x.name),h("span",null,x.done?"done":pct(x.progress))),
+    h("div.mbar",null,h("i",{style:{width:(x.done?100:100*x.progress)+"%"}})),
+    compact?null:h("div.mgoal",null,x.goal),h("div.mdet",null,x.detail));
+}
+function PaceCard({m,full,savePrefs}){
+  const t=m.time;
+  if(t.ready)return h("div.pace.ok",null,h("b",null,"Ready to book."),h("p",null,"Every milestone is reached. Book the exam and keep one mock every two days until then."));
+  const paceTxt=t.planned?"At your planned "+t.pace+" min a day (based on your plan, not your pace yet: it switches after 3 study days)"
+    :"At this pace ("+Math.round(t.pace)+" min a day over the last 7 days)";
+  return h("div.pace",null,
+    h("p",null,paceTxt+" you need about ",h("b",null,fmtHours(0.8*t.H)+" – "+fmtHours(1.5*t.H))," more: ready between ",
+      h("b",null,fmtDate(t.lo))," and ",h("b",null,fmtDate(t.hi)),". Tentative exam date: ",h("b.big",null,fmtDate(t.exam)),
+      m.miles[4].done?"":" (tentative until M4)","."),
+    t.booked?h("p",{className:t.booked.onTrack?"ontrack":"behind"},
+      "Booked: "+fmtDate(t.booked.date)+" · "+t.booked.daysLeft+" days left. ",
+      t.booked.onTrack?"On track, about "+fmtHours(t.booked.ahead)+" to spare.":"Behind by about "+fmtHours(-t.booked.ahead)+": study about "+Math.ceil(t.booked.need)+" min a day to be ready."):null,
+    full?h("div.whatif",null,t.whatIf.map(w=>h("span",{key:w.mins},"study "+w.mins+" min a day → exam about ",h("b",null,fmtDate(w.exam))))):null,
+    full?h("p.note",null,"How this is worked out: answers still needed (chapters below 20 answers, "+t.weak+" weak subtopics × 10, "+m.open.length+" open mistakes × 3"+(m.R.raw<120?", the rest of the baseline":"")+
+      ") × your "+Math.round(m.secs)+" s per answer, plus time for mocks = "+fmtHours(t.H_model)+
+      (t.H_emp!==null&&t.H_emp!==undefined?"; your trend (expected errors falling "+(-m.slope).toFixed(2)+" per hour) says "+fmtHours(t.H_emp):"; the trend estimate starts after 5 study days")+
+      ". The longer of the two is used, shown as a range. The date adds a "+t.buffer+"-day booking buffer and moves to a weekday."):null);
+}
+
+/* the revision card: a chapter or a few subtopics, before practice or after errors */
+function Revision({B,m,target,onTest,onDone,doneLabel,skipLabel,onSkip}){
+  const ch=target.ch,chap=B.chapters[ch],R=m.R;
+  const opened=useRef(Date.now());
+  const subs=(target.subs&&target.subs.length?target.subs:chap.subs.map((_,s)=>s));
+  const rated=subs.map(s=>({s,p:subRate(R,ch,s),x:R.sub[subKey(ch,s)],n:(B.bySub[subKey(ch,s)]||[]).length})).sort((a,b)=>b.p-a.p||b.n-a.n);
+  const notes=((NOTES&&NOTES.rules)||[]).filter(r=>r.ch.indexOf(ch)>-1);
+  const subSet=new Set(subs);
+  const mist=m.M.items.filter(it=>it.ch===ch&&(!target.subs||!target.subs.length||subSet.has(it.sub))).sort((a,b)=>b.risk-a.risk).slice(0,10);
+  const main=rated.slice().sort((a,b)=>b.n-a.n).slice(0,5);
+  const truths=main.map(x=>{const pool=(B.bySub[subKey(ch,x.s)]||[]).filter(i=>B.q[i][2]===1&&B.q[i][6]);return pool.length?pool[Math.floor(pool.length/2)]:null;}).filter(i=>i!==null);
+  const words=B.trap[ch]||[];
+  const spent=()=>Math.min(15*60000,Date.now()-opened.current);
+  const testItems=()=>{const out=[],used=new Set();let k=0;
+    while(out.length<8&&k<60){const x=rated[k%Math.min(rated.length,4)];const pool=(B.bySub[subKey(ch,x.s)]||[]).filter(i=>B.q[i][6]&&!used.has(i));
+      if(pool.length){const i=pool[Math.floor(Math.random()*pool.length)];used.add(i);out.push(i);}k++;}
+    return shuffle(out);};
+  return h("div.revcard",null,
+    h("div.eyebrow",null,target.kind==="first"?"Revise before your first try":"Revision"),
+    h("h2.rtitle",null,target.name),
+    target.why?h("p.note",{style:{marginTop:2}},target.why):null,
+    h("div.rsect",null,h("h3",null,target.subs&&target.subs.length?"Subtopics":"Subtopics, weakest first"),
+      h("ul.rsubs",null,rated.slice(0,10).map(x=>h("li",{key:x.s},h("span",null,chap.subs[x.s]),
+        h("span",{style:{color:x.x&&x.x.raw?tone(x.p):"var(--ink-3)"}},x.x&&x.x.raw?pct(x.p)+" wrong · "+x.x.raw+" answers":"not tried"))))),
+    truths.length?h("div.rsect",null,h("h3",null,"True statements to read once"),
+      truths.map(i=>h("div.truth",{key:i},B.q[i][3]?h("img",{src:bankImg(B.q[i][3]),alt:""}):null,h("p",null,B.q[i][1],h("span.sub",null,"VERO · "+chap.subs[B.q[i][4]]))))):null,
+    notes.length?h("div.rsect",null,h("h3",null,"Your rule notes"),
+      notes.map((r,i)=>h("details",{key:i,open:i===0},h("summary",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:r.html}})))):null,
+    mist.length?h("div.rsect",null,h("h3",null,"Your past errors here"),
+      mist.map((it,i)=>{const q=it.qi>=0?B.q[it.qi]:null,c=it.cards&&it.cards[0];
+        return h("div.qres",{key:i},(q&&q[3])?h("img",{src:bankImg(q[3]),alt:""}):(c&&c.img?h("img",{src:c.img,alt:""}):null),
+          h("p",null,q?q[1]:c.question,h("span.sub",null,"it is "+(q?vf(q[2]):vf(c.answer))+" · "+it.source+(it.tags.length?" · "+it.tags.join(","):"")),
+            c&&c.rule?h("span.rule small",{dangerouslySetInnerHTML:{__html:c.rule}}):null));})):null,
+    words.length?h("div.rsect",null,h("h3",null,"Trap words in this chapter"),
+      h("table.words",null,h("tbody",null,words.slice(0,14).map(([it,en])=>h("tr",{key:it},h("td",null,h("b",null,it)),h("td",null,en)))))):null,
+    h("div.nav-row",null,
+      onTest?h("button.btn",{onClick:()=>onTest(testItems(),spent())},"Test me on this"):null,
+      onDone?h("button.btn",{className:onTest?"ghost":"",onClick:()=>onDone(spent())},doneLabel||"Done"):null,
+      onSkip?h("button.btn.ghost",{onClick:onSkip},skipLabel||"Skip"):null));
+}
+
+/* one session: any list of blocks, a mock exam, or a short test */
+function Session({B,m,spec,cards,saveCard,saveTest,savePrefs,prefs,say,onEnd,onSaved}){
+  const queue=useMemo(()=>{const q=[];spec.blocks.forEach((b,bi)=>b.items.forEach(it=>q.push(Object.assign({bi},it))));return q;},[spec]);
+  const exam=!!spec.exam;
+  const [pos,setPos]=useState(0);
+  const [ans,setAns]=useState({});          // k -> {pick,first,ms,ts}
+  const [shown,setShown]=useState(Date.now());
+  const [now,setNow]=useState(Date.now());
+  const [revDone,setRevDone]=useState({});  // block index -> true once its revision was read or skipped
+  const [done,setDone]=useState(null);
+  const startTs=useRef(Date.now()),lastAct=useRef(Date.now()),active=useRef(0),revMs=useRef(0);
+  const run=useRef({});                      // block index -> right answers in a row
+  const top=useRef(null);
+  const toTop=()=>{if(top.current)requestAnimationFrame(()=>top.current&&top.current.scrollIntoView({block:"start",behavior:"smooth"}));};
+  const tick=()=>{const t=Date.now();active.current+=Math.min(60000,t-lastAct.current);lastAct.current=t;};
+  const cur=queue[pos],blk=cur?spec.blocks[cur.bi]:null;
+  const card=cur&&cur.card?cards.find(c=>c.id===cur.card):null;
+  const q=cur&&cur.qi!==undefined?B.q[cur.qi]:null;
+  const right=q?(q[2]?"V":"F"):card?card.answer:null;
+  const a=ans[pos];
+  const lockLeft=blk&&blk.lock&&!a?Math.max(0,blk.lock*1000-(now-shown)):0;
+  const left=exam?Math.max(0,EXAM_SECS-Math.floor((now-startTs.current)/1000)):0;
+  useEffect(()=>{if(!(exam&&!done)&&!lockLeft)return;const t=setInterval(()=>setNow(Date.now()),exam?1000:200);return()=>clearInterval(t);},[exam,done,lockLeft>0]);
+  useEffect(()=>{if(exam&&!done&&left<=0)finish();});
+  useEffect(()=>{setShown(Date.now());setNow(Date.now());},[pos]);
+  const needRev=blk&&blk.revise&&!revDone[cur.bi]&&prefs.revise!==false&&!exam&&(queue.findIndex(x=>x.bi===cur.bi)===pos);
+
+  function pick(p){
+    if(!cur||done||lockLeft)return;
+    if(!exam&&a)return;                              // practice: the first answer stands
+    tick();
+    const prev=ans[pos],ms=Math.min(60000,Date.now()-shown);
+    const nx=Object.assign({},ans,{[pos]:{pick:p,first:prev?prev.first:p,ms:prev?prev.ms:ms,ts:prev?prev.ts:Date.now()}});
+    setAns(nx);
+    if(exam){if(pos<queue.length-1){setPos(pos+1);toTop();}return;}
+    // early stop: enough right in a row in a weak-spot block
+    const ok=p===right;run.current[cur.bi]=ok?(run.current[cur.bi]||0)+1:0;
+    if(blk.stopAfter&&run.current[cur.bi]>=blk.stopAfter){
+      const end=queue.findIndex((x,i)=>i>pos&&x.bi!==cur.bi);
+      if(end!==pos+1&&end!==-1){run.current[cur.bi]=-999;say(blk.stopAfter+" right in a row: the rest of this block is skipped");run.current.skipTo=end;}
+    }
+  }
+  function next(){
+    if(!exam&&!a){}                                  // skip without answering
+    let n=pos+1;if(run.current.skipTo&&run.current.skipTo>pos){n=run.current.skipTo;run.current.skipTo=0;}
+    if(n>=queue.length){finish();return;}
+    setPos(n);toTop();
+  }
+  async function finish(){
+    if(done)return;tick();
+    const rows=queue.map((it,k)=>{const qq=it.qi!==undefined?B.q[it.qi]:null,cc=it.card?cards.find(c=>c.id===it.card):null;
+      return{k,it,q:qq,card:cc,right:qq?(qq[2]?"V":"F"):cc?cc.answer:null,a:ans[k]};});
+    const counted=exam?rows:rows.filter(r=>r.a);
+    if(!counted.length&&!revMs.current){onEnd(null);return;}
+    const wrong=counted.filter(r=>!r.a||r.a.pick!==r.right);
+    const ts=Date.now(),sid=(exam?"mock-":"s-")+ts.toString(36);
+    const events=counted.filter(r=>r.q&&r.a).map(r=>{   // a blank in a mock is an exam error, but says nothing about what you knowconst ok=r.a&&r.a.pick===r.right?1:0;
+      const ch=r.a&&r.a.first!==r.a.pick?(r.a.first===r.right?1:2):0;
+      return[r.q[5],ok,r.a?r.a.ms:0,ch,r.it.mode||spec.mode,r.a?r.a.ts:ts];});
+    let name=null;
+    if(exam){const d=lday().slice(5).replace("-",""),taken=new Set(m.tests.map(t=>t.id));let n=1;do{name="MOCK-"+d+"-"+(n++);}while(taken.has(name));}
+    const sess={id:exam?"mock-"+name:sid,start:startTs.current,end:ts,activeMs:active.current+revMs.current,mode:spec.mode,title:spec.title};
+    const res=queueBatch({day:lday(startTs.current),session:sess,events});
+    // the deck follows: a card answered here counts like a drill
+    const t=lday();
+    for(const r of counted){const cs=r.card?[r.card]:(r.q?cards.filter(c=>c.qid===r.q[5]):[]);
+      for(const c of cs){const ok=r.a&&r.a.pick===r.right,d=c.correctDays||[];
+        const nc=Object.assign({},c,{seen:(c.seen||0)+1,last:t});
+        if(ok){if(d.indexOf(t)<0)nc.correctDays=d.concat([t]);}else{nc.wrong=(c.wrong||0)+1;nc.correctDays=[];}
+        await saveCard(nc);}}
+    const secs=Math.min(EXAM_SECS,Math.floor((ts-startTs.current)/1000));
+    if(exam)await saveTest({id:name,date:t,errors:wrong.length,order:m.tests.length,secs});
+    const changed=rows.filter(r=>r.a&&r.a.first!==r.a.pick);
+    setDone({rows,counted,wrong,name,secs,changed:changed.length,hurt:changed.filter(r=>r.a.first===r.right).length,E0:m.E,mins:Math.round((active.current+revMs.current)/60000)});
+    toTop();
+    res.then(x=>{if(x.err)say("Saved on this device; it will be sent when the server answers ("+x.err.message+")",true);if(onSaved)onSaved();});
+  }
+  function setTag(r,tag){const k=r.q[5],tags=Object.assign({},prefs.tags||{});if(tags[k]===tag)delete tags[k];else tags[k]=tag;savePrefs({tags});}
 
   let body;
-  if(err)body=h("div.empty",null,h("strong",null,"The question list did not load"),h("p",null,"It needs the local server ("+err+")."),
-    h("div.nav-row",{style:{justifyContent:"center"}},h("button.btn",{onClick:()=>setErr("")},"Try again")));
-  else if(!bank)body=h("div.empty",null,h("strong",null,"Loading the question list…"));
-  else if(!run||!m){
-    const rough=m&&m.seen<150,weak=m?m.ch.slice().sort((a,b)=>b.cost-a.cost):[];
-    const ready=m&&!rough&&m.pass>=0.5;
-    const pats=m?patterns(bank,log):[];
-    body=!m?h("div.empty",null,h("strong",null,"Loading your answers…")):h("div",null,
-      h("div.grid2",null,
-        h("div.tile",null,h("div.k",null,"Chance to pass a mock now"),h("div.v",{style:{color:m.pass>=0.6?"var(--verde)":m.pass>=0.35?"var(--giallo)":"var(--rosso)"}},pct(m.pass)),
-          h("div.d",null,"about "+m.exp.toFixed(1)+" errors expected · from "+m.seen+" questions answered"+(rough?" · rough until 150":""))),
-        h("div.tile",null,h("div.k",null,"Next step"),
-          h("div.d",{style:{fontSize:13.5,color:"var(--ink-2)",marginTop:6,lineHeight:1.5}},ready?"You are ready for full mocks. Pass 3 in a row with 2 errors or fewer before the exam."
-            :"Smart practice. Weakest now: "+weak.slice(0,3).map(c=>c.name).join(", ")+"."))),
-      h("div.nav-row",{style:{marginTop:0,marginBottom:26}},
-        h("button.btn",{className:ready?"ghost":"",onClick:()=>start("practice",-1)},"Smart practice · "+EXAM_N+" questions"),
-        h("button.btn",{className:ready?"":"ghost",onClick:()=>start("exam")},"Mock exam · 20 min")),
-      h("div.sect",null,h("h2",null,"Chapters, weakest first"),
-        weak.map(c=>h("div.chrow",{key:c.i},
-          h("div",null,h("span.nm",null,c.name),h("span.sub",null,(c.seen?"about "+pct(c.p)+" wrong · ":"not tried · ")+c.seen+" of "+c.n+" seen"+(c.bad?" · "+c.bad+" to fix":""))),
-          h("button.mini",{onClick:()=>start("practice",c.i)},"Practise"),
-          h("div.chbar",null,h("i",{style:{width:Math.min(100,250*c.p)+"%",background:!c.seen?"var(--line-2)":c.p>0.15?"var(--rosso)":c.p>0.1?"var(--giallo)":"var(--verde)"}}))))),
-      h("div.sect",null,h("h2",null,"How you miss"),
-        m.seen<30?h("p.note",{style:{margin:0}},"This fills in after about 30 answers. It compares true with false statements, figures with text, and sentences with “non” or absolute words."):
-        h("div.grid2",{style:{marginBottom:0}},pats.map(x=>h("div.tile",{key:x.label},h("div.k",null,x.label),
-          h("div.v",{style:{fontSize:21}},x.n?pct(x.w/x.n)+" wrong":"—"),h("div.d",null,x.w+" of "+x.n+" answers"))))),
-      h("p.note",null,"Smart practice picks more questions from chapters that would cost you the most errors in an exam, brings back the ones you got wrong, and then shows new ones. A mock has "+
-        EXAM_N+" questions, at least one from every chapter, with the result only at the end. Every error goes into your deck. "+bank.source+"."));
-  }
-  else if(run.done){
-    const r=run.result,pass=r.wrong.length<=EXAM_MAX;
+  if(done){
+    const pass=done.wrong.length<=EXAM_MAX;
+    const dueTomorrow=m.M.items.filter(it=>it.due<=addDays(m.today,1)).length;
     body=h("div",null,
       h("div.grid2",null,
-        h("div.tile",null,h("div.k",null,run.name+(exam?"":" · "+run.chapter)),h("div.v",{style:exam?{color:pass?"var(--verde)":"var(--rosso)"}:null},r.wrong.length+" errors"),
-          h("div.d",null,exam?(pass?"PASS":"FAIL")+" · limit "+EXAM_MAX+" · "+mmss(r.secs)+" used":"of "+r.total+" answered")),
-        exam?h("div.tile",null,h("div.k",null,"Changed answers"),h("div.v",null,r.changed),
-          h("div.d",null,r.changed?r.hurt+" went from right to wrong":"you kept every first answer")):null),
-      r.wrong.length?h("div.sect",null,h("h2",null,"Your errors — now in the deck"),
-        r.wrong.map(w=>{const q=bank.q[w.qi];return h("div.qres",{key:w.k},
-          q[3]?h("img",{src:bankImg(q[3]),alt:""}):null,
-          h("p",null,q[1],h("span.sub",null,(w.pick?"You said "+(w.pick==="V"?"VERO":"FALSO"):"Not answered")+" · it is "+(w.ans==="V"?"VERO":"FALSO")+
-            (w.first&&w.pick&&w.first!==w.pick&&w.first===w.ans?" · your first answer was right":""))));})):
-        h("div.empty",null,h("strong",null,"No errors"),h("p",null,"Nothing to add to the deck.")),
-      h("div.nav-row",null,
-        r.wrong.length?h("button.btn",{onClick:onDone},"Drill these now"):null,
-        h("button.btn",{className:r.wrong.length?"ghost":"",onClick:()=>start(run.kind,run.ci)},exam?"New mock exam":"More practice"),
-        h("button.btn.ghost",{onClick:()=>setRun(null)},"Back")));
+        h("div.tile",null,h("div.k",null,exam?done.name:spec.title),h("div.v",{style:exam?{color:pass?"var(--verde)":"var(--rosso)"}:null},done.wrong.length+" wrong"),
+          h("div.d",null,exam?(pass?"PASS":"FAIL")+" · limit "+EXAM_MAX+" · "+mmss(done.secs)+" used":"of "+done.counted.length+" answered · "+done.mins+" min")),
+        h("div.tile",null,h("div.k",null,"Expected exam errors"),h("div.v",null,done.E0.toFixed(1)+" → "+m.E.toFixed(1)),
+          h("div.d",null,"pass chance now "+pct(m.pass)+" · "+dueTomorrow+" reviews due by tomorrow")),
+        exam?h("div.tile",null,h("div.k",null,"Changed answers"),h("div.v",null,done.changed),h("div.d",null,done.changed?done.hurt+" went from right to wrong":"you kept every first answer")):null),
+      done.wrong.length?h("div.sect",null,h("h2",null,"Your errors · tag how you missed each one"),
+        done.wrong.map(r=>{const tg=r.q&&prefs.tags?prefs.tags[r.q[5]]:null;
+          return h("div.qres",{key:r.k},(r.q&&r.q[3])?h("img",{src:bankImg(r.q[3]),alt:""}):(r.card&&r.card.img?h("img",{src:r.card.img,alt:""}):null),
+            h("div",null,h("p",null,r.q?r.q[1]:r.card.question,h("span.sub",null,(r.a?"You said "+vf(r.a.pick):"Not answered")+" · it is "+vf(r.right)+
+              (r.a&&r.a.first!==r.a.pick&&r.a.first===r.right?" · your first answer was right":""))),
+              r.q?h("div.tagrow",null,["K","C","L","R","D"].map(t=>h("button.chip",{key:t,"aria-pressed":String(tg===t),title:TAG_DESC[t],onClick:()=>setTag(r,t)},t+" · "+TAG_SHORT[t]))):null));})):
+        h("div.empty",null,h("strong",null,"No errors")),
+      h("p.note",null,"Errors join Mistakes and come back tomorrow with related questions."),
+      h("div.nav-row",null,h("button.btn",{onClick:()=>onEnd(done)},"Done")));
+  }else if(!cur){body=h("div.empty",null,h("strong",null,"Nothing to answer"),h("div.nav-row",{style:{justifyContent:"center"}},h("button.btn",{onClick:()=>onEnd(null)},"Back")));}
+  else if(needRev){
+    body=h(Revision,{B,m,target:Object.assign({why:blk.why},blk.revise),doneLabel:"Start practice",skipLabel:"Skip, test me cold",
+      onDone:ms=>{revMs.current+=ms;lastAct.current=Date.now();const r=Object.assign({},prefs.revised||{});r["ch:"+blk.revise.ch]=lday();savePrefs({revised:r});setRevDone(x=>Object.assign({},x,{[cur.bi]:true}));setShown(Date.now());toTop();},
+      onSkip:()=>{setRevDone(x=>Object.assign({},x,{[cur.bi]:true}));setShown(Date.now());}});
   }else{
-    const k=run.i,q=bank.q[run.ids[k]],p=run.pick[k],ans=ansOf(run.ids[k]),done=Object.keys(run.pick).length,show=!exam&&!!p;
-    const errs=exam?0:run.ids.filter((qi,j)=>run.pick[j]&&run.pick[j]!==ansOf(qi)).length;
-    const cls=a=>exam?(p===a?" sel":""):(show?" was"+(p===a?(p===ans?"-ok":"-no"):""):"");
-    const end=()=>{const blank=run.ids.length-done;if(!exam||!blank||window.confirm(blank+" not answered. They count as errors. Finish?"))finish();};
+    const show=!exam&&!!a,done_=Object.keys(ans).length;
+    const cls=p=>exam?(a&&a.pick===p?" sel":""):(show?" was"+(a.pick===p?(p===right?"-ok":"-no"):""):"");
+    const errs=exam?0:Object.keys(ans).filter(k=>{const it=queue[k],qq=it.qi!==undefined?B.q[it.qi]:null,cc=it.card?cards.find(c=>c.id===it.card):null;
+      return ans[k].pick!==(qq?(qq[2]?"V":"F"):cc&&cc.answer);}).length;
+    const end=()=>{const blank=queue.length-done_;if(!exam||!blank||window.confirm(blank+" not answered. They count as errors. Finish?"))finish();};
+    const linked=q?cards.filter(c=>c.qid===q[5]&&c.rule):[];
+    const rule=card&&card.rule?card.rule:linked.length?linked[0].rule:null;
+    const notes=q?((NOTES&&NOTES.rules)||[]).filter(r=>r.ch.indexOf(q[0])>-1):[];
+    const rel=show&&q&&a.pick!==right?((B.bySub[subKey(q[0],q[4])]||[]).filter(i=>i!==cur.qi&&B.q[i][2]===1&&B.q[i][6]).slice(0,2)):[];
+    const blkStart=queue.findIndex(x=>x.bi===cur.bi),blkLen=blk.items.length;
     body=h("div",null,
       h("div.qbar",null,
-        h("span",null,h("b",null,run.name)," · "+(exam?done+" of "+run.ids.length+" answered":run.chapter+" · "+errs+" wrong")),
-        exam?h("b",{className:left<120?"low":""},mmss(left)):h("span",null,(k+1)+" / "+run.ids.length)),
-      exam?h("div.qdots",null,run.ids.map((qi,j)=>h("button",{key:j,className:(run.pick[j]?"done":"")+(j===k?" cur":""),"aria-label":"Question "+(j+1),onClick:()=>go(j)},j+1))):null,
-      h("div",{className:"card"+(show?(p===ans?" ok":" no"):"")},
-        h("div.meta",null,h("span.id",null,(k+1)+" / "+run.ids.length),h("span.badge",null,bank.chapters[q[0]].name)),
-        q[3]?h("div.figwrap",null,h("img",{src:bankImg(q[3]),alt:"Figure"})):null,
-        h("p.q",null,q[1]),
+        h("span",null,h("b",null,exam?"Mock exam":blk.label)," · "+(exam?done_+" of "+queue.length+" answered":(pos-blkStart+1)+" of "+blkLen+(spec.blocks.length>1?" · block "+(cur.bi+1)+" of "+spec.blocks.length:"")+" · "+errs+" wrong")),
+        exam?h("b",{className:left<120?"low":""},mmss(left)):h("span.timechip",null,(pos+1)+" / "+queue.length)),
+      exam?h("div.qdots",null,queue.map((_,j)=>h("button",{key:j,className:(ans[j]?"done":"")+(j===pos?" cur":""),"aria-label":"Question "+(j+1),onClick:()=>{setPos(j);toTop();}},j+1))):null,
+      h("div",{className:"card"+(show?(a.pick===right?" ok":" no"):"")},
+        h("div.meta",null,h("span.id",null,MODE_NAME[cur.mode]||""),q?h("span.badge",null,B.chapters[q[0]].name):h("span.badge",null,card?card.topic:""),
+          q&&!q[6]?h("span.badge.ver",{title:"This question was not found in the ministry list used at exams"},"not checked"):null),
+        q&&q[3]?h("div.figwrap",null,h("img",{src:bankImg(q[3]),alt:"Figure"})):card&&card.img?h("div.figwrap",null,h("img",{src:card.img,alt:"Figure"})):null,
+        h("p.q",null,q?q[1]:card?card.question:""),
         h("div.answers",null,
-          h("button",{className:"pick-v"+cls("V"),disabled:show,onClick:()=>pick("V")},"VERO"),
-          h("button",{className:"pick-f"+cls("F"),disabled:show,onClick:()=>pick("F")},"FALSO")),
-        show?h("div.verdict",null,h("div.vhead",null,h("strong",null,p===ans?"Correct":"Wrong"),
-          h("span.sub",null,p===ans?"":"the answer is "+(ans==="V"?"VERO":"FALSO")+" — saved to the deck at the end"))):null,
+          h("button",{className:"pick-v"+cls("V"),disabled:show||lockLeft>0,onClick:()=>pick("V")},lockLeft?"VERO · "+Math.ceil(lockLeft/1000):"VERO"),
+          h("button",{className:"pick-f"+cls("F"),disabled:show||lockLeft>0,onClick:()=>pick("F")},lockLeft?"FALSO · "+Math.ceil(lockLeft/1000):"FALSO")),
+        lockLeft?h("p.note",null,"Find the verb, any “non”, and words like sempre, solo, mai before you answer."):null,
+        show?h("div.verdict",null,
+          h("div.vhead",null,h("strong",null,a.pick===right?"Correct":"Wrong"),h("span.sub",null,a.pick===right?"":"the answer is "+vf(right)+(q?" · "+B.chapters[q[0]].subs[q[4]]:""))),
+          rule?h("p.rule",{dangerouslySetInnerHTML:{__html:rule}}):null,
+          rel.length?h("div.related",null,h("div.k",null,"True statements on the same rule"),rel.map(i=>h("p",{key:i},B.q[i][3]?h("img",{src:bankImg(B.q[i][3]),alt:""}):null,B.q[i][1]))):null,
+          !rule&&notes.length&&a.pick!==right?h("details",{className:"rnote"},h("summary",null,"Rule notes for "+B.chapters[q[0]].name),notes.map((r,i)=>h("div",{key:i},h("b",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:r.html}})))):null):null,
         h("div.nav-row",null,
-          exam?h("button.btn.ghost",{disabled:k===0,onClick:()=>go(k-1)},"Back"):null,
-          k<run.ids.length-1?h("button.btn",{className:exam||show?"":"ghost",onClick:()=>go(k+1)},exam||show?"Next":"Skip"):null,
-          h("button.btn",{className:k<run.ids.length-1?"ghost":"",onClick:end},exam?"Finish":"End practice"),
-          h("button.mini",{style:{marginLeft:"auto"},onClick:()=>{if(window.confirm("Stop and save nothing?"))setRun(null);}},"Quit"))));
+          exam?h("button.btn.ghost",{disabled:pos===0,onClick:()=>{setPos(pos-1);toTop();}},"Back"):null,
+          pos<queue.length-1?h("button.btn",{className:exam||show?"":"ghost",onClick:next},exam||show?"Next":"Skip"):null,
+          h("button.btn",{className:pos<queue.length-1?"ghost":"",onClick:exam?end:finish},exam?"Finish":pos<queue.length-1?"End here":"Finish"),
+          h("button.mini",{style:{marginLeft:"auto"},onClick:()=>{if(window.confirm("Stop and save nothing?"))onEnd(null);}},"Quit"))));
   }
-  return h("section",{hidden:!visible,role:"tabpanel"},h("div",{ref:top,style:{scrollMarginTop:8}}),body);
+  return h("div",null,h("div",{ref:top,style:{scrollMarginTop:8}}),body);
+}
+
+/* ---- Today ---- */
+function Suggestion({s,openRev,savePrefs,prefs}){
+  const hide=v=>{const x=Object.assign({},prefs.hidden||{});x[s.key]=v;savePrefs({hidden:x});};
+  return h("div.sugg",null,
+    h("div",null,h("b",null,(s.kind==="first"?"Revise next: ":"Revise ")+s.name),h("span.sub",null,s.why)),
+    h("div.nav-row",{style:{marginTop:8}},
+      h("button.mini",{onClick:()=>openRev(s)},"Open"),
+      h("button.mini",{onClick:()=>hide(addDays(lday(),3))},"Not now"),
+      h("button.mini",{onClick:()=>hide("never")},"Don't suggest this")));
+}
+function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress}){
+  const cm=currentMile(m.miles);
+  return h("div",null,
+    h("div.grid2",null,
+      h("div.tile",null,h(Ring,{value:m.pass,color:m.pass>=0.6?"var(--verde)":m.pass>=0.35?"var(--giallo)":"var(--rosso)",
+        label:"Chance to pass a mock now",sub:"about "+m.E.toFixed(1)+" errors expected (target 1.8) · "+m.R.raw+" answers"+(m.R.raw<120?" · rough until the baseline is done":"")})),
+      h("div.tile",null,h("div.k",null,"Current milestone"),cm?h(MileBar,{x:cm,compact:true}):h("p",null,"All done. Book the exam."),
+        h("button.mini",{style:{marginTop:8},onClick:goProgress},"All milestones"))),
+    h(PaceCard,{m}),
+    sugg.length?h("div.sect",null,h("h2",null,"Suggested revision"),sugg.map(s=>h(Suggestion,{key:s.key,s,openRev,savePrefs,prefs}))):null,
+    h("div.sect",null,h("h2",null,"Today · about "+plan.mins+" min"),
+      plan.blocks.length?plan.blocks.map((b,i)=>h("div.block",{key:b.id},
+        h("div.bhead",null,h("span.bn",null,i+1),h("b",null,b.label),h("span.bcount",null,b.exam?"30 questions":b.items.length+" questions")),
+        h("p",null,b.why),b.revise&&prefs.revise!==false?h("p.note",{style:{marginTop:2}},"First time on this chapter: a revision card opens before the questions (you can skip it)."):null)):
+        h("div.empty",null,h("strong",null,"Nothing planned"),h("p",null,"The question list or your answers did not load.")),
+      plan.blocks.length?h("div.nav-row",null,h("button.btn.big",{onClick:startPlan},"Start · about "+plan.mins+" min"),
+        h("span.note",{style:{margin:0}},"Your daily budget is "+plan.budget+" min · change it in Progress")):null));
+}
+
+/* ---- Practice ---- */
+function Practice({B,m,start,openRev}){
+  const weak=B.chapters.map((c,i)=>({i,name:c.name,n:c.n,p:m.R.pc[i],raw:m.R.rawC[i],cost:B.quota[i]*m.R.pc[i]})).sort((a,b)=>b.cost-a.cost);
+  return h("div",null,
+    h("div.nav-row",{style:{marginTop:0,marginBottom:22}},
+      h("button.btn",{onClick:()=>start({title:"Smart practice",mode:"p",blocks:[{label:"Smart practice",mode:"p",items:smartDraw(B,m,-1,EXAM_N).map(qi=>({qi,mode:"p"}))}]})},"Smart practice · 30"),
+      h("button.btn.ghost",{onClick:()=>start({title:"Mock exam",mode:"x",exam:true,blocks:[{label:"Mock exam",mode:"x",items:examDraw(B).map(qi=>({qi,mode:"x"}))}]})},"Mock exam · 20 min")),
+    h("div.sect",null,h("h2",null,"Chapters, weakest first"),
+      weak.map(c=>h("div.chrow",{key:c.i},
+        h("div",null,h("span.nm",null,c.name,needsFirstRevision(m,c.i)?h("span.badge.ver",{style:{marginLeft:8}},"Revise first"):null),
+          h("span.sub",null,(c.raw?"about "+pct(c.p)+" wrong · ":"not tried · ")+c.raw+" answers · "+c.n+" questions · "+B.quota[c.i].toFixed(1)+" per exam")),
+        h("div",{style:{display:"flex",gap:6}},
+          h("button.mini",{onClick:()=>openRev({kind:needsFirstRevision(m,c.i)?"first":"chapter",ch:c.i,subs:[],name:c.name})},"Revise"),
+          h("button.mini",{onClick:()=>start({title:c.name,mode:"p",blocks:[{label:c.name,mode:"p",
+            revise:needsFirstRevision(m,c.i)?{kind:"first",ch:c.i,subs:[],name:c.name}:null,
+            items:smartDraw(B,m,c.i,20).map(qi=>({qi,mode:"p"}))}]})},"Practise")),
+        h("div.chbar",null,h("i",{style:{width:Math.min(100,250*c.p)+"%",background:!c.raw?"var(--line-2)":tone(c.p)}}))))),
+    h("p.note",null,"Smart practice draws more from the subtopics that would cost you the most exam errors. A mock draws only questions found in the ministry list: one from every chapter and five more, 20 minutes, result at the end. "+(B.checked?B.checked.length+" of "+B.N+" questions are checked against the ministry list.":"")));
+}
+
+/* ---- Mistakes ---- */
+function Mistakes({B,m,start,openRev,saveCard,say}){
+  const [by,setBy]=useState("chapter");
+  const [tag,setTag]=useState(null);
+  const [showClosed,setShowClosed]=useState(true);
+  const [open,setOpen]=useState({});
+  const items=m.M.items.filter(it=>(showClosed||!it.closed)&&(!tag||it.tags.indexOf(tag)>-1||(tag==="?"&&!it.tags.length)));
+  const quizOf=(list,title)=>{const used=new Set(),its=[];const avoid=recentlyAnswered(m,0);
+    list.slice().sort((a,b)=>b.risk-a.risk).slice(0,30).forEach(it=>{
+      if(it.qi>=0){if(used.has(it.qi))return;used.add(it.qi);its.push({qi:it.qi,mode:"r"});
+        siblings(B,it.qi,1,avoid,null).forEach(s=>{if(!used.has(s)){used.add(s);its.push({qi:s,mode:"s"});}});}
+      else if(it.card&&it.card.answer!=="?")its.push({card:it.card.id,mode:"k"});});
+    if(!its.length){say("Nothing to quiz here",true);return;}
+    start({title,mode:"r",blocks:[{label:title,mode:"r",items:its}]});};
+  const groups={};
+  items.forEach(it=>{
+    if(by==="chapter"){const ck=it.ch>=0?it.ch:-1,sk=it.sub>=0?it.sub:-1;
+      const g=groups[ck]||(groups[ck]={key:ck,name:ck>=0?B.chapters[ck].name:"Not linked to the list yet",w:ck>=0?B.quota[ck]:1,subs:{},items:[]});
+      g.items.push(it);(g.subs[sk]||(g.subs[sk]=[])).push(it);}
+    else{const ts=it.tags.length?it.tags:["?"];ts.forEach(t=>{const g=groups[t]||(groups[t]={key:t,name:t==="?"?"Not tagged":t+" · "+TAG_DESC[t],w:1,subs:{},items:[]});g.items.push(it);(g.subs[-1]||(g.subs[-1]=[])).push(it);});}
+  });
+  const list=Object.values(groups).map(g=>Object.assign(g,{score:g.w*g.items.reduce((a,it)=>a+(it.closed?0:it.risk),0)})).sort((a,b)=>b.score-a.score);
+  const tagCount={};m.M.items.forEach(it=>(it.tags.length?it.tags:["?"]).forEach(t=>{tagCount[t]=(tagCount[t]||0)+1;}));
+  const row=it=>{const q=it.qi>=0?B.q[it.qi]:null,c=it.cards&&it.cards[0];
+    const pick=!q&&c&&c.cand&&c.cand.length;
+    return h("div",{key:(q?q[5]:c.id),className:"mrow"+(it.closed?" closed":"")},
+      (q&&q[3])?h("img",{src:bankImg(q[3]),alt:""}):(c&&c.img?h("img",{src:c.img,alt:""}):null),
+      h("div",null,h("p",null,q?q[1]:c.question),
+        h("span.sub",null,"it is "+(q?vf(q[2]):vf(c.answer))+" · "+it.source+" · wrong "+it.times+"×"+(it.tags.length?" · "+it.tags.join(","):"")+
+          " · "+(it.closed?"closed":it.streak?it.streak+" right since":"open")+(it.closed?"":" · next "+(it.due<=m.today?"today":fmtDate(it.due)))),
+        h("span.risk",{style:{background:it.closed?"var(--line-2)":it.risk>0.5?"var(--rosso)":it.risk>0.25?"var(--giallo)":"var(--verde)"}}),
+        pick?h("div.picker",null,h("span.sub",null,"Which question in the list is this?"),
+          c.cand.map(k=>{const i=B.byQid[k];return i===undefined?null:h("button.mini",{key:k,onClick:()=>{saveCard(Object.assign({},c,{qid:k,ch:B.q[i][0],sub:B.q[i][4],link:"picked"}));say("Linked");}},
+            (B.q[i][3]?"[fig. "+B.q[i][3]+"] ":"")+B.q[i][1].slice(0,60)+"…");})):null));};
+  return h("div",null,
+    h("div.grid2",null,
+      h("div.tile",null,h("div.k",null,"Mistakes"),h("div.v",null,m.open.length+" open"),h("div.d",null,m.M.items.length+" ever · "+m.M.items.filter(it=>it.closed).length+" closed by right answers on days 3+ apart")),
+      h("div.tile",null,h("div.k",null,"Due today"),h("div.v",null,m.M.items.filter(it=>it.due<=m.today).length),h("div.d",null,"they come back after 1, 3, 7, 14 days"))),
+    h("div.nav-row",{style:{marginTop:0,marginBottom:14}},
+      h("button.btn",{onClick:()=>quizOf(m.open.length?m.open:m.M.items,"Your riskiest mistakes")},"Quiz the top 30"),
+      h("button.chip",{"aria-pressed":String(by==="chapter"),onClick:()=>setBy("chapter")},"By chapter"),
+      h("button.chip",{"aria-pressed":String(by==="tag"),onClick:()=>setBy("tag")},"By how I miss"),
+      h("button.chip",{"aria-pressed":String(!showClosed),onClick:()=>setShowClosed(x=>!x)},"Open only")),
+    h("div.chips",null,["K","C","L","R","D","?"].filter(t=>tagCount[t]).map(t=>h("button.chip",{key:t,"aria-pressed":String(tag===t),title:TAG_DESC[t]||"not tagged",onClick:()=>setTag(tag===t?null:t)},t==="?"?"not tagged":tagLabel(t),h("span.n",null,tagCount[t])))),
+    list.length?list.map(g=>{const isOpen=!!open[g.key];const nOpen=g.items.filter(it=>!it.closed).length;
+      return h("div.mgroup",{key:g.key},
+        h("button.mhead2",{"aria-expanded":String(isOpen),onClick:()=>setOpen(o=>Object.assign({},o,{[g.key]:!o[g.key]}))},
+          h("span",null,h("b",null,g.name),h("span.sub",null,nOpen+" open · "+g.items.length+" in all")),h("span.fbar-t",null,isOpen?"Hide":"Show")),
+        isOpen?h("div",null,
+          h("div.nav-row",{style:{marginTop:6}},h("button.mini",{onClick:()=>quizOf(g.items.filter(it=>!it.closed).length?g.items.filter(it=>!it.closed):g.items,g.name)},"Quiz these"),
+            by==="chapter"&&g.key>=0?h("button.mini",{onClick:()=>openRev({kind:"errors",ch:g.key,subs:[],name:g.name})},"Revise this chapter"):null),
+          Object.keys(g.subs).sort((a,b)=>g.subs[b].reduce((x,it)=>x+it.risk,0)-g.subs[a].reduce((x,it)=>x+it.risk,0)).map(sk=>
+            h("div",{key:sk},by==="chapter"&&g.key>=0?h("div.subhead",null,+sk>=0?B.chapters[g.key].subs[sk]:"Subtopic not known"):null,
+              g.subs[sk].sort((a,b)=>(a.closed-b.closed)||b.risk-a.risk).map(row)))):null);}):
+      h("div.empty",null,h("strong",null,"No mistakes here"),h("p",null,"Errors from practice, mocks and the deck land here.")));
+}
+
+/* ---- Progress (coach part) ---- */
+function CoachProgress({B,m,prefs,savePrefs}){
+  const [budget,setBudget]=useState(prefs.budget||25),[buffer,setBuffer]=useState(prefs.buffer===undefined?7:prefs.buffer),[exam,setExam]=useState(prefs.examDate||"");
+  useEffect(()=>{setBudget(prefs.budget||25);setBuffer(prefs.buffer===undefined?7:prefs.buffer);setExam(prefs.examDate||"");},[prefs.budget,prefs.buffer,prefs.examDate]);
+  const chs=B.chapters.map((c,i)=>({i,name:c.name,p:m.R.pc[i],raw:m.R.rawC[i]})).sort((a,b)=>b.p-a.p);
+  const hiddenN=Object.keys(prefs.hidden||{}).length;
+  return h("div",null,
+    h("div.sect",null,h("h2",null,"Time"),h(PaceCard,{m,full:true}),
+      h("div.grid2",{style:{marginTop:11}},
+        h("div.tile",null,h("div.k",null,"Spent"),h("div.v",null,fmtHours(m.spentH+m.estH)),h("div.d",null,fmtHours(m.spentH)+" logged here"+(m.estH?" + "+fmtHours(m.estH)+" for "+Math.round(m.estH*3)+" earlier mocks (estimated, 20 min each)":""))),
+        h("div.tile",null,h("div.k",null,"Still needed"),h("div.v",null,m.time.ready?"0 h":fmtHours(0.8*m.time.H)+"–"+fmtHours(1.5*m.time.H)),h("div.d",null,m.studyDays.length+" study days · "+Math.round(m.pace7)+" min a day this week · "+Math.round(m.secs)+" s per answer")))),
+    h("div.sect",null,h("h2",null,"Milestones"),m.miles.map(x=>h(MileBar,{key:x.id,x}))),
+    h("div.sect",null,h("h2",null,"How you miss"),
+      m.R.raw<30?h("p.note",{style:{margin:0}},"This fills in after about 30 answers."):
+      h("div.grid2",{style:{marginBottom:0}},m.pat.map(x=>h("div.tile",{key:x.label},h("div.k",null,x.label),
+        h("div.v",{style:{fontSize:21}},x.n?pct(x.w/x.n)+" wrong":"—"),h("div.d",null,x.w+" of "+x.n+" answers · last 60 days"))))),
+    h("div.sect",null,h("h2",null,"Chapters"),
+      h("table",null,h("thead",null,h("tr",null,h("th",null,"Chapter"),h("th",null,"Answers"),h("th",null,"Wrong"))),
+        h("tbody",null,chs.map(c=>h("tr",{key:c.i},h("td",null,c.name),h("td.num",null,c.raw),
+          h("td.num",{style:{color:c.raw?tone(c.p):"var(--ink-3)"}},c.raw?pct(c.p):"—")))))),
+    h("div.sect",null,h("h2",null,"Settings"),
+      h("div.chform",null,
+        h("label",null,h("span.k",null,"Daily budget (min)"),h("input",{type:"number",min:5,max:240,value:budget,onChange:e=>setBudget(e.target.value)})),
+        h("label",null,h("span.k",null,"Booking buffer (days)"),h("input",{type:"number",min:0,max:60,value:buffer,onChange:e=>setBuffer(e.target.value)})),
+        h("label",null,h("span.k",null,"Booked exam date"),h("input",{type:"date",value:exam,onChange:e=>setExam(e.target.value)})),
+        h("label",null,h("span.k",null,"Revision suggestions"),
+          h("button.chip",{"aria-pressed":String(prefs.revise!==false),onClick:()=>savePrefs({revise:prefs.revise===false})},prefs.revise===false?"Off":"On")),
+        h("div.full",null,h("div.nav-row",{style:{marginTop:0}},
+          h("button.btn",{onClick:()=>savePrefs({budget:Math.max(5,+budget||25),buffer:Math.max(0,+buffer||0),examDate:exam||null})},"Save"),
+          hiddenN?h("button.mini",{onClick:()=>savePrefs({hidden:{}})},"Show "+hiddenN+" hidden suggestion"+(hiddenN>1?"s":"")+" again"):null))),
+      h("p.note",null,"Revision off: no revision step in Today and no “Revise first” badges. Revision cards still open from Practice and Mistakes.")));
 }
 
 /* ============ Fix: blocked cards get their answer, figure and sign name here ============ */

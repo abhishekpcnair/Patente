@@ -1,0 +1,72 @@
+// Model checks with synthetic logs: run the page's pure functions in Node.
+const fs=require('fs'),path=process.argv[2],bankPath=process.argv[3];
+const html=fs.readFileSync(path,'utf8');
+const js=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
+const start=js.indexOf('/* ============ Coach:'),end=js.indexOf('/* ============ Coach screens');
+const pre=js.slice(js.indexOf('function shuffle'),js.indexOf('function matchFilter'))+js.slice(js.indexOf('const MONTHS'),js.indexOf('function fmtDay'))+
+  'const isChapter=t=>/^CH[-_ ]/i.test(t.id||"");const examTests=ts=>ts.filter(t=>!isChapter(t));';
+const ctx={};new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{indexBank,buildModel,passChance,todayPlan,revisionSuggestions,lday,addDays,EXAM_N});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
+const B=ctx.indexBank(JSON.parse(fs.readFileSync(bankPath,'utf8')),{words:[]});
+let fails=0;const check=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(info!==undefined?'  ('+info+')':''));if(!ok)fails++;};
+const flat=p=>B.chapters.map(()=>p);
+check('E=6 (all 20%) gives about 12% pass',Math.abs(ctx.passChance(B,flat(0.2))-0.123)<0.02,ctx.passChance(B,flat(0.2)).toFixed(3));
+check('E=1.8 (all 6%) gives about 89% pass',Math.abs(ctx.passChance(B,flat(0.06))-0.89)<0.03,ctx.passChance(B,flat(0.06)).toFixed(3));
+const now=Date.now(),day=864e5;
+const mkEv=(qi,ok,ago,mode)=>[B.q[qi][5],ok,20000,0,mode||'p',now-ago*day,'x'];
+const doc=ev=>[{day:'2026-12-18',sessions:{x:{id:'x',activeMs:60000}},events:ev}];
+const prefs={revise:true,budget:30,buffer:7,hidden:{},revised:{},tags:{}};
+// empty: E = 6
+let m=ctx.buildModel(B,doc([]),[],[],[],prefs);
+check('no answers: E is 6',Math.abs(m.E-6)<0.01,m.E.toFixed(2));
+// a chapter answered all wrong moves its rate up; an unseen subtopic follows its chapter
+const c0=B.byCh[0].slice(0,30).map(qi=>mkEv(qi,0,1));
+m=ctx.buildModel(B,doc(c0),[],[],[],prefs);
+const s0=B.q[B.byCh[0][0]][4],unseen=B.chapters[0].subs.findIndex((_,s)=>!m.R.sub['0:'+s]);
+check('30 wrong in chapter 0: its rate rises above 60%',m.R.pc[0]>0.6,m.R.pc[0].toFixed(2));
+check('a subtopic never answered follows its chapter',unseen<0||Math.abs((m.R.sub['0:'+unseen]?m.R.sub['0:'+unseen].p:m.R.pc[0])-m.R.pc[0])<1e-9);
+// decay: the same errors 63 days ago weigh 1/8
+const old=B.byCh[0].slice(0,30).map(qi=>mkEv(qi,0,63));
+const mo=ctx.buildModel(B,doc(old),[],[],[],prefs);
+check('errors 63 days old weigh less',mo.R.pc[0]<m.R.pc[0],mo.R.pc[0].toFixed(2)+' < '+m.R.pc[0].toFixed(2));
+// review answers do not move the estimate
+const rv=B.byCh[0].slice(0,30).map(qi=>mkEv(qi,0,1,'r'));
+const mr=ctx.buildModel(B,doc(rv),[],[],[],prefs);
+check('review answers leave the estimate alone',Math.abs(mr.E-6)<0.01,mr.E.toFixed(2));
+check('…but they become mistakes',mr.M.items.length===30,mr.M.items.length);
+// plan: slots sum to about N and include reviews
+const pl=ctx.todayPlan(B,mr);
+check('plan fills the budget',Math.abs(pl.total-pl.N)<=2,pl.total+' of '+pl.N);
+check('reviews at most 40%',pl.blocks.filter(b=>b.mode==='r').reduce((a,b)=>a+b.items.length,0)<=Math.floor(pl.N*0.4)+2);
+check('baseline before M0',pl.blocks.some(b=>b.mode==='d'));
+// after baseline: weak blocks appear, mistakes closed after spaced right answers
+const base=[];B.chapters.forEach((c,ci)=>B.byCh[ci].slice(0,6).forEach((qi,k)=>base.push(mkEv(qi,k===0&&ci<5?0:1,2))));
+const mb=ctx.buildModel(B,doc(base),[],[],[],prefs);
+check('M0 done after 150 answers',mb.miles[0].done,mb.R.raw);
+const pb=ctx.todayPlan(B,mb);
+check('weak-spot blocks after the baseline',pb.blocks.filter(b=>b.mode==='w').length===2,pb.blocks.map(b=>b.mode).join(','));
+const qi=B.byCh[3][0];
+const closing=[mkEv(qi,0,20),mkEv(qi,1,15),mkEv(qi,1,10),mkEv(qi,1,5)];
+const mc=ctx.buildModel(B,doc(closing),[],[],[],prefs);
+check('3 right on days 5+ apart closes a mistake',mc.M.items[0].closed);
+const notyet=[mkEv(qi,0,3),mkEv(qi,1,2),mkEv(qi,1,2),mkEv(qi,1,1)];
+check('3 right within 2 days does not',!ctx.buildModel(B,doc(notyet),[],[],[],prefs).M.items[0].closed);
+// time: a faster pace gives an earlier exam date
+const t=mb.time;check('what-if dates move the right way',t.whatIf[0].exam>=t.whatIf[1].exam&&t.whatIf[1].exam>=t.whatIf[2].exam,t.whatIf.map(w=>w.exam).join(' '));
+const pBooked=Object.assign({},prefs,{examDate:ctx.addDays(ctx.lday(),10)});
+const mk=ctx.buildModel(B,doc(base),[],[],[],pBooked);
+check('booked date gives on track / behind',mk.time.booked&&typeof mk.time.booked.onTrack==='boolean',JSON.stringify(mk.time.booked&&{need:Math.round(mk.time.booked.need),ahead:mk.time.booked.ahead.toFixed(1)}));
+// trend: E falling over study days gives H_emp
+const days=[];for(let d=6;d>=0;d--){B.chapters.forEach((c,ci)=>B.byCh[ci].slice(d*8,d*8+8).forEach((qi,k)=>days.push([B.q[qi][5],k<Math.max(0,d-2)?0:1,20000,0,'p',now-d*day-3600e3,'s'+d])));}
+const dd=[];for(let d=6;d>=0;d--)dd.push({day:ctx.lday(now-d*day-3600e3),sessions:{['s'+d]:{id:'s'+d,activeMs:3600e3}},events:days.filter(e=>e[6]==='s'+d)});
+const mt=ctx.buildModel(B,dd,[],[],[],prefs);
+check('7 study days with errors falling: trend estimate exists',mt.H_emp!==null,'slope '+(mt.slope&&mt.slope.toFixed(3))+' H_emp '+(mt.H_emp&&mt.H_emp.toFixed(1)));
+check('real pace used after 3 study days',!mt.time.planned,Math.round(mt.time.pace)+' min/day');
+// revision suggestions: 2 open mistakes in one subtopic -> suggestion; hidden -> gone; off -> none
+const sub=B.bySub[Object.keys(B.bySub).find(k=>B.bySub[k].length>5&&k.startsWith('11:'))];
+const two=[mkEv(sub[0],0,1),mkEv(sub[1],0,1)];
+let ms=ctx.buildModel(B,doc(two),[],[],[],prefs);let sg=ctx.revisionSuggestions(B,ms).filter(x=>x.kind==='errors');
+check('2 open mistakes in a subtopic suggest revising it',sg.length>=1,sg.map(x=>x.name+': '+x.why).join(' / '));
+const ph=Object.assign({},prefs,{hidden:{[sg[0].key]:'never'}});
+check("don't suggest removes it",!ctx.revisionSuggestions(B,ctx.buildModel(B,doc(two),[],[],[],ph)).some(x=>x.key===sg[0].key));
+check('revision off: no suggestions',ctx.revisionSuggestions(B,ctx.buildModel(B,doc(two),[],[],[],Object.assign({},prefs,{revise:false}))).length===0);
+process.exit(fails?1:0);

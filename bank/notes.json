@@ -1,0 +1,273 @@
+{
+ "rules": [
+  {
+   "title": "Segnali · The shape → family shortcut (use this before reading the sentence)",
+   "html": "<table><thead><tr><th>Shape / colour</th><th>Family</th><th>The sentence may only say…</th></tr></thead><tbody><tr><td>Triangle, red border, point up</td><td><b>pericolo</b></td><td><i>preannuncia / segnala</i> a danger ahead</td></tr><tr><td>Circle, red border</td><td><b>divieto</b> (prescrizione)</td><td><i>vieta</i> something</td></tr><tr><td>Circle, blue</td><td><b>obbligo</b> (prescrizione)</td><td><i>obbliga</i> to do something</td></tr><tr><td>Inverted triangle / octagon / diamond</td><td><b>precedenza</b> (prescrizione)</td><td>right-of-way</td></tr><tr><td>Rectangle / square, any colour</td><td><b>indicazione</b></td><td><i>indica / informa</i></td></tr><tr><td>Delineatori, retroreflective devices, traffic-island markers</td><td><b>complementari</b></td><td>—</td></tr></tbody></table><p><b>→ E11: \"I delineatori raffigurati sono dei segnali complementari\" = VERO.</b> Delineatori di margine and di curva are the textbook example of <i>segnali complementari</i> (Art. 42).</p><p><b>→ Senso unico (you missed this 3× in D14 alone):</b></p><ul><li><b>Senso unico parallelo</b> = <b>rectangular blue</b>, white arrow. Family: <i>indicazione</i>. Marks a one-way street.</li><li><b>Direzione obbligatoria</b> = <b>round blue</b>, white arrow. Family: <i>obbligo</i>. Orders you which way to go.</li><li><b>Senso vietato</b> = <b>round red</b>, white horizontal bar. Family: <i>divieto</i>. Do not enter.</li></ul><p>You already know \"senso unico is square board\" — that's exactly right. <b>Rule 1 applies: stop overriding it.</b></p>",
+   "ch": [
+    1,
+    2,
+    3,
+    4,
+    7,
+    8
+   ]
+  },
+  {
+   "title": "Segnali · Divieti expire at the first intersection",
+   "html": "<p><b>→ D6: \"Il segnale cessa di validità dopo il primo incrocio, se non ripetuto\" = VERO.</b> Applies to <i>divieto di sosta, divieto di fermata, divieto di sorpasso, limite di velocità</i>. They do not survive an intersection unless repeated. This is a very high-frequency question — learn it as a sentence.</p>",
+   "ch": [
+    2,
+    9,
+    10
+   ]
+  },
+  {
+   "title": "Segnali · dosso / curva vs cunetta / dissestata — your recurring confusion",
+   "html": "<p>The overtaking ban follows <b>limited visibility</b>, not <b>bad surface</b>:</p><table><thead><tr><th>Sign</th><th>What it warns</th><th>Sorpasso?</th></tr></thead><tbody><tr><td><b>Dosso</b> (hump rising)</td><td>you can't see over it</td><td><b>vietato</b> on a two-way carriageway</td></tr><tr><td><b>Curva</b> (bend)</td><td>you can't see round it</td><td><b>vietato</b> where visibility is limited</td></tr><tr><td><b>Cunetta</b> (dip / valley)</td><td>you may bottom out</td><td>not banned by the sign</td></tr><tr><td><b>Strada dissestata / deformata</b> (wavy surface)</td><td>broken surface</td><td>not banned by the sign</td></tr></tbody></table><p>Ask yourself one question: <b>\"can I see what's coming?\"</b> If no → no overtaking. If it's just a rough surface → slow down, overtaking not banned.</p><p><b>→ D6: sign was strada dissestata, not dosso → \"è vietato il sorpasso\" = FALSO.</b></p>",
+   "ch": [
+    1,
+    14
+   ]
+  },
+  {
+   "title": "Segnali · velocità particolarmente moderata",
+   "html": "<p><b>→ E5:</b> Prescribed <b>at specific points</b> — intersections, pedestrian crossings, school exits, narrow roads, poor visibility, roadworks — not as a blanket rule from a warning sign. Your own note was correct.</p>",
+   "ch": [
+    1,
+    10
+   ]
+  },
+  {
+   "title": "Precedenza · The hierarchy (memorise the order — it answers a whole family of questions)",
+   "html": "<blockquote><b>Agente del traffico  &gt;  Semaforo  &gt;  Segnali verticali  &gt;  Norme generali</b></blockquote><ul><li>An <b>agent's order always wins</b> — over a red light, over any sign.</li><li><b>Semaforo spento or lampeggiante giallo</b> → fall back to the vertical signs.</li><li>No signs at all → <i>norme generali</i> (give way to the right).</li></ul><p><b>→ D15: \"dobbiamo dare la precedenza se il semaforo è spento e l'agente ci ordina di passare\" = FALSO.</b> The agent said go. You go. You logged this as revised-many-times — it's the hierarchy, one line, done.</p>",
+   "ch": [
+    4,
+    6,
+    13
+   ]
+  },
+  {
+   "title": "Precedenza · Prudence questions are always VERO",
+   "html": "<p><b>→ D6: \"Il conducente non può pretendere di passare per primo quando sorge il dubbio che non gli venga concessa la precedenza\" = VERO.</b></p><p>General principle: <b>any statement that says you must be prudent, must not insist, must yield in case of doubt, or must avoid danger is TRUE.</b> The codice never rewards insisting on your rights. This pattern appears constantly — free marks.</p>",
+   "ch": [
+    0,
+    12,
+    13
+   ]
+  },
+  {
+   "title": "Precedenza · Vigile positions",
+   "html": "<table><thead><tr><th>Position</th><th>Meaning</th></tr></thead><tbody><tr><td>Braccia distese orizzontalmente</td><td><b>stop</b> for traffic facing his chest and his back; <b>go</b> for traffic coming from the sides his arms point to</td></tr><tr><td>Braccio alzato verticalmente</td><td><b>stop for everyone</b> (= yellow light)</td></tr><tr><td>Braccio teso in avanti</td><td>stop for the traffic in front of him</td></tr></tbody></table><p>Your E12 error was an <i>angolo retto</i> figure — re-drill that one with the figure open.</p>",
+   "ch": [
+    6
+   ]
+  },
+  {
+   "title": "Strisce / Corsia",
+   "html": "<ul><li><b>A corsia is a single lane and is NEVER doppio senso.</b> A <i>carreggiata</i> can be.</li></ul><p><b>→ E5: \"la corsia centrale è a doppio senso\" = FALSO.</b> You spotted it after the fact — that's a D/L error, not a knowledge gap.</p><ul><li><b>\"La corsia è limitata da strisce continue o discontinue\" = VERO.</b> <i>limitata</i> = bounded. Pure vocabulary.</li><li><b>Corsia di decelerazione</b> = for vehicles <b>leaving</b> the autostrada. <b>Corsia di accelerazione</b> = for entering.</li></ul><p><b>→ E12: \"destinata al rallentamento dei veicoli in uscita\" = VERO.</b></p><ul><li><b>Striscia laterale CONTINUA</b> separates the carreggiata from the <b>corsia di emergenza</b>.</li></ul><p>A <b>discontinuous</b> lateral line signals something joins/leaves — accel/decel lane, intersection, passo carrabile. <b>→ D14: \"la striscia bianca laterale discontinua separa la carreggiata dalla corsia di emergenza\" = FALSO.</b></p><ul><li><b>linea di MARGINE = edge. linea di MEZZERIA = centre.</b> U-turns are governed by the <b>mezzeria</b> (and by where u-turns are banned outright), not the margine.</li></ul><p><b>→ D15: \"linea di margine continua → non è consentita l'inversione di marcia\" = FALSO.</b></p>",
+   "ch": [
+    0,
+    5,
+    12
+   ]
+  },
+  {
+   "title": "Sosta / Fermata",
+   "html": "<ul><li><b>Fermata</b> = brief, driver present. <b>Sosta</b> = parking.</li></ul><p><b>→ E11: \"La fermata è consentita davanti ai cassonetti dei rifiuti urbani\" = VERO.</b> <i>Sosta</i> there is forbidden; <i>fermata</i> is not. The question hinges entirely on which noun it used.</p><ul><li><b>Parking on a slope:</b> handbrake + wheels turned + <b>prima marcia in salita</b>, <b>retromarcia in discesa</b>.</li></ul><p><b>→ C16: \"inserire la quarta marcia\" = FALSO.</b> Not \"any gear\" — a specific gear.</p><ul><li><b>A prohibition written in the law needs no sign.</b></li></ul><p><b>→ D15: \"l'osservanza di tale divieto è comunque condizionata dalla presenza di cartelli segnaletici\" = FALSO.</b> If the codice forbids it, the absence of a sign changes nothing. This principle recurs — learn it as a slogan.</p>",
+   "ch": [
+    15
+   ]
+  },
+  {
+   "title": "Patenti & Veicoli",
+   "html": "<table><thead><tr><th><b>A1</b></th><th>motocicli <b>up to 125 cm³ AND max 11 kW AND ≤ 0,1 kW/kg</b>. → <i>\"tutti i motocicli fino a 125 cm3\"</i> = <b>FALSO</b> (the kW cap is missing)</th></tr></thead><tbody><tr><td><b>BE</b></td><td>B vehicle (≤3500 kg) + rimorchio <b>over 750 and up to 3500 kg</b>. → <i>\"rimorchio di massa superiore a 3.500 kg\"</i> = <b>FALSO</b></td></tr><tr><td><b>B</b></td><td>≤3500 kg, complex ≤4250 kg with restrictions</td></tr><tr><td><b>Quadriciclo leggero</b></td><td><b>assimilato ai CICLOMOTORI</b>, not ai motocicli → <b>FALSO</b></td></tr></tbody></table><p>When a licence question lists only <i>one</i> number, suspect a missing second condition.</p>",
+   "ch": [
+    0,
+    19
+   ]
+  },
+  {
+   "title": "Velocità",
+   "html": "<p><b>km/h → m/s: divide by 3,6.</b> Learn the table, don't compute under pressure:</p><table><thead><tr><th>km/h</th><th>m in 1 second</th></tr></thead><tbody><tr><td>36</td><td>10</td></tr><tr><td>50</td><td>~14</td></tr><tr><td>72</td><td>20</td></tr><tr><td>90</td><td>25</td></tr><tr><td>100</td><td>~28</td></tr><tr><td>108</td><td>30</td></tr><tr><td>130</td><td>~36</td></tr><tr><td>150</td><td><b>~42</b></td></tr></tbody></table><p><b>→ D15: \"a 150 km/h si percorrono circa 42 m in un secondo\" = VERO.</b></p><p><b>→ C16: 150 km/h on autostrada = VERO</b> — permitted, <i>if signposted</i>, on autostrade with three lanes plus corsia di emergenza and safe traffic-monitoring systems. 130 is the general limit; 150 is the signposted exception. Your \"130 was the highest\" was wrong.</p>",
+   "ch": [
+    10,
+    11
+   ]
+  },
+  {
+   "title": "Equipaggiamento & Assicurazione",
+   "html": "<ul><li><b>Kasko is NOT compulsory.</b> Only <b>RCA</b> (responsabilità civile auto) is. Kasko is optional own-damage cover. → <b>FALSO</b></li><li><b>Poggiatesta</b> protects the <b>cervical spine from whiplash (colpo di frusta)</b> in rear-end collisions. Not for relaxing. → <b>FALSO</b></li><li><b>ABS</b> stops the wheels locking, so you <b>keep steering control while braking hard</b>.</li></ul><p><b>→ C16: \"consente di correggere la traiettoria anche durante una frenata di emergenza\" = VERO.</b> That's exactly what ABS is for. <i>correggere la traiettoria</i> = keep your line.</p>",
+   "ch": [
+    18,
+    22,
+    24
+   ]
+  },
+  {
+   "title": "Luci",
+   "html": "<p><b>Meeting an oncoming vehicle at night → switch to ANABBAGLIANTI</b>, always, even if the other driver keeps their high beams on. Being dazzled is worse than seeing less. <b>→ D6 = FALSO.</b> Your reasoning (\"road vision is important\") is the trap the question is built on.</p>",
+   "ch": [
+    17
+   ]
+  },
+  {
+   "title": "Primo Soccorso",
+   "html": "<p>Chest trauma (<i>trauma della gabbia toracica</i>) → <b>posizione semiseduta</b>, and the reason is <b>to help breathing</b>, not to reduce blood loss. <b>→ C16:</b> the <i>justification clause</i> is what makes it false. When a first-aid question gives you an action <b>plus a reason</b>, check the reason separately — the action can be right and the reason wrong.</p>",
+   "ch": [
+    21
+   ]
+  }
+ ],
+ "words": [
+  [
+   "assimilati a",
+   "legally treated as — a hard equivalence, not a resemblance"
+  ],
+  [
+   "limitata da",
+   "bounded / delimited by — \"la corsia è limitata da strisce\" = the lines mark its edges"
+  ],
+  [
+   "correggere la traiettoria",
+   "to keep/steer the line — i.e. retain steering control"
+  ],
+  [
+   "allorché",
+   "when / whenever — plain \"quando\", just formal"
+  ],
+  [
+   "qualora",
+   "if / in the event that"
+  ],
+  [
+   "pretendere",
+   "to demand / insist on — \"non può pretendere di passare\" = may not insist on going first"
+  ],
+  [
+   "comunque condizionata da",
+   "still dependent on — the trap: it usually is NOT"
+  ],
+  [
+   "cessa di validità",
+   "stops being valid"
+  ],
+  [
+   "saldamente",
+   "firmly — as in \"tenere saldamente il volante\""
+  ],
+  [
+   "fuoriuscita",
+   "escaping / leaking out (here: of blood)"
+  ],
+  [
+   "dissestata",
+   "broken-up surface — a surface problem, NOT a visibility problem"
+  ],
+  [
+   "animali da soma",
+   "pack animals (carrying loads) — vs da tiro = draught, da sella = riding"
+  ],
+  [
+   "bivio",
+   "fork in the road"
+  ],
+  [
+   "rallentamento",
+   "in autostrada context = corsia di decelerazione, for vehicles exiting"
+  ],
+  [
+   "inversione di marcia",
+   "U-turn (retromarcia = reversing)"
+  ],
+  [
+   "linea di margine",
+   "the edge line at the side. Centre line = linea di mezzeria"
+  ],
+  [
+   "poggiatesta",
+   "head restraint — anti-whiplash safety device"
+  ],
+  [
+   "senza diritto di precedenza",
+   "does not have right of way"
+  ],
+  [
+   "carreggiata",
+   "the full roadway for vehicles (excl. banchina, marciapiede). Can be doppio senso."
+  ],
+  [
+   "corsia",
+   "one lane — a subdivision of the carreggiata. NEVER doppio senso."
+  ],
+  [
+   "banchina",
+   "the strip beside the carreggiata"
+  ],
+  [
+   "piattaforma",
+   "carreggiata + banchine"
+  ],
+  [
+   "marciapiede",
+   "pavement/sidewalk"
+  ],
+  [
+   "mezzeria",
+   "centre line"
+  ],
+  [
+   "margine",
+   "edge line"
+  ],
+  [
+   "fermata",
+   "brief stop, driver stays with the vehicle"
+  ],
+  [
+   "sosta",
+   "parking, driver may leave"
+  ],
+  [
+   "arresto",
+   "forced stop (traffic, obstacle)"
+  ],
+  [
+   "ciclomotore",
+   "≤50 cm³, ≤45 km/h"
+  ],
+  [
+   "motociclo",
+   "motorcycle proper"
+  ],
+  [
+   "quadriciclo leggero",
+   "assimilated to a CICLOMOTORE, not a motociclo"
+  ],
+  [
+   "autoveicolo / motoveicolo",
+   "4+ wheels / 2–3 wheels"
+  ],
+  [
+   "transito",
+   "passing through"
+  ],
+  [
+   "circolazione",
+   "circulating (broader)"
+  ],
+  [
+   "sosta vs transito",
+   "a sign may ban one and not the other"
+  ],
+  [
+   "massa a vuoto",
+   "unladen"
+  ],
+  [
+   "massa complessiva a pieno carico",
+   "gross laden — the one used for licence categories"
+  ]
+ ],
+ "reading": "<h4>Verbs — read this before answering anything</h4><table><thead><tr><th>Verb</th><th>Force</th></tr></thead><tbody><tr><td><b>è vietato / non è consentito</b></td><td>forbidden</td></tr><tr><td><b>è consentito</b></td><td>permitted</td></tr><tr><td><b>si deve / occorre / è obbligatorio</b></td><td>must</td></tr><tr><td><b>si può / è facoltativo</b></td><td>may</td></tr><tr><td><b>preannuncia</b></td><td>warns of something ahead (pericolo)</td></tr><tr><td><b>prescrive / obbliga</b></td><td>orders a behaviour (prescrizione)</td></tr><tr><td><b>indica / segnala</b></td><td>merely informs (indicazione)</td></tr></tbody></table><p><code>preannuncia</code> vs <code>prescrive</code> vs <code>indica</code> maps onto the three sign families. If the sentence uses the wrong verb for the sign's shape, it's false — you can answer without even knowing the sign.</p><h4>Connectors that invert meaning</h4><ul><li><b>salvo / tranne / eccetto / ad eccezione di</b> = except</li><li><b>purché / a condizione che</b> = provided that</li><li><b>anche</b> = also (widens) ↔ <b>soltanto / solo / esclusivamente</b> = only (narrows)</li><li><b>non oltre</b> = no more than ↔ <b>almeno</b> = at least</li><li><b>in prossimità di</b> = near ↔ <b>in corrispondenza di</b> = exactly at</li></ul><h4>Absolutes = your tiebreaker</h4><p><b>tutti · sempre · solo · mai · esclusivamente · in ogni caso · comunque</b></p><p>When you're genuinely 50/50 and out of ideas, a sentence containing one of these is more often FALSE. Use it only as a last resort — never instead of the rule.</p>",
+ "source": "REGOLE.md and TRAPPOLE.md, matched to chapters by their words"
+}

@@ -15,7 +15,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "patente-web.html")
 DATA = os.path.join(HERE, "data", "db.json")
 LOCK = threading.Lock()
-COLLECTIONS = ("cards", "tests", "chapters", "seen")   # chapters: chapter-drill results; seen: answer log of the Quiz tab
+COLLECTIONS = ("cards", "tests", "chapters", "seen", "log", "prefs")
+# chapters: chapter-drill results; seen: old answer log of the first Quiz tab (kept, no longer written)
+# log: one document per day, "d-YYYY-MM-DD" = {day, sessions:{id:session}, events:[[qid,ok,ms,changed,mode,ts],...]}
+# prefs: one document "me" (revision on/off, hidden suggestions, daily budget, exam date)
+HEAVY = ("seen", "log")   # left out of /api/state; read from /api/seen and /api/log
 
 # The page is authored in the claude.ai artifact format (no <html>/<head>),
 # so wrap it the same way the artifact viewer does.
@@ -28,7 +32,7 @@ SHELL_TAIL = "</body></html>"
 
 def load():
     if not os.path.exists(DATA):
-        return {"version": 1, "cards": {}, "tests": {}, "chapters": {}}
+        return {"version": 1, **{k: {} for k in COLLECTIONS}}
     with open(DATA, encoding="utf-8") as fh:
         d = json.load(fh)
     d.setdefault("version", 1)
@@ -74,6 +78,39 @@ def remove(kind, doc_id):
             STATE["version"] += 1
             save(STATE)
         return existed
+
+
+DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def append_log(body):
+    """Add one study session and its answers to the day's log document.
+
+    The page sends a session once, at its end, and again if the reply was lost:
+    a session id already in the log is not added twice. Two devices never overwrite
+    each other's answers, because the merge happens here under the lock.
+    """
+    if not isinstance(body, dict):
+        return 400, {"error": "batch must be an object"}
+    sess, events = body.get("session"), body.get("events") or []
+    day = str(body.get("day") or "")
+    if not isinstance(sess, dict) or not sess.get("id") or not DAY.fullmatch(day) or not isinstance(events, list):
+        return 400, {"error": "need day (YYYY-MM-DD), session.id and an events list"}
+    for e in events:
+        if not (isinstance(e, list) and len(e) >= 6 and isinstance(e[0], str)):
+            return 400, {"error": "an event is [qid, ok, ms, changed, mode, ts]"}
+    with LOCK:
+        doc_id = "d-" + day
+        doc = STATE["log"].get(doc_id) or {"id": doc_id, "day": day, "sessions": {}, "events": []}
+        sid = str(sess["id"])
+        if sid in doc["sessions"]:
+            return 200, {"version": STATE["version"], "dup": True}
+        doc["sessions"][sid] = dict(sess, n=len(events))
+        doc["events"].extend([e[:6] + [sid] for e in events])   # the 7th field ties an answer to its session
+        STATE["log"][doc_id] = doc
+        STATE["version"] += 1
+        save(STATE)
+        return 200, {"version": STATE["version"], "dup": False}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -124,22 +161,39 @@ class Handler(BaseHTTPRequestHandler):
             q = parse_qs(u.query); since = q.get("since", [None])[0]
             try: since = int(since) if since is not None else None
             except ValueError: since = None
-            st = snapshot(since); st.pop("seen", None)   # the answer log is large; the Quiz tab reads it from /api/seen
+            st = snapshot(since)
+            for k in HEAVY:
+                st.pop(k, None)
             return self._json(200, st)
+        if p == "/api/log":
+            q = parse_qs(u.query); since = q.get("since", [""])[0]
+            with LOCK:
+                docs = [d for d in STATE["log"].values() if str(d.get("day", "")) >= since]
+            return self._json(200, sorted(docs, key=lambda d: d.get("day", "")))
         for k in COLLECTIONS:
             if p == "/api/" + k:
                 return self._json(200, snapshot()[k])
         if p == "/health":     return self._json(200, {"ok": True, "version": STATE["version"]})
-        if p == "/bank/quiz.json":
-            return self._file(os.path.join(HERE, "bank", "quiz.json"), "application/json; charset=utf-8")
+        if p in ("/bank/quiz.json", "/bank/notes.json"):
+            return self._file(os.path.join(HERE, "bank", p.rsplit("/", 1)[1]), "application/json; charset=utf-8")
         m = re.fullmatch(r"/bank/img/(\d{1,5})\.png", p)
         if m:
             return self._file(os.path.join(HERE, "bank", "img", m.group(1) + ".png"), "image/png")
         self._json(404, {"error": "not found"})
 
+    def do_POST(self):
+        if self.path.split("?")[0].rstrip("/") == "/api/log":
+            try:
+                body = self._body()
+                code, out = append_log(body)
+            except Exception as e:
+                return self._json(400, {"error": "bad log batch: %s" % e})
+            return self._json(code, out)
+        self._json(404, {"error": "not found"})
+
     def do_PUT(self):
         parts = self.path.split("?")[0].strip("/").split("/")
-        if len(parts) == 3 and parts[0] == "api" and parts[1] in COLLECTIONS:
+        if len(parts) == 3 and parts[0] == "api" and parts[1] in COLLECTIONS and parts[1] != "log":   # the log only grows, by POST
             try:
                 body = self._body()
             except Exception as e:
@@ -151,7 +205,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         parts = self.path.split("?")[0].strip("/").split("/")
-        if len(parts) == 3 and parts[0] == "api" and parts[1] in COLLECTIONS:
+        if len(parts) == 3 and parts[0] == "api" and parts[1] in COLLECTIONS and parts[1] != "log":
             return self._json(200, {"deleted": remove(parts[1], unquote(parts[2]))})
         self._json(404, {"error": "not found"})
 
@@ -177,7 +231,7 @@ if __name__ == "__main__":
     print("Patente Revenge Round")
     print("  this computer : http://localhost:%d" % port)
     if ip: print("  phone (same Wi-Fi): http://%s:%d" % (ip, port))
-    print("  data          : %s   (%d cards, %d tests, %d chapter results)" % (DATA, len(STATE["cards"]), len(STATE["tests"]), len(STATE["chapters"])))
+    print("  data          : %s   (%d cards, %d tests, %d chapter results, %d log days)" % (DATA, len(STATE["cards"]), len(STATE["tests"]), len(STATE["chapters"]), len(STATE["log"])))
     print("  stop with Ctrl-C")
     try:
         srv.serve_forever()
