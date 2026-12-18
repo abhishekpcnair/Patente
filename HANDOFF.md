@@ -52,7 +52,10 @@ Open, needs the owner:
 - Per-chapter count: settled from the MIT "scheda di sintesi" (with circolare 19281): 1 question per chapter, 2 for
   Segnali di precedenza, Distanza di sicurezza, Norme di circolazione, Norme varie e autostrade (ingombro, carico,
   autostrade), Alcool/droga/primo soccorso. `DOUBLE` in the page; mocks and `E` follow it.
-- SIDA history (61 mocks, 1,813 answers, 23% wrong, about 7 per exam) is not imported: SIDA shows no dates.
+- SIDA history imported 18/12/2026 with `tools/import_sida.py` (61 mocks, 1,693 answers matched one question,
+  402 wrong; 89 ambiguous figure statements and 31 typos skipped). Sessions `SIDA-<sheet>`, mode `sd`, dated from the
+  12 saved tests (1-10 Sep 2026), the rest 5 Sep. Mistakes shows them as "SIDA"; mocks (M1/M4) ignore them.
+  Re-running is safe: the server skips a session id it has.
 - Notes are thin on insurance (RCA, Fondo vittime, massimali, bonus-malus) and crossing figures.
 
 ## Official sources

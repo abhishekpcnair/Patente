@@ -68,6 +68,8 @@ const dd=[];for(let d=6;d>=0;d--)dd.push({day:ctx.lday(now-d*day-3600e3),session
 const mt=ctx.buildModel(B,dd,[],[],[],prefs);
 check('7 study days with errors falling: trend estimate exists',mt.trend==='improving'&&mt.H_emp!==null,'slope '+(mt.slope&&mt.slope.toFixed(3))+' H_emp '+(mt.H_emp&&mt.H_emp.toFixed(1)));
 check('real pace used after 3 study days',!mt.time.planned,Math.round(mt.time.pace)+' min/day');
+{const old=dd.map(x=>Object.assign({},x,{day:ctx.addDays(x.day,-90),events:x.events.map(e=>e.slice(0,5).concat([e[5]-90*day,e[6]]))}));
+ const mo=ctx.buildModel(B,old,[],[],[],prefs);check('study days 3 months old: plan pace, not 0 min',mo.time.planned&&mo.time.pace===(+prefs.budget||25),mo.time.pace+' min/day');}
 // revision suggestions: 2 open mistakes in one subtopic -> suggestion; hidden -> gone; off -> none
 const sub=B.bySub[Object.keys(B.bySub).find(k=>B.bySub[k].length>5&&k.startsWith('11:'))];
 const two=[mkEv(sub[0],0,1),mkEv(sub[1],0,1)];
