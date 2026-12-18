@@ -39,10 +39,10 @@ Study coach (commits on `feat/learning-model`). Tabs: Today · Practice · Mista
 To test: copy `server.py`, `patente-web.html`, `bank/` and a copy of `data/db.json` to a scratch folder,
 run `python3 server.py --port 8799` there. Never test on the live deck.
 
-Released 18/12/2026: `main` fast-forwarded to this branch (owner's go); the lab's hourly job deploys it.
-Still to do on the lab (LAN only): `python3 tools/link_cards.py --api http://127.0.0.1:8765` (dry run), then with
-`--write` while no device is in use (97 exact, 1 fuzzy, 3 ambiguous, 5 unmatched → pick those in Deck › Fix);
-then check the site at phone width.
+Released 18/12/2026 10:21 IST: `main` = this branch; deploy job run by hand on i3 (lab reachable at 192.168.1.11 on the
+home LAN); backup `~/patente/data/db.json.bak-20261218-coach`. Cards linked in the container
+(`docker exec patente python3 tools/link_cards.py --api http://127.0.0.1:8765 --write`): 97 exact, 1 fuzzy;
+3 ambiguous + 5 unmatched still to pick in Deck › Fix. The public URL returns 403 from i3 itself.
 
 Open, needs the owner:
 - Which list the exam uses now (2021 or the 2024 circular): only 862 bank texts are identical in the 2024 list.
