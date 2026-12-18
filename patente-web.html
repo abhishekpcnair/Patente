@@ -63,6 +63,9 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ross
 main{padding-top:22px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .filters select{font-size:12.5px;padding:6px 26px 6px 9px;max-width:100%}
+.fbar{appearance:none;font:inherit;font-size:12.5px;color:var(--ink-2);width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:8px 11px;margin-bottom:12px;cursor:pointer;text-align:left}
+.fbar-t{color:var(--blu);font-weight:600;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--ink-3);line-height:1.6;margin:-10px 0 16px}
 .legend b{color:var(--ink-2);font-weight:600;font-family:var(--ui)}
@@ -232,7 +235,8 @@ input[type=number]{width:5.5em;font-variant-numeric:tabular-nums}
 .crash{background:var(--rosso-w);border:1px solid var(--rosso);padding:18px;margin:20px 0}
 .crash strong{display:block;color:var(--rosso);margin-bottom:8px}
 .crash pre{white-space:pre-wrap;font-size:12px;color:var(--ink-2);max-height:220px;overflow:auto;margin:0 0 12px}
-@media (max-width:520px){header h1{font-size:22px} .q{font-size:17.5px} nav button{padding:9px 10px;font-size:12.5px} .answers kbd{display:none}}
+@media (max-width:520px){header h1{font-size:22px} .q{font-size:17.5px} nav button{padding:9px 10px;font-size:12.5px} .answers kbd{display:none}
+  .answers:not(.small){position:sticky;bottom:0;z-index:2;background:var(--panel);padding:8px 0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .gate .eyebrow{display:block;margin-bottom:2px}
@@ -328,14 +332,17 @@ const qkey=q=>String(q).toLowerCase().replace(/\s+/g," ").replace(/[\s.?!;:,]+$/
 const today=()=>new Date().toISOString().slice(0,10);
 const days=c=>c.correctDays||[];
 const isClosed=c=>days(c).length>=2;
+const REVIEW_DAYS=10;   // a closed card comes back for one re-check this many days after its last right answer
+const dayGap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const isStale=c=>isClosed(c)&&dayGap(days(c).slice().sort().pop(),today())>=REVIEW_DAYS;
 const rightToday=c=>days(c).indexOf(today())>-1;
-const isDue=c=>c.answer!=="?"&&!isClosed(c)&&!rightToday(c);
+const isDue=c=>c.answer!=="?"&&!rightToday(c)&&(!isClosed(c)||isStale(c));
 function buckets(cards){
-  const t=today(),b={blocked:0,closed:0,rightToday:0,dueToday:0,dueAgain:0,notStarted:0};
+  const t=today(),b={blocked:0,closed:0,review:0,rightToday:0,dueToday:0,dueAgain:0,notStarted:0};
   cards.forEach(c=>{
     if(c.answer==="?"){b.blocked++;return;}
     const d=days(c);
-    if(d.length>=2)b.closed++;
+    if(d.length>=2){if(isStale(c))b.review++;else b.closed++;}
     else if(d.indexOf(t)>-1)b.rightToday++;
     else if(d.length===1)b.dueToday++;
     else if(c.seen)b.dueAgain++;
@@ -533,7 +540,7 @@ function App(){
   const avg=recent.length?recent.reduce((s,t)=>s+t.errors,0)/recent.length:null;
   const ready=recent.length>=3&&recent.every(t=>t.errors<=2);
   const n=b.drillable||1;
-  const due=b.dueToday+b.dueAgain;
+  const due=b.dueToday+b.dueAgain+b.review;
   const tabs=[["drill","Drill"],["fix","Fix"],["cards","Cards"],["chap","Chapters"],["prog","Progress"],["add","Add"]];
 
   return h("div.wrap",null,
@@ -543,14 +550,14 @@ function App(){
       h("div.gate",null,h("span.eyebrow",null,"last 3 mock exams"),h("b",null,avg===null?"—":avg.toFixed(1)+" errors"),
         recent.length?(ready?"ready — 3 straight at ≤2":"pass threshold 3 · target ≤2"):"no tests logged yet")),
     h("div.road",{"aria-hidden":"true"},
-      h("div.road-half",{style:{width:Math.round(100*(b.closed+b.rightToday*.5+b.dueToday*.5)/n)+"%"}}),
+      h("div.road-half",{style:{width:Math.round(100*(b.closed+b.review*.5+b.rightToday*.5+b.dueToday*.5)/n)+"%"}}),
       h("div.road-fill",{style:{width:Math.round(100*b.closed/n)+"%"}}),
       h("div.road-dash")),
     h("div.roadcap",null,
       h("span",null,b.closed+" closed · ",h("b",null,b.rightToday+" right today"),due?" · "+due+" due":"",b.notStarted?" · "+b.notStarted+" not started":""),
       h("span",null,b.blocked?b.blocked+" blocked — see Fix":"")),
     hint?h("div.hintbar",null,
-      h("span",null,"How it works: a card ",h("b",null,"closes")," after two correct answers on two ",h("b",null,"different days"),". Cards you get right today come back tomorrow; get one wrong and it starts over."),
+      h("span",null,"How it works: a card ",h("b",null,"closes")," after two correct answers on two ",h("b",null,"different days"),". Cards you get right today come back tomorrow; get one wrong and it starts over. A closed card comes back for one re-check after "+REVIEW_DAYS+" days."),
       h("button.mini",{onClick:()=>{setHint(false);try{localStorage.setItem("patente-hint-seen","1");}catch(e){}}},"Got it")):null,
     h("nav",{role:"tablist"},
       tabs.map(([k,label])=>h("button",{key:k,role:"tab","aria-selected":String(view===k),onClick:()=>setView(k)},label,
@@ -578,6 +585,7 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
   const [drop,setDrop]=useState(false);
   const fileRef=useRef(null);
   const started=useRef(false);
+  const [fOpen,setFOpen]=useState(()=>window.innerWidth>520);   // phone: filters start closed so the card is on the first screen
 
   const start=useCallback(()=>{
     setQueue(shuffle(cards.filter(c=>isDue(c)&&fits(c)).map(c=>c.id)));
@@ -603,7 +611,9 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
     setVerdict({id:cur.id,pick,right,dup});
     saveCard(next);
   }
-  function next(){setQi(q=>q+1);setVerdict(null);}
+  function next(){setQi(q=>q+1);setVerdict(null);
+    if(window.innerWidth<=520)requestAnimationFrame(()=>{const el=document.querySelector(".card");if(el)el.scrollIntoView({block:"start",behavior:"smooth"});});}
+  useEffect(()=>{if(showV){const el=document.querySelector(".verdict");if(el)el.scrollIntoView({block:"nearest",behavior:"smooth"});}},[showV]);
   async function attach(file){
     if(!cur)return;
     const d=await shrink(file);
@@ -676,14 +686,14 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
         cur.check==="verify"?h("span.badge.ver",{title:"Answer set by Claude, not yet confirmed against SIDA"},"verify"):null,
         h("span.streak",{title:dn+" of 2 days"},h("span",{className:"pip"+(dn>=1?" on":"")}),h("span",{className:"pip"+(dn>=2?" on":"")}))),
       h("div.figwrap",null,
-        cur.figure?h("div.figname",null,"sign: "+cur.figure):null,
+        cur.figure&&(showV||!cur.img)?h("div.figname",null,"sign: "+cur.figure):null,
         cur.img?h("img",{src:cur.img,alt:"Figure for "+cur.id}):null,
-        h("div.figtools",null,
+        (showV||(!cur.img&&needsFig(cur.question)))?h("div.figtools",null,
           h("button.mini",{onClick:()=>fileRef.current&&fileRef.current.click()},cur.img?"Replace image":"Add image"),
           cur.img?h("button.mini",{onClick:()=>{const c=Object.assign({},cur);delete c.img;saveCard(c);}},"Remove"):null,
           h("input",{type:"text",value:figName,onChange:e=>setFigName(e.target.value),placeholder:"What sign was it? e.g. divieto di sosta"}),
-          h("button.mini",{onClick:()=>{saveCard(Object.assign({},cur,{figure:figName.trim()}));say("Sign name saved");}},"Save")),
-        !cur.img?h("p.note",{style:{marginTop:6}},"Paste a screenshot (Cmd+V), drop one here, or use Add image."):null),
+          h("button.mini",{onClick:()=>{saveCard(Object.assign({},cur,{figure:figName.trim()}));say("Sign name saved");}},"Save")):null,
+        !cur.img&&(showV||needsFig(cur.question))?h("p.note",{style:{marginTop:6}},"Paste a screenshot (Cmd+V), drop one here, or use Add image."):null),
       h("p.q",null,cur.question),
       h("div.answers",null,
         h("button",{className:"pick-v"+bcls("V"),disabled:showV,onClick:()=>answer("V")},"VERO",h("kbd",null,"V")),
@@ -704,7 +714,10 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
   }else{
     body=h("div.empty",null,h("strong",null,"…"));
   }
-  return h("section",{hidden:!visible,role:"tabpanel"},selects,chips,Object.keys(gc).length?tagLegend():null,body);
+  const fLabel=[filter.tag&&tagLabel(filter.tag),filter.topic,filter.day&&fmtDay(filter.day),filter.test].filter(Boolean).join(" · ");
+  const fbar=h("button.fbar",{"aria-expanded":String(fOpen),onClick:()=>setFOpen(o=>!o)},
+    h("span",null,h("b",null,open.length+" due"),anyFilter?" · showing "+fLabel:""),h("span.fbar-t",null,fOpen?"Hide filters":"Filters"));
+  return h("section",{hidden:!visible,role:"tabpanel"},fbar,fOpen?selects:null,fOpen?chips:null,fOpen&&Object.keys(gc).length?tagLegend():null,body);
 }
 
 /* ============ Fix: blocked cards get their answer, figure and sign name here ============ */
@@ -763,6 +776,7 @@ function FixRow({c,active,onPick,saveCard,say}){
 const stripTags=s=>String(s||"").replace(/<[^>]+>/g,"");
 function statusOf(c){
   if(c.answer==="?")return["blocked","blocked"];
+  if(isStale(c))return["due","re-check"];
   if(isClosed(c))return["closed","closed"];
   if(rightToday(c))return["today","right today"];
   if(days(c).length===1)return["due","due today"];
@@ -925,16 +939,17 @@ function Progress({visible,cards,tests,b,avg}){
       bars,h("text",{x:PL,y:H-4,fontSize:10.5,fill:"var(--ink-3)",fontFamily:"Archivo,sans-serif",letterSpacing:".08em"},"TESTS IN ORDER TAKEN"+(chapters?" · GREY = CHAPTER DRILL, NOT COUNTED":"")));
   }
   const ans=cards.filter(c=>c.answer!=="?"),by={};
-  ans.forEach(c=>{const r=by[c.topic]||(by[c.topic]=[0,0]);r[1]++;if(isClosed(c))r[0]++;});
+  ans.forEach(c=>{const r=by[c.topic]||(by[c.topic]=[0,0]);r[1]++;if(isClosed(c)&&!isStale(c))r[0]++;});
   const miss=cards.filter(c=>(c.wrong||0)>0).sort((a,b)=>b.wrong-a.wrong).slice(0,6);
   return h("section",{hidden:!visible,role:"tabpanel"},
     h("div.sect",null,h("h2",null,"Where every card stands"),
       h("div.funnel",null,
-        h("div.stack",null,seg(b.closed,"var(--verde)"),seg(b.rightToday,"var(--verde-half)"),seg(b.dueToday,"var(--blu)"),
+        h("div.stack",null,seg(b.closed,"var(--verde)"),seg(b.review,"var(--asphalt)"),seg(b.rightToday,"var(--verde-half)"),seg(b.dueToday,"var(--blu)"),
           seg(b.dueAgain,"var(--rosso)"),seg(b.notStarted,"var(--line-2)"),seg(b.blocked,"var(--giallo)")),
         h("div.ladder",null,
           h("span.sub",null,"Drillable — "+b.drillable+" cards"),
           row(b.closed,"var(--verde)","Closed","right on two different days — learned"),
+          row(b.review,"var(--asphalt)","Re-check","closed more than "+REVIEW_DAYS+" days ago — one right answer keeps it closed"),
           row(b.rightToday,"var(--verde-half)","Right today","one more correct answer tomorrow closes it"),
           row(b.dueToday,"var(--blu)","Due today","right on an earlier day — drill it now to close"),
           row(b.dueAgain,"var(--rosso)","Due again","answered wrong — back in the queue"),
