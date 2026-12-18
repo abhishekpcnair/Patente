@@ -26,7 +26,7 @@ MAX_BODY = 4 * 1024 * 1024   # a card with a screenshot is well under this
 # so wrap it the same way the artifact viewer does.
 SHELL_HEAD = ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
               "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-              "<style>body{margin:0;font:14px system-ui,sans-serif;background:#F1F3F1;color-scheme:light dark}"
+              "<style>body{margin:0;font:14px system-ui,sans-serif;background:#F3F0E8}"
               "img{max-width:100%}[hidden]{display:none!important}</style></head><body>")
 SHELL_TAIL = "</body></html>"
 

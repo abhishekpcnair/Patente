@@ -3,39 +3,31 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <style>
 :root{
-  --ground:#F1F3F1; --panel:#FFFFFF; --panel-2:#F7F8F7; --sunk:#E9ECEA;
-  --ink:#16191C; --ink-2:#4A5257; --ink-3:#7B848A;
-  --line:#D6DBD8; --line-2:#C2C9C5;
-  --rosso:#CD212A; --rosso-w:#FBEBEC;
-  --verde:#00814A; --verde-w:#E6F2EC; --verde-half:#6FB795;
-  --blu:#1B4F9C;  --blu-w:#EAF0F8;
-  --giallo:#9A6B00; --giallo-w:#FBF2DE;
-  --asphalt:#3C4247; --dash:#EDEFEC;
-  --shadow:0 1px 2px rgba(22,25,28,.06), 0 8px 24px -16px rgba(22,25,28,.18);
+  --ground:#F3F0E8; --panel:#FBF9F4; --panel-2:#F6F3EC; --sunk:#E9E4D9;
+  --ink:#2E3236; --ink-2:#565D62; --ink-3:#848A8D;
+  --line:#E0DACD; --line-2:#CFC8B9;
+  --rosso:#B8434A; --rosso-w:#F7E9E7;
+  --verde:#2F7D5B; --verde-w:#E5F0E8; --verde-half:#86B9A0;
+  --blu:#3A6697;  --blu-w:#E9EFF5;
+  --giallo:#94701F; --giallo-w:#F6EDD9;
+  --asphalt:#3C4247; --dash:#EDEFEC;   /* the road strip keeps its colours */
+  --shadow:0 1px 2px rgba(60,50,30,.05), 0 8px 24px -16px rgba(60,50,30,.16);
   --ui:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --ground:#101315; --panel:#181C1F; --panel-2:#1F2427; --sunk:#22282C;
-  --ink:#E9ECEA; --ink-2:#A5AEB2; --ink-3:#78828A;
-  --line:#2A3034; --line-2:#394145;
-  --rosso:#FF7175; --rosso-w:#2B1719;
-  --verde:#45C58C; --verde-w:#12261D; --verde-half:#2C7A5B;
-  --blu:#7BA7EA;  --blu-w:#151E2B;
-  --giallo:#EFBA46; --giallo-w:#2A2313;
-  --asphalt:#0A0C0D; --dash:#2E3438;
-  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
-}}
+/* the calm light theme is the default, also on a phone in dark mode; dark is a choice (header switch) */
 :root[data-theme="dark"]{
-  --ground:#101315; --panel:#181C1F; --panel-2:#1F2427; --sunk:#22282C;
-  --ink:#E9ECEA; --ink-2:#A5AEB2; --ink-3:#78828A;
-  --line:#2A3034; --line-2:#394145;
-  --rosso:#FF7175; --rosso-w:#2B1719;
-  --verde:#45C58C; --verde-w:#12261D; --verde-half:#2C7A5B;
-  --blu:#7BA7EA;  --blu-w:#151E2B;
-  --giallo:#EFBA46; --giallo-w:#2A2313;
-  --asphalt:#0A0C0D; --dash:#2E3438;
-  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+  --ground:#1F252B; --panel:#283038; --panel-2:#2D363E; --sunk:#323C45;
+  --ink:#DDE2E5; --ink-2:#AEB7BC; --ink-3:#8A949A;
+  --line:#3A444D; --line-2:#4A555F;
+  --rosso:#F0888B; --rosso-w:#3A2A2D;
+  --verde:#6FC9A0; --verde-w:#243A31; --verde-half:#3F7F63;
+  --blu:#8FB3E6;  --blu-w:#26313F;
+  --giallo:#E3BF6A; --giallo-w:#3A3324;
+  --asphalt:#161B1F; --dash:#3A444D;
+  --shadow:0 1px 2px rgba(0,0,0,.25), 0 8px 24px -16px rgba(0,0,0,.45);
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{background:var(--ground);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5;
@@ -316,6 +308,7 @@ nav button .cnt{font-size:10.5px;font-weight:600;background:var(--giallo-w);colo
 .truth p{margin:0;font-family:var(--serif);font-size:15px;line-height:1.45}
 .truth .sub{display:block;font-family:var(--ui);font-size:12px;color:var(--verde);margin-top:3px}
 .qres .said{display:block;font-family:var(--ui);font-size:12px;color:var(--ink-3);margin-top:3px} .qres .said b{color:var(--ink)}
+.themesw{appearance:none;background:none;border:1px solid var(--line-2);color:var(--ink-3);font:inherit;font-size:10.5px;letter-spacing:.04em;text-transform:none;padding:1px 7px;margin-left:8px;border-radius:10px;cursor:pointer;vertical-align:1px}
 /* coach v2: hero, stats, route, session bar */
 .hero{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
 .hero .ring{flex:1 1 230px}
@@ -357,7 +350,7 @@ ol.route li p{margin:4px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.5
 .mhead2 .sub{display:block;font-size:12px;color:var(--ink-3);font-weight:400;margin-top:2px}
 details.how summary{font-size:12.5px}
 nav{display:flex} nav button{flex:1 1 auto;padding:9px 10px}
-:root[data-theme="dark"] .qdots .done,.qdots .done{color:var(--ground)}
+.qdots button.done{color:#F3F0E8}
 @media (pointer:coarse){.mini,.chip{min-height:36px} .qdots button{width:32px;height:32px} .btn{min-height:44px}}
 @media (max-width:420px){.stats b{font-size:14px} nav button{font-size:13px;padding:9px 6px}}
 .related{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
@@ -628,6 +621,9 @@ function App(){
   const [docs,setDocs]=useState(null);
   const [outboxVer,setOutboxVer]=useState(0);
   const [session,setSession]=useState(null);   // a running session spec
+  const [theme,setTheme]=useState(()=>{try{return localStorage.getItem("patente-theme")||"light";}catch(e){return"light";}});
+  useEffect(()=>{document.documentElement.setAttribute("data-theme",theme);try{localStorage.setItem("patente-theme",theme);}catch(e){}},[theme]);
+  const toggleTheme=()=>setTheme(t=>t==="dark"?"light":"dark");
   const [rev,setRev]=useState(null);           // an open revision card
   const [sessOpen,setSessOpen]=useState(true); // a running session stays alive while you look at another tab
   const [live,setLive]=useState(()=>{const l=liveRead();return l&&l.spec&&l.sid?l:null;});
@@ -783,7 +779,7 @@ function App(){
 
   return h("div.wrap",null,
     h("header",null,
-      h("div",null,h("span.eyebrow",null,"Patente B · theory exam"),h("h1",null,"Revenge Round"),
+      h("div",null,h("span.eyebrow",null,"Patente B · theory exam",h("button.themesw",{onClick:toggleTheme,"aria-label":"Switch light or dark colours",title:"Light or dark colours"},theme==="dark"?"☀ light":"☾ dark")),h("h1",null,"Revenge Round"),
         h("div",{className:"status"+(link==="error"||save==="failed"?" bad":"")},LINK_LABEL[link]||link,save?" · "+save:"",pending?" · "+pending+" session"+(pending>1?"s":"")+" not sent yet":"")),
       h("div.gate",null,h("span.eyebrow",null,"last 3 mock exams"),h("b",null,avg===null?"—":avg.toFixed(1)+" errors"),
         recent.length?(ready?"ready — 3 straight at ≤2":"pass threshold 3 · target ≤2"):"no tests logged yet")),
