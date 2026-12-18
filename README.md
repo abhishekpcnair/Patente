@@ -19,20 +19,25 @@ Data lives in `data/db.json`. Back it up by copying the file; version it with gi
 | Path | What |
 |---|---|
 | `patente-web.html` | The whole page (React, loaded from cdnjs). Served by `server.py`, also publishable as a claude.ai artifact — one file, the storage layer adapts. |
-| `server.py` | Zero-dependency HTTP server + JSON API (`/api/state`, `PUT /api/cards/<id>`, `PUT /api/tests/<id>`). |
+| `server.py` | Zero-dependency HTTP server + JSON API (`/api/state`, `PUT /api/cards/<id>`, `PUT /api/tests/<id>`, `POST /api/log`, `POST /api/prefs/me`). |
+| `tools/` | Bank ids and checks, card linking, rule notes, model tests. |
 | `data/db.json` | Cards and test results. Atomic writes. |
 | `bank/` | The full official question list (7,139 questions, 2023 edition) and its figures, for the Quiz tab. From [Ed0ardo/QuizPatenteB](https://github.com/Ed0ardo/QuizPatenteB), MIT licence (`bank/LICENSE-QuizPatenteB`). |
-| `STRATEGY.md` | Diagnosis, week plan, go/no-go gate. |
+| `STRATEGY.md` | Diagnosis and the three rules (the coach's milestones replace its week plan). |
 | `REGOLE.md` | The rule behind each logged error. |
 | `TRAPPOLE.md` | Italian words that cost points. |
 | `K = I didn't know the rule.md` | The original error log. |
 | `deck.psv`, `drill.py`, `add.py` | Earlier terminal-only version. Superseded by the page. |
 
-## Quiz tab
+## Coach
 
-- **Mock exam**: 30 questions, 20 minutes, pass with 3 errors or fewer. The result shows only at the end.
-- **Chapter practice**: up to 30 questions from one chapter, with the answer at once.
-- Each error becomes a card in the deck. A mock goes on the exam trend, a practice round into Chapters.
+- **Today**: one plan a day, sized to your budget: reviews of past errors, weak subtopics, a reading set,
+  fresh questions, and a timed mock (30 questions, 20 minutes) when it is due. Shows the chance to pass,
+  the current milestone (M0 baseline → M5 book the exam), hours left and a tentative exam date.
+- **Practice**: smart practice, one chapter, or a mock.
+- **Mistakes**: every error ever, by chapter or by how you missed it; "Quiz these".
+- **Progress**: milestones, time, chapters, settings (budget, exam date, revision on/off).
+- **Deck**: the cards from real exams and SIDA (Drill, Fix, Cards, Add).
 
 ## After a mock test
 

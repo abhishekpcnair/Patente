@@ -42,8 +42,12 @@ check('baseline before M0',pl.blocks.some(b=>b.mode==='d'));
 const base=[];B.chapters.forEach((c,ci)=>B.byCh[ci].slice(0,6).forEach((qi,k)=>base.push(mkEv(qi,k===0&&ci<5?0:1,2))));
 const mb=ctx.buildModel(B,doc(base),[],[],[],prefs);
 check('M0 done after 150 answers',mb.miles[0].done,mb.R.raw);
-const pb=ctx.todayPlan(B,mb);
-check('weak-spot blocks after the baseline',pb.blocks.filter(b=>b.mode==='w').length===2,pb.blocks.map(b=>b.mode).join(','));
+check('no mock for 7 days after the baseline: a mock is planned',ctx.todayPlan(B,mb).blocks.some(b=>b.exam));
+const recentMock=[{id:'MOCK-1',date:ctx.addDays(ctx.lday(),-1),errors:5,order:1}];
+const mbm=ctx.buildModel(B,doc(base),[],[],recentMock,prefs);
+const pb=ctx.todayPlan(B,mbm);
+check('mock yesterday: weak-spot blocks instead',pb.blocks.filter(b=>b.mode==='w').length===2&&!pb.blocks.some(b=>b.exam),pb.blocks.map(b=>b.mode).join(','));
+check('3 answers barely move the estimate',(()=>{const e=ctx.buildModel(B,doc([mkEv(B.byCh[5][0],0,0),mkEv(B.byCh[6][0],0,0),mkEv(B.byCh[7][0],1,0)]),[],[],[],prefs).E;return [e<7.5,e.toFixed(2)];})()[0],'E after 2 wrong, 1 right (was 9.4)');
 const qi=B.byCh[3][0];
 const closing=[mkEv(qi,0,20),mkEv(qi,1,15),mkEv(qi,1,10),mkEv(qi,1,5)];
 const mc=ctx.buildModel(B,doc(closing),[],[],[],prefs);
@@ -51,15 +55,15 @@ check('3 right on days 5+ apart closes a mistake',mc.M.items[0].closed);
 const notyet=[mkEv(qi,0,3),mkEv(qi,1,2),mkEv(qi,1,2),mkEv(qi,1,1)];
 check('3 right within 2 days does not',!ctx.buildModel(B,doc(notyet),[],[],[],prefs).M.items[0].closed);
 // time: a faster pace gives an earlier exam date
-const t=mb.time;check('what-if dates move the right way',t.whatIf[0].exam>=t.whatIf[1].exam&&t.whatIf[1].exam>=t.whatIf[2].exam,t.whatIf.map(w=>w.exam).join(' '));
+const t=mb.time;check('never 0 hours before the end',t.H>=1,t.H.toFixed(1));check('what-if dates move the right way',t.whatIf[0].exam>=t.whatIf[1].exam&&t.whatIf[1].exam>=t.whatIf[2].exam,t.whatIf.map(w=>w.exam).join(' '));
 const pBooked=Object.assign({},prefs,{examDate:ctx.addDays(ctx.lday(),10)});
-const mk=ctx.buildModel(B,doc(base),[],[],[],pBooked);
-check('booked date gives on track / behind',mk.time.booked&&typeof mk.time.booked.onTrack==='boolean',JSON.stringify(mk.time.booked&&{need:Math.round(mk.time.booked.need),ahead:mk.time.booked.ahead.toFixed(1)}));
+const mk=ctx.buildModel(B,doc(base),[],[],recentMock,pBooked);
+check('booked date gives on track / behind',mk.time.booked&&typeof mk.time.booked.onTrack==='boolean'&&mk.time.booked.daysLeft===10,JSON.stringify(mk.time.booked&&{need:Math.round(mk.time.booked.need),ahead:mk.time.booked.ahead.toFixed(1)}));
 // trend: E falling over study days gives H_emp
 const days=[];for(let d=6;d>=0;d--){B.chapters.forEach((c,ci)=>B.byCh[ci].slice(d*8,d*8+8).forEach((qi,k)=>days.push([B.q[qi][5],k<Math.max(0,d-2)?0:1,20000,0,'p',now-d*day-3600e3,'s'+d])));}
 const dd=[];for(let d=6;d>=0;d--)dd.push({day:ctx.lday(now-d*day-3600e3),sessions:{['s'+d]:{id:'s'+d,activeMs:3600e3}},events:days.filter(e=>e[6]==='s'+d)});
 const mt=ctx.buildModel(B,dd,[],[],[],prefs);
-check('7 study days with errors falling: trend estimate exists',mt.H_emp!==null,'slope '+(mt.slope&&mt.slope.toFixed(3))+' H_emp '+(mt.H_emp&&mt.H_emp.toFixed(1)));
+check('7 study days with errors falling: trend estimate exists',mt.trend==='improving'&&mt.H_emp!==null,'slope '+(mt.slope&&mt.slope.toFixed(3))+' H_emp '+(mt.H_emp&&mt.H_emp.toFixed(1)));
 check('real pace used after 3 study days',!mt.time.planned,Math.round(mt.time.pace)+' min/day');
 // revision suggestions: 2 open mistakes in one subtopic -> suggestion; hidden -> gone; off -> none
 const sub=B.bySub[Object.keys(B.bySub).find(k=>B.bySub[k].length>5&&k.startsWith('11:'))];

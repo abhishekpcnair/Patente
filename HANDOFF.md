@@ -23,15 +23,30 @@ Weak areas: signs, right of way, insurance (RCA).
 - `bank/`: 7,139 questions and 413 figures from `Ed0ardo/QuizPatenteB` (MIT, 2023 edition).
 
 ## On this branch only (tested on a scratch copy, not live)
-Learning model for the Quiz tab:
-- `server.py`: new collection `seen` (answer log), left out of `/api/state`; read it from `/api/seen`.
-- `bank/quiz.json`: each question is `[chapter, text, answer, figure, subtopic]`; 656 subtopics.
-- `patente-web.html`: `mastery()`, `smartDraw()`, `patterns()`; chance to pass a mock, "Smart practice",
-  chapters weakest first, "How you miss" panel.
-- `bank/sources/`: the two official lists, for step 0 (see `bank/sources/README.md`).
+Study coach (commits on `feat/learning-model`). Tabs: Today · Practice · Mistakes · Progress · Deck.
+- **Today**: chance to pass, a plan sized to the daily budget (reviews, baseline or weak subtopics, reading set,
+  fresh questions, a timed mock when due), milestones M0–M5, hours left and a tentative exam date.
+- **Mistakes**: every error ever (old cards + log), by chapter or by how you miss, ranked by risk; back after 1, 3, 7, 14 days;
+  learned = right on 2 days at least 3 days apart.
+- **Revision cards**: per chapter or subtopic, from `bank/notes.json` (built from `REGOLE.md`/`TRAPPOLE.md` by
+  `tools/build_notes.py`); "Not now", "Don't suggest this", or off in Progress.
+- **Data**: `POST /api/log` (one batch per session, per-day docs, duplicates ignored, validated), `POST /api/prefs/me`
+  (merged key by key). Unsent batches wait in localStorage; a running session is kept after every answer and offered back after a reload.
+- **Bank**: `q[5]` stable id (`tools/qid.py`), `q[6]` = in the ministry 2021 list (`tools/verify_bank.py`); mocks draw checked questions only.
+- **Checks**: `node tools/modeltest.js patente-web.html bank/quiz.json` (model), API and 375 px browser runs.
+- **Reviewed by**: exam expert, front end, software engineer, product owner, QA; findings fixed (see git log).
 
 To test: copy `server.py`, `patente-web.html`, `bank/` and a copy of `data/db.json` to a scratch folder,
-run `python3 server.py --port 8799` there, and use headless Chromium at phone width. Never test on the live deck.
+run `python3 server.py --port 8799` there. Never test on the live deck.
+
+Go-live steps (owner's go first): back up the lab `db.json` (`db.json.bak-<date>`), merge to `main`, then
+`python3 tools/link_cards.py --api http://127.0.0.1:8765 --write` on the lab while no device is in use
+(dry run first; 97 exact, 1 fuzzy, 3 ambiguous, 5 unmatched → pick those in Deck › Fix).
+
+Open, needs the owner:
+- Which list the exam uses now (2021 or the 2024 circular): only 862 bank texts are identical in the 2024 list.
+- The per-chapter question count of the real exam (the ministry's "scheda di sintesi"): the model assumes 1 per chapter + 5 by size.
+- Notes are thin on insurance (RCA, Fondo vittime, massimali, bonus-malus) and crossing figures.
 
 ## Official sources
 - List in use at exams: "Patenti AB (italiano)", PDF dated 26/09/2021, from

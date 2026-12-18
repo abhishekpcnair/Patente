@@ -1,5 +1,7 @@
 # Patente B — 7 Day Plan (5 Sept → 12 Sept)
 
+> Superseded for planning: the coach's Today tab and milestones M0–M5 now set the daily work. The diagnosis and the three rules below still hold.
+
 ## Where you actually are
 
 7 tests logged, 48 errors, average **6.9 / 30**. Pass = **max 3 errors in 20 min**.

@@ -23,7 +23,7 @@
   },
   {
    "title": "Segnali · dosso / curva vs cunetta / dissestata — your recurring confusion",
-   "html": "<p>The overtaking ban follows <b>limited visibility</b>, not <b>bad surface</b>:</p><table><thead><tr><th>Sign</th><th>What it warns</th><th>Sorpasso?</th></tr></thead><tbody><tr><td><b>Dosso</b> (hump rising)</td><td>you can't see over it</td><td><b>vietato</b> on a two-way carriageway</td></tr><tr><td><b>Curva</b> (bend)</td><td>you can't see round it</td><td><b>vietato</b> where visibility is limited</td></tr><tr><td><b>Cunetta</b> (dip / valley)</td><td>you may bottom out</td><td>not banned by the sign</td></tr><tr><td><b>Strada dissestata / deformata</b> (wavy surface)</td><td>broken surface</td><td>not banned by the sign</td></tr></tbody></table><p>Ask yourself one question: <b>\"can I see what's coming?\"</b> If no → no overtaking. If it's just a rough surface → slow down, overtaking not banned.</p><p><b>→ D6: sign was strada dissestata, not dosso → \"è vietato il sorpasso\" = FALSO.</b></p>",
+   "html": "<p>The overtaking ban follows <b>limited visibility</b>, not <b>bad surface</b>:</p><table><thead><tr><th>Sign</th><th>What it warns</th><th>Sorpasso?</th></tr></thead><tbody><tr><td><b>Dosso</b> (hump rising)</td><td>you can't see over it</td><td><b>vietato</b> on a two-way carriageway with one lane per direction; <b>allowed</b> with two or more lanes per direction or separate carriageways</td></tr><tr><td><b>Curva</b> (bend)</td><td>you can't see round it</td><td><b>vietato</b> where visibility is limited</td></tr><tr><td><b>Cunetta</b> (dip / valley)</td><td>you may bottom out</td><td>not banned by the sign</td></tr><tr><td><b>Strada dissestata / deformata</b> (wavy surface)</td><td>broken surface</td><td>not banned by the sign</td></tr></tbody></table><p>Ask yourself one question: <b>\"can I see what's coming?\"</b> If no → no overtaking. If it's just a rough surface → slow down, overtaking not banned.</p><p><b>→ D6: sign was strada dissestata, not dosso → \"è vietato il sorpasso\" = FALSO.</b></p>",
    "ch": [
     1,
     14
@@ -39,7 +39,7 @@
   },
   {
    "title": "Precedenza · The hierarchy (memorise the order — it answers a whole family of questions)",
-   "html": "<blockquote><b>Agente del traffico  &gt;  Semaforo  &gt;  Segnali verticali  &gt;  Norme generali</b></blockquote><ul><li>An <b>agent's order always wins</b> — over a red light, over any sign.</li><li><b>Semaforo spento or lampeggiante giallo</b> → fall back to the vertical signs.</li><li>No signs at all → <i>norme generali</i> (give way to the right).</li></ul><p><b>→ D15: \"dobbiamo dare la precedenza se il semaforo è spento e l'agente ci ordina di passare\" = FALSO.</b> The agent said go. You go. You logged this as revised-many-times — it's the hierarchy, one line, done.</p>",
+   "html": "<blockquote><b>Agente del traffico  &gt;  Semaforo  &gt;  Segnali verticali  &gt;  Segnaletica orizzontale  &gt;  Norme generali</b></blockquote><ul><li>An <b>agent's order always wins</b> — over a red light, over any sign.</li><li><b>Semaforo spento or lampeggiante giallo</b> → fall back to the vertical signs.</li><li>No signs at all → <i>norme generali</i> (give way to the right).</li></ul><p><b>→ D15: \"dobbiamo dare la precedenza se il semaforo è spento e l'agente ci ordina di passare\" = FALSO.</b> The agent said go. You go. You logged this as revised-many-times — it's the hierarchy, one line, done.</p>",
    "ch": [
     4,
     6,
@@ -47,8 +47,8 @@
    ]
   },
   {
-   "title": "Precedenza · Prudence questions are always VERO",
-   "html": "<p><b>→ D6: \"Il conducente non può pretendere di passare per primo quando sorge il dubbio che non gli venga concessa la precedenza\" = VERO.</b></p><p>General principle: <b>any statement that says you must be prudent, must not insist, must yield in case of doubt, or must avoid danger is TRUE.</b> The codice never rewards insisting on your rights. This pattern appears constantly — free marks.</p>",
+   "title": "Precedenza · Prudence questions are usually VERO",
+   "html": "<p><b>→ D6: \"Il conducente non può pretendere di passare per primo quando sorge il dubbio che non gli venga concessa la precedenza\" = VERO.</b></p><p>General principle: <b>a statement that says you must be prudent, must not insist, must yield in case of doubt, or must avoid danger is usually TRUE.</b> The codice never rewards insisting on your rights.</p><p><b>But not always:</b> about a quarter of the bank's statements with <i>prudenza</i> are FALSE — the ones where \"with great prudence\" is used to <b>allow something that is forbidden</b> (e.g. vigile with arms stretched out, \"può procedere con la massima prudenza\" = FALSO). Prudence never makes a forbidden move legal.</p>",
    "ch": [
     0,
     12,
@@ -57,7 +57,7 @@
   },
   {
    "title": "Precedenza · Vigile positions",
-   "html": "<table><thead><tr><th>Position</th><th>Meaning</th></tr></thead><tbody><tr><td>Braccia distese orizzontalmente</td><td><b>stop</b> for traffic facing his chest and his back; <b>go</b> for traffic coming from the sides his arms point to</td></tr><tr><td>Braccio alzato verticalmente</td><td><b>stop for everyone</b> (= yellow light)</td></tr><tr><td>Braccio teso in avanti</td><td>stop for the traffic in front of him</td></tr></tbody></table><p>Your E12 error was an <i>angolo retto</i> figure — re-drill that one with the figure open.</p>",
+   "html": "<table><thead><tr><th>Position</th><th>Meaning</th></tr></thead><tbody><tr><td>Braccia distese orizzontalmente</td><td><b>stop</b> for traffic facing his chest and his back; <b>go</b> for traffic coming from the sides his arms point to</td></tr><tr><td>Braccio alzato verticalmente</td><td><b>stop for everyone</b> (= yellow light)</td></tr><tr><td>Braccia ad angolo retto (fig. 386)</td><td>traffic coming from his <b>left</b> may go: straight on, left or right. Traffic from his <b>right</b> and from <b>behind</b> must stop</td></tr></tbody></table><p>Your E12 error was an <i>angolo retto</i> figure — re-drill that one with the figure open.</p>",
    "ch": [
     6
    ]
@@ -245,7 +245,7 @@
   ],
   [
    "autoveicolo / motoveicolo",
-   "4+ wheels / 2–3 wheels"
+   "motor vehicles of 4+ wheels / of 2–3 wheels, plus quadricicli (which are motoveicoli even with 4 wheels)"
   ],
   [
    "transito",
@@ -268,6 +268,6 @@
    "gross laden — the one used for licence categories"
   ]
  ],
- "reading": "<h4>Verbs — read this before answering anything</h4><table><thead><tr><th>Verb</th><th>Force</th></tr></thead><tbody><tr><td><b>è vietato / non è consentito</b></td><td>forbidden</td></tr><tr><td><b>è consentito</b></td><td>permitted</td></tr><tr><td><b>si deve / occorre / è obbligatorio</b></td><td>must</td></tr><tr><td><b>si può / è facoltativo</b></td><td>may</td></tr><tr><td><b>preannuncia</b></td><td>warns of something ahead (pericolo)</td></tr><tr><td><b>prescrive / obbliga</b></td><td>orders a behaviour (prescrizione)</td></tr><tr><td><b>indica / segnala</b></td><td>merely informs (indicazione)</td></tr></tbody></table><p><code>preannuncia</code> vs <code>prescrive</code> vs <code>indica</code> maps onto the three sign families. If the sentence uses the wrong verb for the sign's shape, it's false — you can answer without even knowing the sign.</p><h4>Connectors that invert meaning</h4><ul><li><b>salvo / tranne / eccetto / ad eccezione di</b> = except</li><li><b>purché / a condizione che</b> = provided that</li><li><b>anche</b> = also (widens) ↔ <b>soltanto / solo / esclusivamente</b> = only (narrows)</li><li><b>non oltre</b> = no more than ↔ <b>almeno</b> = at least</li><li><b>in prossimità di</b> = near ↔ <b>in corrispondenza di</b> = exactly at</li></ul><h4>Absolutes = your tiebreaker</h4><p><b>tutti · sempre · solo · mai · esclusivamente · in ogni caso · comunque</b></p><p>When you're genuinely 50/50 and out of ideas, a sentence containing one of these is more often FALSE. Use it only as a last resort — never instead of the rule.</p>",
+ "reading": "<h4>Verbs — read this before answering anything</h4><table><thead><tr><th>Verb</th><th>Force</th></tr></thead><tbody><tr><td><b>è vietato / non è consentito</b></td><td>forbidden</td></tr><tr><td><b>è consentito</b></td><td>permitted</td></tr><tr><td><b>si deve / occorre / è obbligatorio</b></td><td>must</td></tr><tr><td><b>si può / è facoltativo</b></td><td>may</td></tr><tr><td><b>preannuncia</b></td><td>warns of something ahead (pericolo)</td></tr><tr><td><b>prescrive / obbliga</b></td><td>orders a behaviour (prescrizione)</td></tr><tr><td><b>indica / segnala</b></td><td>merely informs (indicazione)</td></tr></tbody></table><p><code>preannuncia</code> vs <code>prescrive</code> vs <code>indica</code> maps onto the three sign families. If the sentence uses the wrong verb for the sign's shape, it's false — you can answer without even knowing the sign.</p><h4>Connectors that invert meaning</h4><ul><li><b>salvo / tranne / eccetto / ad eccezione di</b> = except</li><li><b>purché / a condizione che</b> = provided that</li><li><b>anche</b> = also (widens) ↔ <b>soltanto / solo / esclusivamente</b> = only (narrows)</li><li><b>non oltre</b> = no more than ↔ <b>almeno</b> = at least</li><li><b>in prossimità di</b> = near ↔ <b>in corrispondenza di</b> = exactly at</li></ul><h4>Absolutes = your tiebreaker</h4><p><b>tutti · sempre · solo · mai · esclusivamente · in ogni caso</b></p><p>(<i>comunque</i> is not on this list: in the bank it is false only about a third of the time.)</p><p>When you're genuinely 50/50 and out of ideas, a sentence containing one of these is more often FALSE. Use it only as a last resort — never instead of the rule.</p>",
  "source": "REGOLE.md and TRAPPOLE.md, matched to chapters by their words"
 }

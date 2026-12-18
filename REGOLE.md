@@ -37,7 +37,7 @@ The overtaking ban follows **limited visibility**, not **bad surface**:
 
 | Sign | What it warns | Sorpasso? |
 |---|---|---|
-| **Dosso** (hump rising) | you can't see over it | **vietato** on a two-way carriageway |
+| **Dosso** (hump rising) | you can't see over it | **vietato** on a two-way carriageway with one lane per direction; **allowed** with two or more lanes per direction or separate carriageways |
 | **Curva** (bend) | you can't see round it | **vietato** where visibility is limited |
 | **Cunetta** (dip / valley) | you may bottom out | not banned by the sign |
 | **Strada dissestata / deformata** (wavy surface) | broken surface | not banned by the sign |
@@ -56,7 +56,7 @@ Ask yourself one question: **"can I see what's coming?"** If no → no overtakin
 
 ### The hierarchy (memorise the order — it answers a whole family of questions)
 
-> **Agente del traffico  >  Semaforo  >  Segnali verticali  >  Norme generali**
+> **Agente del traffico  >  Semaforo  >  Segnali verticali  >  Segnaletica orizzontale  >  Norme generali**
 
 - An **agent's order always wins** — over a red light, over any sign.
 - **Semaforo spento or lampeggiante giallo** → fall back to the vertical signs.
@@ -64,11 +64,13 @@ Ask yourself one question: **"can I see what's coming?"** If no → no overtakin
 
 **→ D15: "dobbiamo dare la precedenza se il semaforo è spento e l'agente ci ordina di passare" = FALSO.** The agent said go. You go. You logged this as revised-many-times — it's the hierarchy, one line, done.
 
-### Prudence questions are always VERO
+### Prudence questions are usually VERO
 
 **→ D6: "Il conducente non può pretendere di passare per primo quando sorge il dubbio che non gli venga concessa la precedenza" = VERO.**
 
-General principle: **any statement that says you must be prudent, must not insist, must yield in case of doubt, or must avoid danger is TRUE.** The codice never rewards insisting on your rights. This pattern appears constantly — free marks.
+General principle: **a statement that says you must be prudent, must not insist, must yield in case of doubt, or must avoid danger is usually TRUE.** The codice never rewards insisting on your rights.
+
+**But not always:** about a quarter of the bank's statements with *prudenza* are FALSE — the ones where "with great prudence" is used to **allow something that is forbidden** (e.g. vigile with arms stretched out, "può procedere con la massima prudenza" = FALSO). Prudence never makes a forbidden move legal.
 
 ### Vigile positions
 
@@ -76,7 +78,7 @@ General principle: **any statement that says you must be prudent, must not insis
 |---|---|
 | Braccia distese orizzontalmente | **stop** for traffic facing his chest and his back; **go** for traffic coming from the sides his arms point to |
 | Braccio alzato verticalmente | **stop for everyone** (= yellow light) |
-| Braccio teso in avanti | stop for the traffic in front of him |
+| Braccia ad angolo retto (fig. 386) | traffic coming from his **left** may go: straight on, left or right. Traffic from his **right** and from **behind** must stop |
 
 Your E12 error was an *angolo retto* figure — re-drill that one with the figure open.
 

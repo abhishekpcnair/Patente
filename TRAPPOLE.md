@@ -47,7 +47,7 @@ Get these wrong and the whole sentence flips.
 | **ciclomotore** | ≤50 cm³, ≤45 km/h |
 | **motociclo** | motorcycle proper |
 | **quadriciclo leggero** | **assimilated to a CICLOMOTORE, not a motociclo** |
-| **autoveicolo / motoveicolo** | 4+ wheels / 2–3 wheels |
+| **autoveicolo / motoveicolo** | motor vehicles of 4+ wheels / of 2–3 wheels, plus quadricicli (which are **motoveicoli** even with 4 wheels) |
 | | |
 | **transito** | passing through | 
 | **circolazione** | circulating (broader) |
@@ -80,6 +80,8 @@ Get these wrong and the whole sentence flips.
 
 ## Absolutes = your tiebreaker
 
-**tutti · sempre · solo · mai · esclusivamente · in ogni caso · comunque**
+**tutti · sempre · solo · mai · esclusivamente · in ogni caso**
+
+(*comunque* is not on this list: in the bank it is false only about a third of the time.)
 
 When you're genuinely 50/50 and out of ideas, a sentence containing one of these is more often FALSE. Use it only as a last resort — never instead of the rule.
