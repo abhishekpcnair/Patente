@@ -10,7 +10,8 @@ Most errors are reading errors (Italian wording, changed answers), not missing r
 Weak areas: signs, right of way, insurance (RCA).
 
 ## What is live (`main`)
-- https://patente.abilabs.cloud on i3, container `patente`. LAN and hotspot only; Tailscale gives 403.
+- https://patente.abilabs.cloud on i3, container `patente`. Behind Authelia (`authelia@file` label, admins + two factor) and
+  reachable from anywhere through the Cloudflare tunnel `abilabs` (route added 18/12/2026, https://localhost:443, no TLS verify).
   - Stack file `~/homelab/stacks/patente/compose.yaml`, code clone `~/patente/src`.
   - Data `~/patente/data/db.json` (backup `db.json.bak-20261218`). The lab deck is the source of truth.
   - i3 has no host `docker compose`: use `docker exec -w <stack dir> komodo-periphery docker compose up -d`.
