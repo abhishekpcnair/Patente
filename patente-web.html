@@ -1096,7 +1096,7 @@ function buildMistakes(B,ev,cards,prefs,now){
     const due=lday(lastTs+(learned?30:LADDER[Math.min(days.length,3)])*864e5);
     const lastWrong=wrongs[wrongs.length-1],card=cs[0]||null;
     const fromLog=wrongs.filter(e=>e[0]);
-    const source=card?TAG_SOURCE(card.test):fromLog.some(e=>e[4]==="x")?"mock":"practice";
+    const source=card?TAG_SOURCE(card.test):fromLog.some(e=>e[4]==="sd")?"SIDA":fromLog.some(e=>e[4]==="x")?"mock":"practice";   // "sd": imported SIDA mocks
     const qid=qi>=0?B.q[qi][5]:null;
     const tags=((card&&card.tag&&card.tag!=="?"?card.tag:"")||(qid&&prefs.tags?prefs.tags[qid]:"")||(lastWrong[3]===1?"D":"")||"").split(",").filter(Boolean);
     let pAgain=[0.6,0.35,0.2,0.1][Math.min(days.length,3)];
@@ -1212,7 +1212,7 @@ function timeLeft(B,m){
   if(m.trend==="improving"&&m.H_emp!==null)H=Math.min(3*H_model,Math.max(H_model,m.H_emp));
   if(m.trend==="flat"){H=H_model*1.5;note="your expected errors are not falling yet, so this is stretched by half";}
   H=Math.max(1,H);
-  const planned=m.studyDays.length<3;
+  const planned=m.studyDays.filter(d=>d>=addDays(m.today,-13)).length<3;   // own pace only from 3 study days in the last 2 weeks (old imports do not count)
   const pace=planned?(+pr.budget||25):Math.max(5,m.pace7);
   const dateAt=(hours,mins)=>addDays(m.today,Math.ceil(hours*60/mins));
   const lo=dateAt(0.8*H,pace),hi=dateAt(1.5*H,pace);
