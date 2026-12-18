@@ -56,6 +56,9 @@ Open, needs the owner:
   402 wrong; 89 ambiguous figure statements and 31 typos skipped). Sessions `SIDA-<sheet>`, mode `sd`, dated from the
   12 saved tests (1-10 Sep 2026), the rest 5 Sep. Mistakes shows them as "SIDA"; mocks (M1/M4) ignore them.
   Re-running is safe: the server skips a session id it has.
+- Fresh start with SIDA as a hint (owner's call, 18/12/2026): SIDA answers shape the decayed rates but never the answer
+  counts (baseline M0, coverage M2, "not tried"). A mistake known only from SIDA is a "check": not due, 8 a session
+  after the baseline; right once (or the last 3 answers on its subtopic right) closes it, wrong makes it a normal mistake.
 - Notes are thin on insurance (RCA, Fondo vittime, massimali, bonus-malus) and crossing figures.
 
 ## Official sources

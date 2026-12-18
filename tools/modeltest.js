@@ -78,4 +78,23 @@ check('2 open mistakes in a subtopic suggest revising it',sg.length>=1,sg.map(x=
 const ph=Object.assign({},prefs,{hidden:{[sg[0].key]:'never'}});
 check("don't suggest removes it",!ctx.revisionSuggestions(B,ctx.buildModel(B,doc(two),[],[],[],ph)).some(x=>x.key===sg[0].key));
 check('revision off: no suggestions',ctx.revisionSuggestions(B,ctx.buildModel(B,doc(two),[],[],[],Object.assign({},prefs,{revise:false}))).length===0);
+// SIDA import: a hint, not a backlog
+{const sd=[];const qs=B.byCh[2].filter(i=>B.q[i][6]).slice(0,40);
+ const tsS=now-100*day;qs.forEach((qi,k)=>sd.push([B.q[qi][5],k<20?0:1,0,0,'sd',tsS+k,'SIDA-X']));
+ const sdoc=[{day:ctx.lday(tsS),sessions:{'SIDA-X':{id:'SIDA-X',activeMs:0}},events:sd}];
+ const m0=ctx.buildModel(B,sdoc,[],[],[],prefs);
+ check('SIDA mistakes are checks, not open reviews',m0.checks.length===20&&m0.open.length===0,m0.checks.length+' checks, '+m0.open.length+' open');
+ check('SIDA answers do not count for the baseline',m0.R.raw===0&&m0.miles[0].progress===0);
+ check('baseline first: no SIDA check block before 120 fresh answers',!ctx.todayPlan(B,m0).blocks.some(b=>b.id==='sida'));
+ const fr=[];const q0=qs[0],q1=qs[1];
+ fr.push([B.q[q0][5],1,5000,0,'p',now-3*3600e3,'f1']);fr.push([B.q[q1][5],0,5000,0,'p',now-3*3600e3+1,'f1']);
+ const fdoc=sdoc.concat([{day:ctx.lday(now-3*3600e3),sessions:{f1:{id:'f1',activeMs:6e5}},events:fr}]);
+ const m1=ctx.buildModel(B,fdoc,[],[],[],prefs);const it0=m1.M.byQi[q0],it1=m1.M.byQi[q1];
+ check('right once in the coach closes a SIDA mistake',it0.closed&&!it0.check);
+ check('wrong again makes it a normal mistake',!it1.closed&&!it1.check&&m1.open.indexOf(it1)>-1);
+ // after a baseline of 120 fresh answers, at most 8 checks in the plan
+ const bl=[];let k=0;B.chapters.forEach((c,ci)=>B.byCh[ci].filter(i=>B.q[i][6]&&qs.indexOf(i)<0).slice(0,5).forEach(qi=>bl.push([B.q[qi][5],1,20000,0,'p',now-5*3600e3+(k++),'b1'])));
+ const bdoc=sdoc.concat([{day:ctx.lday(now-5*3600e3),sessions:{b1:{id:'b1',activeMs:36e5}},events:bl}]);
+ const m2=ctx.buildModel(B,bdoc,[],[],[],prefs),pl=ctx.todayPlan(B,m2),sb=pl.blocks.find(b=>b.id==='sida');
+ check('after the baseline: SIDA checks come 8 a session',m2.R.raw>=120&&sb&&sb.items.length>0&&sb.items.length<=8,sb?sb.items.length+' in plan of '+pl.N:'none');}
 process.exit(fails?1:0);
