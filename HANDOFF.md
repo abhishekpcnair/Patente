@@ -1,7 +1,7 @@
 # Handoff: Patente drill app (18/12/2026)
 
-Branch `feat/learning-model`. `main` is what the lab runs. Do not merge to `main` before the owner says go:
-a push to `main` goes live within the hour.
+`main` is what the lab runs and now includes the study coach (18/12/2026). Work on a branch; do not merge to `main`
+before the owner says go: a push to `main` goes live within the hour.
 
 ## Goal
 The owner sits the Italian patente B theory exam by the end of January 2027, after 3 fails
@@ -39,9 +39,10 @@ Study coach (commits on `feat/learning-model`). Tabs: Today · Practice · Mista
 To test: copy `server.py`, `patente-web.html`, `bank/` and a copy of `data/db.json` to a scratch folder,
 run `python3 server.py --port 8799` there. Never test on the live deck.
 
-Go-live steps (owner's go first): back up the lab `db.json` (`db.json.bak-<date>`), merge to `main`, then
-`python3 tools/link_cards.py --api http://127.0.0.1:8765 --write` on the lab while no device is in use
-(dry run first; 97 exact, 1 fuzzy, 3 ambiguous, 5 unmatched → pick those in Deck › Fix).
+Released 18/12/2026: `main` fast-forwarded to this branch (owner's go); the lab's hourly job deploys it.
+Still to do on the lab (LAN only): `python3 tools/link_cards.py --api http://127.0.0.1:8765` (dry run), then with
+`--write` while no device is in use (97 exact, 1 fuzzy, 3 ambiguous, 5 unmatched → pick those in Deck › Fix);
+then check the site at phone width.
 
 Open, needs the owner:
 - Which list the exam uses now (2021 or the 2024 circular): only 862 bank texts are identical in the 2024 list.
