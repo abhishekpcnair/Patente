@@ -256,11 +256,49 @@ input[type=number]{width:5.5em;font-variant-numeric:tabular-nums}
   .qcard{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 30px;align-items:start}
   .qcard>.meta{grid-column:1/-1}
   .qcard .verdict{margin-top:0;padding-top:0;border-top:0;padding-left:26px;border-left:1px solid var(--line)}
-  .qcard .vwait{padding-left:26px;border-left:1px dashed var(--line);color:var(--ink-3);font-size:13px;min-height:120px}
+  .qcard .vwait{padding-left:26px;border-left:1px dashed var(--line);min-height:120px}
   .qcard .figwrap img{max-height:260px}
   .q{max-width:none}
 }
 @media (max-width:999px){.qcard .vwait{display:none}}
+@media (pointer:coarse),(max-width:520px){.next kbd,.answers kbd,.qnav kbd{display:none}}
+/* coach layout (Fable UX pass): do on the left, know on the right; one primary button per screen */
+.today{display:grid;gap:0 28px}
+.next{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ink);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:22px}
+.next .k{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.next h2{font-size:21px;margin:4px 0 2px}
+.next .sub{font-size:13px;color:var(--ink-2);margin:0}
+.next .nav-row{margin-top:14px}
+.next kbd,.answers kbd,.keys kbd{font:600 10.5px var(--ui);border:1px solid currentColor;border-radius:3px;padding:0 4px;opacity:.6;margin-left:7px}
+.focus{display:grid;gap:10px}
+.fcard{background:var(--panel);border:1px solid var(--line);padding:13px 15px}
+.fhead{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.fhead b{font-size:15px}
+.fhead .badge{white-space:nowrap;flex:none}
+.fcard .sub{font-size:12.5px;color:var(--ink-2);margin:3px 0 10px}
+.fcard .nav-row{margin-top:0}
+.stand{background:var(--panel);border:1px solid var(--line);padding:16px;margin-bottom:22px;display:grid;gap:14px}
+.stand .pace{margin:0}
+.stand .link{justify-self:start}
+details.why summary{cursor:pointer;color:var(--ink-3);font-size:12.5px;margin-top:3px}
+details.why p{margin:4px 0 0}
+.keys{color:var(--ink-3);font-size:12.5px;line-height:2.1}
+.keys kbd{margin:0 6px 0 0}
+.wrap.focusmode header,.wrap.focusmode .roadcap,.wrap.focusmode nav{display:none}
+.wrap.focusmode .road{height:5px;margin-top:10px}
+.wrap.focusmode main{padding-top:14px}
+.mline{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:14px;font-size:13.5px;color:var(--ink-2)}
+.mline b{color:var(--ink)}
+nav button.navdeck{margin-left:auto;flex:none!important;font-weight:400}
+details.settings>summary{cursor:pointer;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:12px}
+@media (min-width:1000px){
+  .today{grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);align-items:start}
+  .focus{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  .qcard{grid-template-columns:minmax(0,1.25fr) minmax(360px,1fr);grid-template-rows:auto 1fr;min-height:56vh}
+  .qcard .q{font-size:23px}
+  .qcard .answers button{min-height:64px;font-size:16px}
+}
+@media (min-width:1400px){.wrap{max-width:1440px} .colgrid.three{grid-template-columns:1fr 1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .gate .eyebrow{display:block;margin-bottom:2px}
@@ -773,7 +811,9 @@ function App(){
   const inCoach=view!=="deck";
   let main;
   const sessEl=!coach&&session?h("section",{key:"s",hidden:!sessOpen||!!rev},h(Session,{key:session.key,B:bank,m,spec:session,resume:session.resume,cards,saveCard,saveTest,savePrefs,prefs,say,
-    onSaved:()=>reloadLog(),onEnd:()=>{setSession(null);setSessOpen(true);setRound(r=>r+1);top();}})):null;
+    onSaved:()=>reloadLog(),onEnd:()=>{setSession(null);setSessOpen(true);setRound(r=>r+1);top();},
+    onNext:spec=>{setRev(null);setLive(null);setSessOpen(true);setSession(Object.assign({key:Date.now()},spec));top();},
+    onRevise:t=>{setSession(null);setSessOpen(true);openRev(t);}})):null;
   const backBar=session&&(!sessOpen||rev)?h("button.backbar",{onClick:()=>{setRev(null);setSessOpen(true);setView(v=>v==="deck"?"today":v);top();}},
     h("b",null,session.exam?"Mock exam running":"Session in progress")," · back to it ›"):null;
   if(!coach&&rev)main=h(Revision,{B:bank,m,target:rev,
@@ -782,7 +822,7 @@ function App(){
   else if(session&&sessOpen)main=null;
   else main=[
     h("section",{key:"t",hidden:view!=="today",role:"tabpanel"},coach||h(Today,{B:bank,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress:()=>setView("progress"),
-      live:session?null:live,resumeLive,endLive})),
+      live:session?null:live,resumeLive,endLive,start,active:view==="today"&&!session&&!rev})),
     h("section",{key:"p",hidden:view!=="practice",role:"tabpanel"},coach||h(Practice,{B:bank,m,start,openRev})),
     h("section",{key:"m",hidden:view!=="mistakes",role:"tabpanel"},coach||h(Mistakes,{B:bank,m,start,openRev,saveCard,say})),
     h("section",{key:"g",hidden:view!=="progress",role:"tabpanel"},coach||h(CoachProgress,{B:bank,m,prefs,savePrefs}),
@@ -798,7 +838,7 @@ function App(){
       h(Cards,{visible:deckView==="cards",cards,tests,saveCard,deleteCard,say}),
       h(Add,{visible:deckView==="add",cards,tests,saveCard,saveTest,say,onDone:()=>{setRound(r=>r+1);setDeckView("drill");}}))];
 
-  return h("div.wrap",null,
+  return h("div",{className:"wrap"+(session&&sessOpen&&!rev?" focusmode":"")},
     h("header",null,
       h("div",null,h("span.eyebrow",null,"Patente B · theory exam",h("button.themesw",{onClick:toggleTheme,"aria-label":"Switch light or dark colours",title:"Light or dark colours"},theme==="dark"?"☀ light":"☾ dark")),h("h1",null,"Revenge Round"),
         h("div",{className:"status"+(link==="error"||save==="failed"?" bad":"")},LINK_LABEL[link]||link,save?" · "+save:"",pending?" · "+pending+" session"+(pending>1?"s":"")+" not sent yet":"")),
@@ -812,7 +852,7 @@ function App(){
       h("span",null,b.closed+" closed · ",h("b",null,b.rightToday+" right today"),due?" · "+due+" due":"",b.notStarted?" · "+b.notStarted+" not started":""),
       h("span",null,b.blocked?b.blocked+" blocked — see Deck › Fix":"")),
     h("nav",{role:"tablist"},
-      tabs.map(([k,label])=>h("button",{key:k,role:"tab","aria-selected":String(view===k),onClick:()=>{setSessOpen(false);setRev(null);setView(k);}},label,
+      tabs.map(([k,label])=>h("button",{key:k,role:"tab",className:k==="deck"?"navdeck":undefined,"aria-selected":String(view===k),onClick:()=>{setSessOpen(false);setRev(null);setView(k);}},label,
         k==="mistakes"&&m&&m.open.some(it=>it.due<=m.today)?h("span.dot",{"aria-label":"reviews due"}):null,
         k==="deck"&&b.blocked?h("span.cnt",null,b.blocked):null))),
     h("main",null,backBar,sessEl,main),
@@ -1011,10 +1051,11 @@ function loadBank(){
 /* English meaning of each statement (bank/en.json, qid -> text); loaded once, only when first shown */
 let EN=null,ENP=null,EN_MODE="tap";
 function loadEn(){return ENP||(ENP=fetch("bank/en.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>(EN=d||{})));}
-function En({qid}){
-  const [open,setOpen]=useState(EN_MODE==="always"),[,tick]=useState(0);
+function En({qid,init,hot}){
+  const [open,setOpen]=useState(EN_MODE==="always"||!!init),[,tick]=useState(0);
   useEffect(()=>{if(!EN&&EN_MODE!=="off")loadEn().then(()=>tick(x=>x+1));},[]);
-  useEffect(()=>{setOpen(EN_MODE==="always");},[qid]);
+  useEffect(()=>{setOpen(EN_MODE==="always"||!!init);},[qid]);
+  useEffect(()=>{if(!hot)return;const f=()=>setOpen(o=>!o);window.addEventListener("en-toggle",f);return()=>window.removeEventListener("en-toggle",f);},[hot]);
   const t=qid&&EN?EN[qid]:null;
   if(!qid||EN_MODE==="off"||(EN&&!t))return null;
   return h("span.en",null,
@@ -1518,7 +1559,7 @@ function saveLeftover(B,live,cards){   // an unfinished session: its answers cou
     mode:spec.mode,title:(spec.title||"Session")+" (unfinished)",unfinished:1},events});
 }
 
-function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,onEnd,onSaved}){
+function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,onEnd,onSaved,onNext,onRevise}){
   const queue=useMemo(()=>specQueue(spec),[spec]);
   const exam=!!spec.exam,R0=resume||{};
   const [pos,setPos]=useState(Math.min(R0.pos||0,Math.max(0,queue.length-1)));
@@ -1617,6 +1658,18 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     if(!n&&!revMs.current){finishing.current=true;liveClear();onEnd(null);return;}
     finish();
   }
+  // keys: V / F answer, Enter or Space next, E English, Esc stop and save; in a mock the arrows move
+  useEffect(()=>{
+    const f=e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+      if(done||!cur||needRev)return;const k=e.key.toLowerCase();
+      if(k==="v"){e.preventDefault();pick("V");}
+      else if(k==="f"){e.preventDefault();pick("F");}
+      else if(k==="e"){e.preventDefault();window.dispatchEvent(new Event("en-toggle"));}
+      else if(k==="escape"){e.preventDefault();quit();}
+      else if(exam&&k==="arrowright"&&pos<queue.length-1){e.preventDefault();go(pos+1);}
+      else if(exam&&k==="arrowleft"&&pos>0){e.preventDefault();go(pos-1);}
+      else if(!exam&&(k==="enter"||k===" ")&&a&&!(t&&t.tagName==="BUTTON")){e.preventDefault();next();}};
+    window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f);});
   function setTag(r,tag){const k=r.q[5],cur_=prefs.tags&&prefs.tags[k];savePrefs({tags:{[k]:cur_===tag?null:tag}});}
 
   let body;
@@ -1628,6 +1681,9 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
         h("div.k",null,exam?done.name:spec.title),
         h("div.big",null,done.wrong.length,h("small",null,exam?" errors · "+(pass?"PASS":"FAIL")+" (limit "+EXAM_MAX+")":" wrong of "+done.counted.length)),
         h("div.d",null,exam?mmss(done.secs)+" used of 20:00":done.mins+" min",done.saving?" · saving…":done.sent?" · saved":" · kept on this device")),
+      (()=>{if(!done.wrong.length||!onNext)return null;
+        const gs=focusGroups(B,done.wrong.filter(r=>r.q).map(r=>({qi:B.byQid[r.q[5]],w:1})));
+        return gs.length?h("div.sect",null,h("h2",null,"Focus next"),h(FocusAreas,{B,m,groups:gs,onStart:onNext,onRevise,primary:true,unit:"error"})):null;})(),
       h("div.grid2",null,
         h("div.tile",null,h("div.k",null,"Expected exam errors"),h("div.v",null,done.E0.toFixed(1)+" → "+m.E.toFixed(1)),
           h("div.d",null,"pass chance now "+pct(m.pass))),
@@ -1640,8 +1696,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
               (r.a&&r.a.first!==r.a.pick&&r.a.first===r.right?" · your first answer was right":""))),
               r.q?h("div.tagrow",null,["K","C","L","R","D"].map(t=>h("button.chip",{key:t,"aria-pressed":String(tg===t),title:TAG_DESC[t],onClick:()=>setTag(r,t)},t+" · "+TAG_SHORT[t]))):null));})):
         h("div.empty",null,h("strong",null,"No errors")),
-      h("p.note",null,"Errors join Mistakes and come back tomorrow with related questions."),
-      h("div.qnav",null,h("button.btn",{onClick:()=>onEnd(done)},"Done")));
+      h("div.qnav",null,h("button",{className:done.wrong.length&&onNext?"btn ghost":"btn",onClick:()=>onEnd(done)},"Back to Today")));
   }else if(!cur){body=h("div.empty",null,h("strong",null,"Nothing to answer"),h("div.nav-row",{style:{justifyContent:"center"}},h("button.btn",{onClick:()=>{liveClear();onEnd(null);}},"Back")));}
   else if(needRev){
     body=h(Revision,{B,m,target:Object.assign({why:blk.why},blk.revise),doneLabel:"Start practice",skipLabel:"Skip, test me cold",
@@ -1667,29 +1722,61 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
         h("div.segbar",{"aria-hidden":"true"},spec.blocks.map((b,bi)=>{const n=b.items.length,st=queue.findIndex(x=>x.bi===bi),f=pos>st+n-1?1:pos<st?0:(pos-st+(a?1:0))/n;
           return h("span",{key:bi,style:{flex:n}},h("i",{style:{width:Math.round(100*f)+"%"}}));})),
       h("div",{className:"card qcard"+(show?(a.pick===right?" ok":" no"):"")},
-        h("div.meta",null,h("span.id",null,MODE_NAME[cur.mode]||""),q?h("span.badge",null,B.chapters[q[0]].name):h("span.badge",null,card?card.topic:""),
+        h("div.meta",null,h("span.id",null,MODE_NAME[cur.mode]||""),show?(q?h("span.badge",null,B.chapters[q[0]].name):h("span.badge",null,card?card.topic:"")):null,
           q&&!q[6]?h("span.badge.ver",{title:"This question was not found in the ministry list used at exams"},"not checked"):null),
         h("div.qleft",null,
         q&&q[3]?h("div.figwrap",null,h("img",{src:bankImg(q[3]),alt:"Figure"})):card&&card.img?h("div.figwrap",null,h("img",{src:card.img,alt:"Figure"})):null,
-        h("p.q",null,q?q[1]:card?card.question:"(this card was deleted: skip it)",h(En,{qid:q?q[5]:card&&card.qid})),
+        h("p.q",null,q?q[1]:card?card.question:"(this card was deleted: skip it)",h(En,{qid:q?q[5]:card&&card.qid,hot:true})),
         h("div.answers",null,
-          h("button",{className:"pick-v"+cls("V"),disabled:show||lockLeft>0,"aria-pressed":exam?String(!!(a&&a.pick==="V")):undefined,onClick:()=>pick("V")},lockLeft?"VERO · "+Math.ceil(lockLeft/1000):"VERO"),
-          h("button",{className:"pick-f"+cls("F"),disabled:show||lockLeft>0,"aria-pressed":exam?String(!!(a&&a.pick==="F")):undefined,onClick:()=>pick("F")},lockLeft?"FALSO · "+Math.ceil(lockLeft/1000):"FALSO")),
+          h("button",{className:"pick-v"+cls("V"),disabled:show||lockLeft>0,"aria-pressed":exam?String(!!(a&&a.pick==="V")):undefined,onClick:()=>pick("V")},lockLeft?"VERO · "+Math.ceil(lockLeft/1000):["VERO",h("kbd",{key:"k"},"V")]),
+          h("button",{className:"pick-f"+cls("F"),disabled:show||lockLeft>0,"aria-pressed":exam?String(!!(a&&a.pick==="F")):undefined,onClick:()=>pick("F")},lockLeft?"FALSO · "+Math.ceil(lockLeft/1000):["FALSO",h("kbd",{key:"k"},"F")])),
         lockLeft?h("p.note",null,"Find the verb, any “non”, and words like sempre, solo, mai before you answer."):null),
         show?h("div.verdict",{"aria-live":"polite"},
-          h("div.vhead",null,h("strong",null,a.pick===right?"Correct":"Wrong"),h("span.sub",null,a.pick===right?"":"the answer is "+vf(right)+(q?" · "+B.chapters[q[0]].subs[q[4]]:""))),
+          h("div.vhead",null,h("strong",null,a.pick===right?"Correct":"Wrong"),h("span.sub",null,(a.pick===right?"":"the answer is "+vf(right)+" · ")+(q?B.chapters[q[0]].name+" · "+B.chapters[q[0]].subs[q[4]]:""))),
           rule?h("p.rule",{dangerouslySetInnerHTML:{__html:rule}}):null,
-          rel.length?h("div.related",null,h("div.k",null,"True statements on the same rule"),rel.map(i=>h("p",{key:i},B.q[i][3]?h("img",{src:bankImg(B.q[i][3]),alt:""}):null,h("span",null,B.q[i][1],h(En,{qid:B.q[i][5]}))))):null,
-          !rule&&notes.length&&a.pick!==right?h("details",{className:"rnote"},h("summary",null,"Rule notes for "+B.chapters[q[0]].name),notes.map((r,i)=>h("div",{key:i},h("b",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:r.html}})))):null):h("div.vwait",null,exam?"Mock: the answers show at the end.":"Answer to see the rule and related true statements here.")),
+          rel.length?h("div.related",null,h("div.k",null,"True statements on the same rule"),rel.map(i=>h("p",{key:i},B.q[i][3]?h("img",{src:bankImg(B.q[i][3]),alt:""}):null,h("span",null,B.q[i][1],h(En,{qid:B.q[i][5],init:true}))))):null,
+          !rule&&notes.length&&a.pick!==right?h("details",{className:"rnote"},h("summary",null,"Rule notes for "+B.chapters[q[0]].name),notes.map((r,i)=>h("div",{key:i},h("b",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:r.html}})))):null):h("div.vwait",null,h("div.keys",null,h("kbd",null,"V")," true",h("br"),h("kbd",null,"F")," false",h("br"),h("kbd",null,"E")," English",h("br"),
+            exam?[h("kbd",{key:1},"← →")," move",h("br",{key:2})]:[h("kbd",{key:1},"Enter")," next",h("br",{key:2})],h("kbd",null,"Esc")," stop and save"))),
       h("div.qnav",null,
         exam?h("button.btn.ghost",{disabled:pos===0,onClick:()=>go(pos-1)},"‹ Back"):null,
         exam?(last?null:h("button.btn.ghost",{onClick:()=>go(pos+1)},"Next ›")):
-          last?null:h("button.btn",{className:show?"":"ghost",onClick:next},show?"Next ›":"Skip"),
+          last?null:h("button.btn",{className:show?"":"ghost",onClick:next},show?["Next ›",h("kbd",{key:"k"},"Enter")]:"Skip"),
         exam?h("button.btn",{className:nAns<queue.length?"ghost":"",onClick:end},"Finish"):
           last?h("button.btn",{onClick:finish},"Finish"):null,
         exam?h("button.mini",{style:{marginLeft:"auto"},onClick:quit},"Leave"):null));
   }
   return h("div",null,h("div",{ref:top,style:{scrollMarginTop:8}}),body);
+}
+/* ---- focus areas: where the errors cluster, weighted by the questions each chapter gives in an exam ---- */
+function focusGroups(B,list){   // list: [{qi,w}]
+  const g={};
+  list.forEach(({qi,w})=>{if(qi===undefined||qi<0)return;const q=B.q[qi],c=q[0];
+    const x=g[c]||(g[c]={ch:c,name:B.chapters[c].name,n:0,score:0,qis:[],subs:{}});
+    x.n++;x.score+=w;if(x.qis.indexOf(qi)<0)x.qis.push(qi);x.subs[q[4]]=(x.subs[q[4]]||0)+1;});
+  return Object.values(g).map(x=>Object.assign(x,{score:x.score*B.quota[x.ch],subList:Object.keys(x.subs).sort((a,b)=>x.subs[b]-x.subs[a]).map(Number)}))
+    .sort((a,b)=>b.score-a.score).slice(0,3);
+}
+function recentFocus(B,m){   // wrong answers of the last 7 days (not SIDA); with none, the riskiest open mistakes
+  const t=m.now-7*864e5,list=[];
+  for(const e of m.ev)if(e[5]>=t&&!e[1]&&e[4]!=="sd"){const qi=B.byQid[e[0]];if(qi!==undefined)list.push({qi,w:1});}
+  if(list.length)return {groups:focusGroups(B,list),from:"your errors of the last 7 days"};
+  return {groups:focusGroups(B,m.open.filter(it=>it.qi>=0).map(it=>({qi:it.qi,w:it.risk}))),from:"your riskiest open mistakes"};
+}
+function focusSpec(B,m,g){
+  const used=new Set(),its=[],avoid=recentlyAnswered(m,0);
+  g.qis.slice(0,6).forEach(qi=>{if(used.has(qi))return;used.add(qi);its.push({qi,mode:"r"});
+    siblings(B,qi,1,avoid,null).forEach(s=>{if(!used.has(s)){used.add(s);its.push({qi:s,mode:"s"});}});});
+  return {title:"Focus · "+g.name,mode:"r",blocks:[{label:"Focus · "+g.name,mode:"r",items:its}]};
+}
+function FocusAreas({B,m,groups,onStart,onRevise,primary,unit}){
+  if(!groups.length)return null;
+  return h("div.focus",null,groups.map((g,i)=>{const spec=focusSpec(B,m,g),n=spec.blocks[0].items.length;
+    return h("div.fcard",{key:g.ch},
+      h("div.fhead",null,h("b",null,g.name),B.quota[g.ch]>=1.5?h("span.badge",null,"2 per exam"):null),
+      h("p.sub",null,g.n+" "+unit+(g.n===1?"":"s")+" · "+g.subList.slice(0,3).map(s=>B.chapters[g.ch].subs[s]).join(", ")),
+      h("div.nav-row",null,
+        h("button",{className:"btn"+(primary&&i===0?"":" ghost"),onClick:()=>onStart(spec)},"Practise these "+n),
+        onRevise?h("button.mini",{onClick:()=>onRevise({kind:"errors",ch:g.ch,subs:g.subList.slice(0,3),name:g.name})},"Revise first"):null));}));
 }
 /* ---- Today ---- */
 function Suggestion({s,openRev,savePrefs,prefs}){
@@ -1701,43 +1788,55 @@ function Suggestion({s,openRev,savePrefs,prefs}){
       h("button.mini",{onClick:()=>hide(addDays(lday(),3))},"Not now"),
       h("button.mini",{onClick:()=>hide("never")},"Don't suggest this")));
 }
-function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress,live,resumeLive,endLive}){
+function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress,live,resumeLive,endLive,start,active}){
+  if(live&&!Object.keys(live.ans||{}).length)live=null;   // nothing answered yet: just offer a fresh start
   const cm=currentMile(m.miles);
   const todayMins=Math.round((m.dayMs[m.today]||0)/60000),doneToday=todayMins>=plan.budget;
   const rest=plan.blocks.filter(b=>!b.exam),mock=plan.blocks.find(b=>b.exam);
   const noData=m.R.raw<30;
   const liveN=live?Object.keys(live.ans||{}).length:0,liveExpired=live&&live.spec.exam&&Date.now()-live.start>=EXAM_SECS*1000;
   const tomorrow=m.open.filter(it=>it.due<=addDays(m.today,1)).length;
-  return h("div",null,
-    live?h("div.resume",null,h("div",null,h("b",null,(live.spec.exam?"Unfinished mock":"Unfinished session")+" · "+liveN+" answered"),
-        h("span.sub",null,"started "+fmtDate(lday(live.start))+" at "+new Date(live.start).toTimeString().slice(0,5)+(liveExpired?" · its 20 minutes are over":""))),
-      h("div.nav-row",{style:{marginTop:8}},liveExpired?null:h("button.btn",{onClick:resumeLive},"Resume"),
-        h("button.btn.ghost",{onClick:endLive},live.spec.exam?"Keep the answers, drop the mock":"End it and save"))):null,
-    h("div.hero",null,
-      h(Ring,{value:noData?null:m.pass,color:m.pass>=0.6?"var(--verde)":m.pass>=0.35?"var(--giallo)":"var(--rosso)",
-        label:noData?"No data yet":"Chance to pass a mock now",
-        sub:noData?"Answer "+(120-m.R.raw)+" baseline questions and this shows your real chance":"about "+m.E.toFixed(1)+" errors expected · target 1.8"}),
-      h("div.herobody",null,
-        doneToday?h("div",null,h("b.donet",null,"Done for today · "+todayMins+" min"),
-            h("p.sub",null,"Tomorrow: "+(tomorrow>Math.floor(plan.N*0.4)?"about "+Math.floor(plan.N*0.4)+" of your "+tomorrow+" due reviews":tomorrow+" review"+(tomorrow===1?"":"s"))+", then "+(rest.filter(b=>b.mode!=="r").map(b=>b.label.toLowerCase()).slice(0,2).join(" and ")||"fresh questions")+".")):
-          h("div",null,h("div.k",null,"Today · about "+plan.mins+" min"),h("p.sub",null,rest.length+" step"+(rest.length===1?"":"s")+(mock?" + a timed mock":"")+(todayMins?" · "+todayMins+" min done so far":""))),
-        h("div.nav-row",{style:{marginTop:10}},
-          rest.length?h("button",{className:"btn big"+(doneToday?" ghost":""),onClick:()=>startPlan()},doneToday?"Study more":"Start"):null,
-          mock?h("button",{className:"btn"+(rest.length?" ghost":" big"),onClick:()=>startPlan("mock")},"Timed mock · 20 min"):null))),
-    h("div.stats",null,
-      h("div",null,h("div.k",null,"Milestone"),h("b",null,cm?cm.id+" "+cm.name:"All done"),h("button.link",{onClick:goProgress},"see all ›")),
-      h("div",null,h("div.k",null,"Open mistakes"),h("b",null,m.open.length),h("span.sub",null,m.open.filter(it=>it.due<=m.today).length+" due")),
-      h("div",null,h("div.k",null,"Time left"),h("b",null,m.time.ready?"ready":noData?"—":fmtHours(0.8*m.time.H)+"–"+fmtHours(1.5*m.time.H)),h("span.sub",null,fmtHours(m.spentH)+" spent"))),
-    h("div.cols",null,h("div.cside",null,
-    cm?h("div.tile",{style:{marginTop:12}},h(MileBar,{x:cm,compact:true})):null,
-    h(PaceCard,{m}),
-    sugg.length?h("div.sect",null,h("h2",null,"Suggested revision"),sugg.map(s=>h(Suggestion,{key:s.key,s,openRev,savePrefs,prefs}))):null),
-    h("div.cmain",{style:{marginTop:12}},h("div.sect",null,h("h2",null,"The plan"),
-      plan.blocks.length?h("ol.route",null,plan.blocks.map((b,i)=>h("li",{key:b.id,className:b.exam?"exam":""},
-        h("div.bhead",null,h("b",null,b.label),h("span.bcount",null,b.exam?"30 questions · 20 min":b.items.length+" questions")),
-        h("p",null,b.why),b.revise&&prefs.revise!==false?h("p.note",{style:{marginTop:2}},"First time on this chapter: a short revision card comes first (you can skip it)."):null))):
-        h("div.empty",null,h("strong",null,"Nothing planned"),h("p",null,"The question list or your answers did not load.")),
-      h("p.note",null,"Daily budget "+plan.budget+" min · change it in Progress")))));
+  const fo=useMemo(()=>recentFocus(B,m),[m]);   // eslint-disable-line
+  const [more,setMore]=useState(false);
+  const go=live&&!liveExpired?resumeLive:rest.length?()=>startPlan():mock?()=>startPlan("mock"):null;
+  useEffect(()=>{if(!active||!go)return;
+    const f=e=>{if(e.key!=="Enter"||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&t!==document.body&&t.tagName!=="SECTION"&&t.tagName!=="MAIN")return;e.preventDefault();go();};
+    window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f);});
+  const next=live?h("div.next",null,
+      h("div.k",null,live.spec.exam?"Unfinished mock":"Unfinished session"),
+      h("h2",null,liveN+" answered so far"),
+      h("p.sub",null,"started "+fmtDate(lday(live.start))+" at "+new Date(live.start).toTimeString().slice(0,5)+(liveExpired?" · its 20 minutes are over":"")),
+      h("div.nav-row",null,liveExpired?null:h("button.btn.big",{onClick:resumeLive},"Resume",h("kbd",null,"Enter")),
+        h("button.btn.ghost",{onClick:endLive},live.spec.exam?"Keep the answers, drop the mock":"End it and save"))):
+    h("div.next",null,
+      h("div.k",null,doneToday?"Done for today · "+todayMins+" min":"Today · about "+plan.mins+" min"+(todayMins?" · "+todayMins+" min done":"")),
+      h("h2",null,rest.length?(doneToday?"Study more":"First: "+rest[0].label.toLowerCase()):mock?"A timed mock":"Nothing planned"),
+      h("p.sub",null,doneToday?"Tomorrow: "+(tomorrow>Math.floor(plan.N*0.4)?"about "+Math.floor(plan.N*0.4)+" of your "+tomorrow+" due reviews":tomorrow+" review"+(tomorrow===1?"":"s"))+".":
+        rest.length?rest.length+" step"+(rest.length===1?"":"s")+", "+rest.reduce((a,b)=>a+b.items.length,0)+" questions"+(mock?" · a timed mock is due too":""):""),
+      h("div.nav-row",null,
+        rest.length?h("button.btn.big",{onClick:()=>startPlan()},doneToday?"Study more":"Start",h("kbd",null,"Enter")):null,
+        mock?h("button",{className:rest.length?"btn ghost":"btn big",onClick:()=>startPlan("mock")},"Timed mock · 20 min"):null));
+  const shownSugg=more?sugg:sugg.slice(0,2);
+  return h("div.today",null,
+    h("div.tleft",null,
+      next,
+      fo.groups.length?h("div.sect",null,h("h2",null,"Focus areas · from "+fo.from),
+        h(FocusAreas,{B,m,groups:fo.groups,onStart:start,onRevise:openRev,primary:false,unit:fo.from.indexOf("errors")>-1?"error":"open mistake"})):null,
+      h("div.sect",null,h("h2",null,"Today's steps"),
+        plan.blocks.length?h("ol.route",null,plan.blocks.map(b=>h("li",{key:b.id,className:b.exam?"exam":""},
+          h("div.bhead",null,h("b",null,b.label),h("span.bcount",null,b.exam?"30 questions · 20 min":b.items.length+" questions")),
+          b.why?h("details.why",null,h("summary",null,"why"),h("p",null,b.why)):null))):
+          h("div.empty",null,h("strong",null,"Nothing planned"),h("p",null,"The question list or your answers did not load.")))),
+    h("div.tright",null,
+      h("div.stand",null,
+        h(Ring,{value:noData?null:m.pass,color:m.pass>=0.6?"var(--verde)":m.pass>=0.35?"var(--giallo)":"var(--rosso)",
+          label:noData?"No data yet":"Chance to pass a mock now",
+          sub:noData?"Answer "+(120-m.R.raw)+" baseline questions and this shows your real chance":"about "+m.E.toFixed(1)+" errors expected · target 1.8"}),
+        cm?h(MileBar,{x:cm,compact:true}):null,
+        h(PaceCard,{m}),
+        h("button.link",{onClick:goProgress},"All milestones and time ›")),
+      sugg.length?h("div.sect",null,h("h2",null,"Suggested revision"),shownSugg.map(s=>h(Suggestion,{key:s.key,s,openRev,savePrefs,prefs})),
+        sugg.length>2&&!more?h("button.mini",{onClick:()=>setMore(true)},"Show "+(sugg.length-2)+" more"):null):null));
 }
 /* ---- Practice ---- */
 function Practice({B,m,start,openRev}){
@@ -1746,7 +1845,7 @@ function Practice({B,m,start,openRev}){
     h("div.nav-row",{style:{marginTop:0,marginBottom:22}},
       h("button.btn",{onClick:()=>start({title:"Smart practice",mode:"p",blocks:[{label:"Smart practice",mode:"p",items:smartDraw(B,m,-1,EXAM_N).map(qi=>({qi,mode:"p"}))}]})},"Smart practice · 30"),
       h("button.btn.ghost",{onClick:()=>start({title:"Mock exam",mode:"x",exam:true,blocks:[{label:"Mock exam",mode:"x",items:examDraw(B).map(qi=>({qi,mode:"x"}))}]})},"Mock exam · 20 min")),
-    h("div.sect",null,h("h2",null,"Chapters, weakest first"),h("div.colgrid",null,
+    h("div.sect",null,h("h2",null,"Chapters, weakest first"),h("div.colgrid.three",null,
       weak.map(c=>h("div.chrow",{key:c.i},
         h("div",null,h("span.nm",null,c.name,needsFirstRevision(m,c.i)?h("span.badge.ver",{style:{marginLeft:8}},"Revise first"):null),
           h("span.sub",null,(c.raw?"about "+pct(c.p)+" wrong · ":"not tried · ")+c.raw+" answers · "+c.n+" questions · "+B.quota[c.i].toFixed(1)+" per exam")),
@@ -1794,11 +1893,16 @@ function Mistakes({B,m,start,openRev,saveCard,say}){
           c.cand.map(k=>{const i=B.byQid[k];return i===undefined?null:h("button.mini",{key:k,onClick:()=>{saveCard(Object.assign({},c,{qid:k,ch:B.q[i][0],sub:B.q[i][4],link:"picked"}));say("Linked");}},
             (B.q[i][3]?"[fig. "+B.q[i][3]+"] ":"")+B.q[i][1].slice(0,60)+"…");})):null));};
   return h("div",null,
-    h("div.grid2",null,
-      h("div.tile",null,h("div.k",null,"Mistakes"),h("div.v",null,m.open.length+" open"),h("div.d",null,m.M.items.length+" ever · "+m.M.items.filter(it=>it.closed).length+" closed"+(m.checks.length?" · "+m.checks.length+" old SIDA ones still to check":""))),
-      h("div.tile",null,h("div.k",null,"Due today"),h("div.v",null,m.open.filter(it=>it.due<=m.today).length),h("div.d",null,"they come back after 1, 3, 7, 14 days"))),
+    h("div.next",null,
+      h("div.k",null,"Mistakes"),
+      h("h2",null,m.open.filter(it=>it.due<=m.today).length+" due today"),
+      h("p.sub",null,m.open.length+" open · "+m.M.items.length+" ever · "+m.M.items.filter(it=>it.closed).length+" closed"+(m.checks.length?" · "+m.checks.length+" old SIDA ones still to check":"")+" · they come back after 1, 3, 7, 14 days"),
+      h("div.nav-row",null,
+        m.open.filter(it=>it.due<=m.today).length?h("button.btn.big",{onClick:()=>quizOf(m.open.filter(it=>it.due<=m.today),"Mistakes due today")},"Quiz the "+Math.min(30,m.open.filter(it=>it.due<=m.today).length)+" due"):null,
+        h("button",{className:m.open.filter(it=>it.due<=m.today).length?"btn ghost":"btn big",onClick:()=>quizOf(m.open.length?m.open:m.M.items,"Your riskiest mistakes")},"Quiz the riskiest 30"))),
+    (()=>{const fo=recentFocus(B,m);return fo.groups.length?h("div.sect",null,h("h2",null,"Focus areas · from "+fo.from),
+      h(FocusAreas,{B,m,groups:fo.groups,onStart:start,onRevise:openRev,primary:false,unit:fo.from.indexOf("errors")>-1?"error":"open mistake"})):null;})(),
     h("div.nav-row",{style:{marginTop:0,marginBottom:14}},
-      h("button.btn",{onClick:()=>quizOf(m.open.length?m.open:m.M.items,"Your riskiest mistakes")},"Quiz the top 30"),
       h("button.chip",{"aria-pressed":String(by==="chapter"),onClick:()=>setBy("chapter")},"By chapter"),
       h("button.chip",{"aria-pressed":String(by==="tag"),onClick:()=>setBy("tag")},"By how I miss"),
       h("button.chip",{"aria-pressed":String(!showClosed),onClick:()=>setShowClosed(x=>!x)},"Open only")),
@@ -1823,11 +1927,6 @@ function CoachProgress({B,m,prefs,savePrefs}){
   const chs=B.chapters.map((c,i)=>({i,name:c.name,p:m.R.pc[i],raw:m.R.rawC[i]})).sort((a,b)=>b.p-a.p);
   const hiddenN=Object.keys(prefs.hidden||{}).length;
   return h("div.colgrid",null,
-    h("div.sect",null,h("h2",null,"Time"),h(PaceCard,{m,full:true}),
-      h("div.grid2",{style:{marginTop:11}},
-        h("div.tile",null,h("div.k",null,"Spent"),h("div.v",null,fmtHours(m.spentH+m.estH)),h("div.d",null,fmtHours(m.spentH)+" logged here"+(m.estH?" + "+fmtHours(m.estH)+" for "+Math.round(m.estH*3)+" earlier mocks (estimated, 20 min each)":""))),
-        h("div.tile",null,h("div.k",null,"Still needed"),h("div.v",null,m.time.ready?"0 h":fmtHours(0.8*m.time.H)+"–"+fmtHours(1.5*m.time.H)),h("div.d",null,m.studyDays.length+" study days · "+Math.round(m.pace7)+" min a day this week · "+Math.round(m.secs)+" s per answer")))),
-    h("div.sect",null,h("h2",null,"Milestones"),m.miles.map(x=>h(MileBar,{key:x.id,x}))),
     h("div.sect",null,h("h2",null,"How you miss"),
       m.R.raw<30?h("p.note",{style:{margin:0}},"This fills in after about 30 answers."):
       h("div.grid2",{style:{marginBottom:0}},m.pat.map(x=>h("div.tile",{key:x.label},h("div.k",null,x.label),
@@ -1836,7 +1935,12 @@ function CoachProgress({B,m,prefs,savePrefs}){
       h("table",null,h("thead",null,h("tr",null,h("th",null,"Chapter"),h("th",null,"Answers"),h("th",null,"Wrong"))),
         h("tbody",null,chs.map(c=>h("tr",{key:c.i},h("td",null,c.name),h("td.num",null,c.raw),
           h("td.num",{style:{color:c.raw?tone(c.p):"var(--ink-3)"}},c.raw?pct(c.p):"—")))))),
-    h("div.sect.full",null,h("h2",null,"Settings"),
+    h("div.sect",null,h("h2",null,"Milestones"),m.miles.map(x=>h(MileBar,{key:x.id,x}))),
+    h("div.sect",null,h("h2",null,"Time"),h(PaceCard,{m,full:true}),
+      h("div.grid2",{style:{marginTop:11}},
+        h("div.tile",null,h("div.k",null,"Spent"),h("div.v",null,fmtHours(m.spentH+m.estH)),h("div.d",null,fmtHours(m.spentH)+" logged here"+(m.estH?" + "+fmtHours(m.estH)+" for "+Math.round(m.estH*3)+" earlier mocks (estimated, 20 min each)":""))),
+        h("div.tile",null,h("div.k",null,"Still needed"),h("div.v",null,m.time.ready?"0 h":fmtHours(0.8*m.time.H)+"–"+fmtHours(1.5*m.time.H)),h("div.d",null,m.studyDays.length+" study days · "+Math.round(m.pace7)+" min a day this week · "+Math.round(m.secs)+" s per answer")))),
+    h("details.sect.full.settings",null,h("summary",null,"Settings"),
       h("div.chform",null,
         h("label",null,h("span.k",null,"Daily budget (min)"),h("input",{type:"number",min:5,max:240,value:budget,onChange:e=>setBudget(e.target.value)})),
         h("label",null,h("span.k",null,"Booking buffer (days)"),h("input",{type:"number",min:0,max:60,value:buffer,onChange:e=>setBuffer(e.target.value)})),

@@ -99,3 +99,9 @@ Open decisions: go for step 0; go for step 1; word help only after the answer pl
   Settings → English meaning: On tap / Always / Off (prefs `en`).
 - Deck cards with no qid (the 8 unlinked ones) have no English.
 - If the bank is rebuilt, new statements need translating: any qid missing from en.json simply shows no button.
+
+## Coach layout, UX pass (2026-12-18, design by Fable)
+- Today: left = one "Next" box (Start or Resume, Enter starts), Focus areas (top 3 chapters from the last 7 days of errors, else riskiest open mistakes, weighted by exam quota; "Practise these N" + "Revise first"), Today's steps (why folded). Right = ring, milestone, pace, max 2 revision suggestions.
+- Session: focus mode hides header, tabs and road caption; keys V / F / E (English) / Enter next / Esc stop; arrows in a mock. Chapter badge only after answering.
+- End of session: "Focus next" from that session's errors with one primary "Practise these N".
+- Mistakes: "Quiz the N due" first, then focus areas. Progress: diagnosis first, Settings folded. Deck tab right-aligned.
