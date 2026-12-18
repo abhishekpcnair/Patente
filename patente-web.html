@@ -245,6 +245,22 @@ input[type=number]{width:5.5em;font-variant-numeric:tabular-nums}
 .crash pre{white-space:pre-wrap;font-size:12px;color:var(--ink-2);max-height:220px;overflow:auto;margin:0 0 12px}
 @media (max-width:520px){header h1{font-size:22px} .q{font-size:17.5px} nav button{padding:9px 10px;font-size:12.5px} .answers kbd{display:none}
   .answers:not(.small){position:sticky;bottom:0;z-index:2;background:var(--panel);padding:8px 0}}
+/* big screens: use the width (phone layout below 1000px is unchanged) */
+.cols{display:grid;gap:0 26px}
+@media (min-width:1000px){
+  .wrap{max-width:1240px;padding:0 28px}
+  .cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+  .cols>.cmain{order:-1}
+  .colgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}
+  .colgrid>.full{grid-column:1/-1}
+  .qcard{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 30px;align-items:start}
+  .qcard>.meta{grid-column:1/-1}
+  .qcard .verdict{margin-top:0;padding-top:0;border-top:0;padding-left:26px;border-left:1px solid var(--line)}
+  .qcard .vwait{padding-left:26px;border-left:1px dashed var(--line);color:var(--ink-3);font-size:13px;min-height:120px}
+  .qcard .figwrap img{max-height:260px}
+  .q{max-width:none}
+}
+@media (max-width:999px){.qcard .vwait{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .gate .eyebrow{display:block;margin-bottom:2px}
@@ -1650,20 +1666,21 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
       exam?h("div.qdots",null,queue.map((_,j)=>h("button",{key:j,className:(ans[j]?"done":"")+(j===pos?" cur":""),"aria-label":"Question "+(j+1)+(ans[j]?" answered":""),onClick:()=>go(j)},j+1))):
         h("div.segbar",{"aria-hidden":"true"},spec.blocks.map((b,bi)=>{const n=b.items.length,st=queue.findIndex(x=>x.bi===bi),f=pos>st+n-1?1:pos<st?0:(pos-st+(a?1:0))/n;
           return h("span",{key:bi,style:{flex:n}},h("i",{style:{width:Math.round(100*f)+"%"}}));})),
-      h("div",{className:"card"+(show?(a.pick===right?" ok":" no"):"")},
+      h("div",{className:"card qcard"+(show?(a.pick===right?" ok":" no"):"")},
         h("div.meta",null,h("span.id",null,MODE_NAME[cur.mode]||""),q?h("span.badge",null,B.chapters[q[0]].name):h("span.badge",null,card?card.topic:""),
           q&&!q[6]?h("span.badge.ver",{title:"This question was not found in the ministry list used at exams"},"not checked"):null),
+        h("div.qleft",null,
         q&&q[3]?h("div.figwrap",null,h("img",{src:bankImg(q[3]),alt:"Figure"})):card&&card.img?h("div.figwrap",null,h("img",{src:card.img,alt:"Figure"})):null,
         h("p.q",null,q?q[1]:card?card.question:"(this card was deleted: skip it)",h(En,{qid:q?q[5]:card&&card.qid})),
         h("div.answers",null,
           h("button",{className:"pick-v"+cls("V"),disabled:show||lockLeft>0,"aria-pressed":exam?String(!!(a&&a.pick==="V")):undefined,onClick:()=>pick("V")},lockLeft?"VERO · "+Math.ceil(lockLeft/1000):"VERO"),
           h("button",{className:"pick-f"+cls("F"),disabled:show||lockLeft>0,"aria-pressed":exam?String(!!(a&&a.pick==="F")):undefined,onClick:()=>pick("F")},lockLeft?"FALSO · "+Math.ceil(lockLeft/1000):"FALSO")),
-        lockLeft?h("p.note",null,"Find the verb, any “non”, and words like sempre, solo, mai before you answer."):null,
+        lockLeft?h("p.note",null,"Find the verb, any “non”, and words like sempre, solo, mai before you answer."):null),
         show?h("div.verdict",{"aria-live":"polite"},
           h("div.vhead",null,h("strong",null,a.pick===right?"Correct":"Wrong"),h("span.sub",null,a.pick===right?"":"the answer is "+vf(right)+(q?" · "+B.chapters[q[0]].subs[q[4]]:""))),
           rule?h("p.rule",{dangerouslySetInnerHTML:{__html:rule}}):null,
           rel.length?h("div.related",null,h("div.k",null,"True statements on the same rule"),rel.map(i=>h("p",{key:i},B.q[i][3]?h("img",{src:bankImg(B.q[i][3]),alt:""}):null,h("span",null,B.q[i][1],h(En,{qid:B.q[i][5]}))))):null,
-          !rule&&notes.length&&a.pick!==right?h("details",{className:"rnote"},h("summary",null,"Rule notes for "+B.chapters[q[0]].name),notes.map((r,i)=>h("div",{key:i},h("b",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:r.html}})))):null):null),
+          !rule&&notes.length&&a.pick!==right?h("details",{className:"rnote"},h("summary",null,"Rule notes for "+B.chapters[q[0]].name),notes.map((r,i)=>h("div",{key:i},h("b",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:r.html}})))):null):h("div.vwait",null,exam?"Mock: the answers show at the end.":"Answer to see the rule and related true statements here.")),
       h("div.qnav",null,
         exam?h("button.btn.ghost",{disabled:pos===0,onClick:()=>go(pos-1)},"‹ Back"):null,
         exam?(last?null:h("button.btn.ghost",{onClick:()=>go(pos+1)},"Next ›")):
@@ -1711,15 +1728,16 @@ function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress,live,
       h("div",null,h("div.k",null,"Milestone"),h("b",null,cm?cm.id+" "+cm.name:"All done"),h("button.link",{onClick:goProgress},"see all ›")),
       h("div",null,h("div.k",null,"Open mistakes"),h("b",null,m.open.length),h("span.sub",null,m.open.filter(it=>it.due<=m.today).length+" due")),
       h("div",null,h("div.k",null,"Time left"),h("b",null,m.time.ready?"ready":noData?"—":fmtHours(0.8*m.time.H)+"–"+fmtHours(1.5*m.time.H)),h("span.sub",null,fmtHours(m.spentH)+" spent"))),
+    h("div.cols",null,h("div.cside",null,
     cm?h("div.tile",{style:{marginTop:12}},h(MileBar,{x:cm,compact:true})):null,
     h(PaceCard,{m}),
-    sugg.length?h("div.sect",null,h("h2",null,"Suggested revision"),sugg.map(s=>h(Suggestion,{key:s.key,s,openRev,savePrefs,prefs}))):null,
-    h("div.sect",null,h("h2",null,"The plan"),
+    sugg.length?h("div.sect",null,h("h2",null,"Suggested revision"),sugg.map(s=>h(Suggestion,{key:s.key,s,openRev,savePrefs,prefs}))):null),
+    h("div.cmain",{style:{marginTop:12}},h("div.sect",null,h("h2",null,"The plan"),
       plan.blocks.length?h("ol.route",null,plan.blocks.map((b,i)=>h("li",{key:b.id,className:b.exam?"exam":""},
         h("div.bhead",null,h("b",null,b.label),h("span.bcount",null,b.exam?"30 questions · 20 min":b.items.length+" questions")),
         h("p",null,b.why),b.revise&&prefs.revise!==false?h("p.note",{style:{marginTop:2}},"First time on this chapter: a short revision card comes first (you can skip it)."):null))):
         h("div.empty",null,h("strong",null,"Nothing planned"),h("p",null,"The question list or your answers did not load.")),
-      h("p.note",null,"Daily budget "+plan.budget+" min · change it in Progress")));
+      h("p.note",null,"Daily budget "+plan.budget+" min · change it in Progress")))));
 }
 /* ---- Practice ---- */
 function Practice({B,m,start,openRev}){
@@ -1728,7 +1746,7 @@ function Practice({B,m,start,openRev}){
     h("div.nav-row",{style:{marginTop:0,marginBottom:22}},
       h("button.btn",{onClick:()=>start({title:"Smart practice",mode:"p",blocks:[{label:"Smart practice",mode:"p",items:smartDraw(B,m,-1,EXAM_N).map(qi=>({qi,mode:"p"}))}]})},"Smart practice · 30"),
       h("button.btn.ghost",{onClick:()=>start({title:"Mock exam",mode:"x",exam:true,blocks:[{label:"Mock exam",mode:"x",items:examDraw(B).map(qi=>({qi,mode:"x"}))}]})},"Mock exam · 20 min")),
-    h("div.sect",null,h("h2",null,"Chapters, weakest first"),
+    h("div.sect",null,h("h2",null,"Chapters, weakest first"),h("div.colgrid",null,
       weak.map(c=>h("div.chrow",{key:c.i},
         h("div",null,h("span.nm",null,c.name,needsFirstRevision(m,c.i)?h("span.badge.ver",{style:{marginLeft:8}},"Revise first"):null),
           h("span.sub",null,(c.raw?"about "+pct(c.p)+" wrong · ":"not tried · ")+c.raw+" answers · "+c.n+" questions · "+B.quota[c.i].toFixed(1)+" per exam")),
@@ -1737,7 +1755,7 @@ function Practice({B,m,start,openRev}){
           h("button.mini",{onClick:()=>start({title:c.name,mode:"p",blocks:[{label:c.name,mode:"p",
             revise:needsFirstRevision(m,c.i)?{kind:"first",ch:c.i,subs:[],name:c.name}:null,
             items:smartDraw(B,m,c.i,20).map(qi=>({qi,mode:"p"}))}]})},"Practise")),
-        h("div.chbar",null,h("i",{style:{width:Math.min(100,250*c.p)+"%",background:!c.raw?"var(--line-2)":tone(c.p)}}))))),
+        h("div.chbar",null,h("i",{style:{width:Math.min(100,250*c.p)+"%",background:!c.raw?"var(--line-2)":tone(c.p)}})))))),
     h("p.note",null,"Smart practice draws more from the subtopics that would cost you the most exam errors. A mock draws only questions found in the ministry list: one from every chapter and five more, 20 minutes, result at the end. "+(B.checked?B.checked.length+" of "+B.N+" questions are checked against the ministry list.":"")));
 }
 
@@ -1785,7 +1803,7 @@ function Mistakes({B,m,start,openRev,saveCard,say}){
       h("button.chip",{"aria-pressed":String(by==="tag"),onClick:()=>setBy("tag")},"By how I miss"),
       h("button.chip",{"aria-pressed":String(!showClosed),onClick:()=>setShowClosed(x=>!x)},"Open only")),
     h("div.chips",null,["K","C","L","R","D","?"].filter(t=>tagCount[t]).map(t=>h("button.chip",{key:t,"aria-pressed":String(tag===t),title:TAG_DESC[t]||"not tagged",onClick:()=>setTag(tag===t?null:t)},t==="?"?"not tagged":tagLabel(t),h("span.n",null,tagCount[t])))),
-    list.length?list.map(g=>{const isOpen=!!open[g.key];const nOpen=g.items.filter(it=>!it.closed&&!it.check).length,nCheck=g.items.filter(it=>it.check).length;
+    list.length?h("div.colgrid",null,list.map(g=>{const isOpen=!!open[g.key];const nOpen=g.items.filter(it=>!it.closed&&!it.check).length,nCheck=g.items.filter(it=>it.check).length;
       return h("div.mgroup",{key:g.key},
         h("button.mhead2",{"aria-expanded":String(isOpen),onClick:()=>setOpen(o=>Object.assign({},o,{[g.key]:!o[g.key]}))},
           h("span",null,h("b",null,g.name),h("span.sub",null,nOpen+" open · "+(nCheck?nCheck+" from SIDA to check · ":"")+g.items.length+" in all")),h("span.fbar-t",null,isOpen?"Hide":"Show")),
@@ -1794,7 +1812,7 @@ function Mistakes({B,m,start,openRev,saveCard,say}){
             by==="chapter"&&g.key>=0?h("button.mini",{onClick:()=>openRev({kind:"errors",ch:g.key,subs:[],name:g.name})},"Revise this chapter"):null),
           Object.keys(g.subs).sort((a,b)=>g.subs[b].reduce((x,it)=>x+it.risk,0)-g.subs[a].reduce((x,it)=>x+it.risk,0)).map(sk=>
             h("div",{key:sk},by==="chapter"&&g.key>=0?h("div.subhead",null,+sk>=0?B.chapters[g.key].subs[sk]:"Subtopic not known"):null,
-              g.subs[sk].sort((a,b)=>(a.closed-b.closed)||b.risk-a.risk).map(row)))):null);}):
+              g.subs[sk].sort((a,b)=>(a.closed-b.closed)||b.risk-a.risk).map(row)))):null);})):
       h("div.empty",null,h("strong",null,"No mistakes here"),h("p",null,"Errors from practice, mocks and the deck land here.")));
 }
 
@@ -1804,7 +1822,7 @@ function CoachProgress({B,m,prefs,savePrefs}){
   useEffect(()=>{setBudget(prefs.budget||25);setBuffer(prefs.buffer===undefined?7:prefs.buffer);setExam(prefs.examDate||"");},[prefs.budget,prefs.buffer,prefs.examDate]);
   const chs=B.chapters.map((c,i)=>({i,name:c.name,p:m.R.pc[i],raw:m.R.rawC[i]})).sort((a,b)=>b.p-a.p);
   const hiddenN=Object.keys(prefs.hidden||{}).length;
-  return h("div",null,
+  return h("div.colgrid",null,
     h("div.sect",null,h("h2",null,"Time"),h(PaceCard,{m,full:true}),
       h("div.grid2",{style:{marginTop:11}},
         h("div.tile",null,h("div.k",null,"Spent"),h("div.v",null,fmtHours(m.spentH+m.estH)),h("div.d",null,fmtHours(m.spentH)+" logged here"+(m.estH?" + "+fmtHours(m.estH)+" for "+Math.round(m.estH*3)+" earlier mocks (estimated, 20 min each)":""))),
@@ -1818,7 +1836,7 @@ function CoachProgress({B,m,prefs,savePrefs}){
       h("table",null,h("thead",null,h("tr",null,h("th",null,"Chapter"),h("th",null,"Answers"),h("th",null,"Wrong"))),
         h("tbody",null,chs.map(c=>h("tr",{key:c.i},h("td",null,c.name),h("td.num",null,c.raw),
           h("td.num",{style:{color:c.raw?tone(c.p):"var(--ink-3)"}},c.raw?pct(c.p):"—")))))),
-    h("div.sect",null,h("h2",null,"Settings"),
+    h("div.sect.full",null,h("h2",null,"Settings"),
       h("div.chform",null,
         h("label",null,h("span.k",null,"Daily budget (min)"),h("input",{type:"number",min:5,max:240,value:budget,onChange:e=>setBudget(e.target.value)})),
         h("label",null,h("span.k",null,"Booking buffer (days)"),h("input",{type:"number",min:0,max:60,value:buffer,onChange:e=>setBuffer(e.target.value)})),
