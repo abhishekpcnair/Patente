@@ -91,3 +91,11 @@ Open decisions: go for step 0; go for step 1; word help only after the answer pl
 - With sudo on i5: trust `~/projects/Patente` for `dev`, then `sudo systemctl enable --now claude-remote@Patente`.
 - With sudo on i3: add an Authelia route for `patente.abilabs.cloud` in `/srv/traefik/dynamic/apps.yml`.
 - The stack file and the backup script are untracked in the homelab checkout (branch `feature/lab`).
+
+## English meanings (2026-12-18)
+- `bank/en.json` maps each qid to a plain English translation (7,130 statements, made once offline; no AI calls in the app).
+  Trap words (non, sempre, mai, solo, deve, può) kept at the same strength; the English never hints at the answer.
+- The page shows an "EN" button under each statement (question, related true statements, revision card, Mistakes, results).
+  Settings → English meaning: On tap / Always / Off (prefs `en`).
+- Deck cards with no qid (the 8 unlinked ones) have no English.
+- If the bank is rebuilt, new statements need translating: any qid missing from en.json simply shows no button.
