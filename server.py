@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "patente-web.html")
 DATA = os.path.join(HERE, "data", "db.json")
 LOCK = threading.Lock()
-COLLECTIONS = ("cards", "tests", "chapters")   # chapters: chapter-drill results (score only, no cards)
+COLLECTIONS = ("cards", "tests", "chapters", "seen")   # chapters: chapter-drill results; seen: answer log of the Quiz tab
 
 # The page is authored in the claude.ai artifact format (no <html>/<head>),
 # so wrap it the same way the artifact viewer does.
@@ -124,7 +124,8 @@ class Handler(BaseHTTPRequestHandler):
             q = parse_qs(u.query); since = q.get("since", [None])[0]
             try: since = int(since) if since is not None else None
             except ValueError: since = None
-            return self._json(200, snapshot(since))
+            st = snapshot(since); st.pop("seen", None)   # the answer log is large; the Quiz tab reads it from /api/seen
+            return self._json(200, st)
         for k in COLLECTIONS:
             if p == "/api/" + k:
                 return self._json(200, snapshot()[k])

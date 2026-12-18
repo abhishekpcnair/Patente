@@ -72,6 +72,9 @@ main{padding-top:22px}
 .qdots button.done{background:var(--asphalt);border-color:var(--asphalt);color:#fff}
 .qdots button.cur{outline:2px solid var(--blu);outline-offset:1px}
 .answers button.sel{border-color:var(--blu);background:var(--blu-w);color:var(--blu)}
+.chrow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.chrow .nm{display:block;font-size:14px;font-weight:500} .chrow .sub{font-size:12px;color:var(--ink-3)}
+.chbar{grid-column:1/-1;height:4px;background:var(--dash);position:relative} .chbar i{position:absolute;left:0;top:0;bottom:0}
 .qres{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
 .qres img{width:64px;height:64px;object-fit:contain;background:#fff;border:1px solid var(--line-2);flex:none}
 .qres p{margin:0;font-size:14px;line-height:1.45}
@@ -751,15 +754,67 @@ function examDraw(bank){   // one question from every chapter, the rest at rando
   while(pick.size<EXAM_N)pick.add(Math.floor(Math.random()*bank.q.length));
   return shuffle(Array.from(pick)).slice(0,EXAM_N);
 }
+/* ---- learning model. Small statistics, not a trained model: one person's answers are too few for that.
+   log.q[i]=[times right, times wrong, latest answer right (1/0), day]. A chapter's error rate is the share of its seen
+   questions whose latest answer was wrong, pulled toward your overall rate while the chapter has few answers. ---- */
+const PRIOR_K=6,BASE_RATE=0.2;   // 0.2 = 6 errors in 30, the average of the three real exams
+function mastery(bank,log){
+  const Q=(log&&log.q)||{},ch=bank.chapters.map((c,i)=>({i,name:c.name,n:c.n,seen:0,bad:0}));
+  let S=0,B=0;
+  for(const k in Q){const q=bank.q[k];if(!q)continue;const c=ch[q[0]];c.seen++;S++;if(!Q[k][2]){c.bad++;B++;}}
+  const base=S>=30?(B+BASE_RATE*10)/(S+10):BASE_RATE;
+  ch.forEach(c=>{c.p=(c.bad+base*PRIOR_K)/(c.seen+PRIOR_K);c.w=1+(EXAM_N-ch.length)*c.n/bank.q.length;c.cost=c.w*c.p;});
+  // chance of 3 errors or fewer in a mock: one question per chapter plus the extra ones at the average rate
+  const ps=ch.map(c=>c.p),avg=ch.reduce((s,c)=>s+c.n*c.p,0)/bank.q.length;
+  for(let i=ch.length;i<EXAM_N;i++)ps.push(avg);
+  let d=[1];ps.forEach(p=>{const nx=new Array(d.length+1).fill(0);d.forEach((v,k)=>{nx[k]+=v*(1-p);nx[k+1]+=v*p;});d=nx;});
+  return{ch,seen:S,bad:B,exp:ps.reduce((a,b)=>a+b,0),pass:d.slice(0,EXAM_MAX+1).reduce((a,b)=>a+b,0)};
+}
+function smartDraw(bank,log,m,ci){   // ci<0: any chapter, weak ones more often; else that chapter only
+  const Q=(log&&log.q)||{},by=bank.chapters.map(()=>({bad:[],fresh:[],old:[]}));
+  bank.q.forEach((q,i)=>{const e=Q[i],b=by[q[0]];if(!e)b.fresh.push(i);else if(!e[2])b.bad.push(i);else b.old.push(i);});
+  by.forEach(b=>{b.bad=shuffle(b.bad);b.fresh=shuffle(b.fresh);b.old=shuffle(b.old);});
+  const out=[];
+  for(let k=0;k<EXAM_N;k++){
+    let c=ci;
+    if(c<0){let bs=-1;m.ch.forEach(x=>{const b=by[x.i];if(!(b.bad.length+b.fresh.length+b.old.length))return;
+      // expected exam errors from this chapter, plus a bonus while it has few answers, times a random factor
+      const s=x.w*(x.p+0.25/Math.sqrt(x.seen+1))*(0.35+Math.random());if(s>bs){bs=s;c=x.i;}});}
+    if(c<0)break;
+    const b=by[c],src=b.bad.length&&(Math.random()<0.4||!b.fresh.length)?b.bad:b.fresh.length?b.fresh:b.old;
+    if(!src.length)break;
+    out.push(src.pop());
+  }
+  return shuffle(out);
+}
+const PATTERNS=[["True statements",q=>q[2]===1],["False statements",q=>q[2]===0],["With a figure",q=>!!q[3]],["Text only",q=>!q[3]],
+  ["With “non”",q=>/\bnon\b/i.test(q[1])],["With sempre, solo, mai, tutti…",q=>/\b(sempre|solo|soltanto|mai|tutti|tutte|esclusivamente|qualunque|qualsiasi|comunque|unicamente)\b/i.test(q[1])]];
+function patterns(bank,log){
+  const Q=(log&&log.q)||{};
+  return PATTERNS.map(([label,f])=>{let n=0,w=0;for(const k in Q){const q=bank.q[k];if(q&&f(q)){n+=Q[k][0]+Q[k][1];w+=Q[k][1];}}return{label,n,w};});
+}
+const pct=x=>Math.round(100*x)+"%";
 const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function Quiz({visible,cards,tests,saveCard,saveTest,saveChapter,say,onDone}){
   const [bank,setBank]=useState(BANK);
   const [err,setErr]=useState("");
-  const [chap,setChap]=useState("");     // "" = all chapters
+  const [log,setLog]=useState(null);     // answer log: {id:"all",q:{bankIndex:[right,wrong,latestRight,day]}}
   const [run,setRun]=useState(null);     // {kind,name,chapter,ids,i,first,pick,start,done,result}
   const [now,setNow]=useState(Date.now());
   const top=useRef(null);
   useEffect(()=>{if(visible&&!bank&&!err)loadBank().then(setBank).catch(e=>setErr(String((e&&e.message)||e)));},[visible,bank,err]);
+  const readLog=async()=>{const r=await fetch("/api/seen",{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
+    const a=await r.json();return(Array.isArray(a)&&a.find(x=>x.id==="all"))||{id:"all",q:{}};};
+  useEffect(()=>{if(visible&&!log)readLog().then(setLog).catch(()=>setLog({id:"all",q:{}}));},[visible,log]);
+  const m=useMemo(()=>bank&&log?mastery(bank,log):null,[bank,log]);
+  async function saveLog(upd){      // read the latest log first, so answers from another device are kept
+    let cur=log;try{cur=await readLog();}catch(e){}
+    const q=Object.assign({},(cur&&cur.q)||{}),d=today();
+    for(const k in upd){const e=(q[k]||[0,0,0,d]).slice();if(upd[k])e[0]++;else e[1]++;e[2]=upd[k];e[3]=d;q[k]=e;}
+    const next={id:"all",q};setLog(next);
+    try{const r=await fetch("/api/seen/all",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(next)});if(!r.ok)throw new Error("HTTP "+r.status);}
+    catch(e){say("Answer log not saved: "+((e&&e.message)||e),true);}
+  }
   const live=!!(run&&!run.done),exam=!!(run&&run.kind==="exam");
   useEffect(()=>{if(!live||!exam)return;const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t);},[live,exam]);
   const left=exam?Math.max(0,EXAM_SECS-Math.floor((now-run.start)/1000)):0;
@@ -767,13 +822,14 @@ function Quiz({visible,cards,tests,saveCard,saveTest,saveChapter,say,onDone}){
   const toTop=()=>{if(top.current&&window.innerWidth<=520)requestAnimationFrame(()=>top.current&&top.current.scrollIntoView({block:"start",behavior:"smooth"}));};
   const ansOf=qi=>bank.q[qi][2]?"V":"F";
 
-  function start(kind){
-    const ci=kind==="exam"||chap===""?-1:+chap;
-    const ids=kind==="exam"?examDraw(bank):shuffle(bank.q.map((q,i)=>i).filter(i=>ci<0||bank.q[i][0]===ci)).slice(0,EXAM_N);
+  function start(kind,ci){
+    if(ci===undefined)ci=run&&run.kind===kind&&run.ci!==undefined?run.ci:-1;
+    const ids=kind==="exam"?examDraw(bank):smartDraw(bank,log,m,ci);
+    if(!ids.length){say("No questions left to draw",true);return;}
     const d=today().slice(5).replace("-",""),taken=new Set(tests.map(t=>t.id).concat(cards.map(c=>c.test)));
     let n=1,name;do{name=(kind==="exam"?"MOCK-":"CH-")+d+"-"+(n++);}while(taken.has(name));
     setNow(Date.now());
-    setRun({kind,name,chapter:ci<0?"Tutti i capitoli":bank.chapters[ci].name,ids,i:0,first:{},pick:{},start:Date.now(),done:false});
+    setRun({kind,name,ci,chapter:ci<0?"Smart practice":bank.chapters[ci].name,ids,i:0,first:{},pick:{},start:Date.now(),done:false});
     toTop();
   }
   function pick(a){
@@ -795,6 +851,8 @@ function Quiz({visible,cards,tests,saveCard,saveTest,saveChapter,say,onDone}){
     const result={total:counted.length,wrong,changed:changed.length,hurt:changed.filter(r=>r.first===r.ans).length,
       secs:Math.min(EXAM_SECS,Math.floor((Date.now()-run.start)/1000))};
     setRun(Object.assign({},run,{done:true,result}));toTop();
+    const upd={};counted.forEach(r=>{upd[r.qi]=r.pick===r.ans?1:0;});
+    await saveLog(upd);
     let n=0,fresh=0;const ids=new Set(cards.map(c=>c.id));
     for(const r of wrong){
       const q=bank.q[r.qi],img=bankImg(q[3]),key=qkey(q[1]);
@@ -815,21 +873,32 @@ function Quiz({visible,cards,tests,saveCard,saveTest,saveChapter,say,onDone}){
   if(err)body=h("div.empty",null,h("strong",null,"The question list did not load"),h("p",null,"It needs the local server ("+err+")."),
     h("div.nav-row",{style:{justifyContent:"center"}},h("button.btn",{onClick:()=>setErr("")},"Try again")));
   else if(!bank)body=h("div.empty",null,h("strong",null,"Loading the question list…"));
-  else if(!run)body=h("div",null,
-    h("div.sect",null,h("h2",null,"Mock exam"),
-      h("div.card",null,
-        h("p.rule",null,h("b",null,EXAM_N+" questions, 20 minutes, pass with "+EXAM_MAX+" errors or fewer.")," Drawn from all "+bank.q.length.toLocaleString()+
-          " official questions, at least one from every chapter. Like the real exam, you see the result only at the end. Each error goes into your deck, and the score goes on the exam trend."),
-        h("div.nav-row",null,h("button.btn",{onClick:()=>start("exam")},"Start a mock exam")))),
-    h("div.sect",null,h("h2",null,"Chapter practice"),
-      h("div.card",null,
-        h("p.rule",null,"Up to "+EXAM_N+" questions from one chapter, no clock. The answer shows at once. Errors go into your deck and the score into Chapters."),
-        h("div.filters",{style:{marginTop:12,marginBottom:0}},
-          h("select",{value:chap,"aria-label":"Chapter",onChange:e=>setChap(e.target.value)},
-            h("option",{value:""},"All chapters · "+bank.q.length),
-            bank.chapters.map((c,i)=>h("option",{key:i,value:String(i)},c.name+" · "+c.n)))),
-        h("div.nav-row",null,h("button.btn",{onClick:()=>start("practice")},"Start practice")))),
-    h("p.note",null,bank.source+"."));
+  else if(!run||!m){
+    const rough=m&&m.seen<150,weak=m?m.ch.slice().sort((a,b)=>b.cost-a.cost):[];
+    const ready=m&&!rough&&m.pass>=0.5;
+    const pats=m?patterns(bank,log):[];
+    body=!m?h("div.empty",null,h("strong",null,"Loading your answers…")):h("div",null,
+      h("div.grid2",null,
+        h("div.tile",null,h("div.k",null,"Chance to pass a mock now"),h("div.v",{style:{color:m.pass>=0.6?"var(--verde)":m.pass>=0.35?"var(--giallo)":"var(--rosso)"}},pct(m.pass)),
+          h("div.d",null,"about "+m.exp.toFixed(1)+" errors expected · from "+m.seen+" questions answered"+(rough?" · rough until 150":""))),
+        h("div.tile",null,h("div.k",null,"Next step"),
+          h("div.d",{style:{fontSize:13.5,color:"var(--ink-2)",marginTop:6,lineHeight:1.5}},ready?"You are ready for full mocks. Pass 3 in a row with 2 errors or fewer before the exam."
+            :"Smart practice. Weakest now: "+weak.slice(0,3).map(c=>c.name).join(", ")+"."))),
+      h("div.nav-row",{style:{marginTop:0,marginBottom:26}},
+        h("button.btn",{className:ready?"ghost":"",onClick:()=>start("practice",-1)},"Smart practice · "+EXAM_N+" questions"),
+        h("button.btn",{className:ready?"":"ghost",onClick:()=>start("exam")},"Mock exam · 20 min")),
+      h("div.sect",null,h("h2",null,"Chapters, weakest first"),
+        weak.map(c=>h("div.chrow",{key:c.i},
+          h("div",null,h("span.nm",null,c.name),h("span.sub",null,(c.seen?"about "+pct(c.p)+" wrong · ":"not tried · ")+c.seen+" of "+c.n+" seen"+(c.bad?" · "+c.bad+" to fix":""))),
+          h("button.mini",{onClick:()=>start("practice",c.i)},"Practise"),
+          h("div.chbar",null,h("i",{style:{width:Math.min(100,250*c.p)+"%",background:!c.seen?"var(--line-2)":c.p>0.15?"var(--rosso)":c.p>0.1?"var(--giallo)":"var(--verde)"}}))))),
+      h("div.sect",null,h("h2",null,"How you miss"),
+        m.seen<30?h("p.note",{style:{margin:0}},"This fills in after about 30 answers. It compares true with false statements, figures with text, and sentences with “non” or absolute words."):
+        h("div.grid2",{style:{marginBottom:0}},pats.map(x=>h("div.tile",{key:x.label},h("div.k",null,x.label),
+          h("div.v",{style:{fontSize:21}},x.n?pct(x.w/x.n)+" wrong":"—"),h("div.d",null,x.w+" of "+x.n+" answers"))))),
+      h("p.note",null,"Smart practice picks more questions from chapters that would cost you the most errors in an exam, brings back the ones you got wrong, and then shows new ones. A mock has "+
+        EXAM_N+" questions, at least one from every chapter, with the result only at the end. Every error goes into your deck. "+bank.source+"."));
+  }
   else if(run.done){
     const r=run.result,pass=r.wrong.length<=EXAM_MAX;
     body=h("div",null,
@@ -846,7 +915,7 @@ function Quiz({visible,cards,tests,saveCard,saveTest,saveChapter,say,onDone}){
         h("div.empty",null,h("strong",null,"No errors"),h("p",null,"Nothing to add to the deck.")),
       h("div.nav-row",null,
         r.wrong.length?h("button.btn",{onClick:onDone},"Drill these now"):null,
-        h("button.btn",{className:r.wrong.length?"ghost":"",onClick:()=>start(run.kind)},exam?"New mock exam":"More practice"),
+        h("button.btn",{className:r.wrong.length?"ghost":"",onClick:()=>start(run.kind,run.ci)},exam?"New mock exam":"More practice"),
         h("button.btn.ghost",{onClick:()=>setRun(null)},"Back")));
   }else{
     const k=run.i,q=bank.q[run.ids[k]],p=run.pick[k],ans=ansOf(run.ids[k]),done=Object.keys(run.pick).length,show=!exam&&!!p;
