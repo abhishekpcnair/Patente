@@ -983,8 +983,10 @@ const SOURCE_W={"real exam":1.5,"SIDA":1.2,"mock":1.2,"practice":1};
 let BANK=null,BANKP=null,NOTES=null;
 function loadBank(){
   return BANKP||(BANKP=Promise.all([
-      fetch("bank/quiz.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}),
-      fetch("bank/notes.json").then(r=>r.ok?r.json():{rules:[],words:[],reading:""}).catch(()=>({rules:[],words:[],reading:""}))])
+      // "no-cache": the old server let browsers keep quiz.json a day, and an old copy lacks subtopics and ids
+      fetch("bank/quiz.json?v=2",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+        .then(d=>{if(!d.chapters||!d.chapters[0]||!d.chapters[0].subs||!d.q[0]||!d.q[0][5])throw new Error("the question list is an old copy: reload the page");return d;}),
+      fetch("bank/notes.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{rules:[],words:[],reading:""}).catch(()=>({rules:[],words:[],reading:""}))])
     .then(([d,n])=>{NOTES=n;BANK=indexBank(d,n);return BANK;}).catch(e=>{BANKP=null;throw e;}));
 }
 const bankImg=n=>n?"bank/img/"+n+".png":null;
