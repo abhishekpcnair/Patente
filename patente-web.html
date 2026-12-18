@@ -64,7 +64,8 @@ main{padding-top:22px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .filters select{font-size:12.5px;padding:6px 26px 6px 9px;max-width:100%}
 .fbar{appearance:none;font:inherit;font-size:12.5px;color:var(--ink-2);width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;
-  background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:8px 11px;margin-bottom:12px;cursor:pointer;text-align:left}
+  background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:8px 11px;cursor:pointer;text-align:left;flex:1}
+.fbarrow{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
 .fbar-t{color:var(--blu);font-weight:600;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--ink-3);line-height:1.6;margin:-10px 0 16px}
@@ -717,7 +718,10 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
   const fLabel=[filter.tag&&tagLabel(filter.tag),filter.topic,filter.day&&fmtDay(filter.day),filter.test].filter(Boolean).join(" · ");
   const fbar=h("button.fbar",{"aria-expanded":String(fOpen),onClick:()=>setFOpen(o=>!o)},
     h("span",null,h("b",null,open.length+" due"),anyFilter?" · showing "+fLabel:""),h("span.fbar-t",null,fOpen?"Hide filters":"Filters"));
-  return h("section",{hidden:!visible,role:"tabpanel"},fbar,fOpen?selects:null,fOpen?chips:null,fOpen&&Object.keys(gc).length?tagLegend():null,body);
+  const everything=cards.filter(c=>c.answer!=="?"&&fits(c));
+  const allBtn=h("button.mini",{title:"Drill every card"+(anyFilter?" in this selection":"")+", due or not",
+    onClick:()=>{setQueue(shuffle(everything.map(c=>c.id)));setQi(0);setVerdict(null);say("Full revision: "+everything.length+" cards");}},"All "+everything.length);
+  return h("section",{hidden:!visible,role:"tabpanel"},h("div.fbarrow",null,fbar,allBtn),fOpen?selects:null,fOpen?chips:null,fOpen&&Object.keys(gc).length?tagLegend():null,body);
 }
 
 /* ============ Fix: blocked cards get their answer, figure and sign name here ============ */
