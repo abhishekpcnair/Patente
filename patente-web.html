@@ -212,7 +212,7 @@ input[type=number]{width:5.5em;font-variant-numeric:tabular-nums}
 .chform{background:var(--panel);border:1px solid var(--line);padding:16px;margin-bottom:22px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
 .chform .full{grid-column:1/-1}
 .chform label{display:block}
-.chform label .k{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:5px}
+.chform label .k,.chform .krow .k{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:5px}
 .chform select,.chform input[type=text]{width:100%}
 .chform .score{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink-2)}
 .chrow{background:var(--panel);border:1px solid var(--line);padding:13px 15px;margin-bottom:6px}
@@ -355,6 +355,10 @@ nav{display:flex} nav button{flex:1 1 auto;padding:9px 10px}
 @media (max-width:420px){.stats b{font-size:14px} nav button{font-size:13px;padding:9px 6px}}
 .related{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 .related .k,.tile .k{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.en{display:block;margin-top:5px;font-family:var(--ui);font-style:normal}
+.enbtn{appearance:none;font:600 11px var(--ui);letter-spacing:.04em;color:var(--ink-3);background:none;border:1px solid var(--line-2);border-radius:999px;padding:1px 9px;cursor:pointer}
+.enbtn:hover{color:var(--ink);border-color:var(--ink-3)}
+.entx{display:block;margin-top:5px;font-size:.92em;line-height:1.45;color:var(--ink-2)}
 .related p{display:flex;gap:9px;align-items:flex-start;margin:7px 0 0;font-family:var(--serif);font-size:14.5px;line-height:1.45}
 details{margin-top:8px}
 details summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--blu)}
@@ -596,7 +600,7 @@ class Boundary extends React.Component{
 }
 
 /* ============ App ============ */
-const PREFS_DEFAULT={id:"me",revise:true,budget:25,buffer:7,examDate:null,hidden:{},revised:{},tags:{}};
+const PREFS_DEFAULT={id:"me",revise:true,en:"tap",budget:25,buffer:7,examDate:null,hidden:{},revised:{},tags:{}};
 function mergePrefs(cur,patch){   // same rules as the server: maps merge key by key, null removes
   const out=Object.assign({},cur);
   for(const k in patch){const v=patch[k];if(k==="id")continue;
@@ -609,6 +613,7 @@ function App(){
   const [tests,setTests]=useState(BOOT.tests);
   const [chapters,setChapters]=useState(BOOT.chapters||[]);
   const [prefs,setPrefs]=useState(()=>Object.assign({},PREFS_DEFAULT,BOOT.prefs||{}));
+  EN_MODE=prefs.en||"tap";
   const [store,setStore]=useState(null);
   const [link,setLink]=useState("connecting");
   const [save,setSave]=useState("");
@@ -920,7 +925,7 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
           h("input",{type:"text",value:figName,onChange:e=>setFigName(e.target.value),placeholder:"What sign was it? e.g. divieto di sosta"}),
           h("button.mini",{onClick:()=>{saveCard(Object.assign({},cur,{figure:figName.trim()}));say("Sign name saved");}},"Save")):null,
         !cur.img&&(showV||needsFig(cur.question))?h("p.note",{style:{marginTop:6}},"Paste a screenshot (Cmd+V), drop one here, or use Add image."):null),
-      h("p.q",null,cur.question),
+      h("p.q",null,cur.question,h(En,{qid:cur.qid})),
       h("div.answers",null,
         h("button",{className:"pick-v"+bcls("V"),disabled:showV,onClick:()=>answer("V")},"VERO",h("kbd",null,"V")),
         h("button",{className:"pick-f"+bcls("F"),disabled:showV,onClick:()=>answer("F")},"FALSO",h("kbd",null,"F"))),
@@ -986,6 +991,19 @@ function loadBank(){
         .then(d=>{if(!d.chapters||!d.chapters[0]||!d.chapters[0].subs||!d.q[0]||!d.q[0][5])throw new Error("the question list is an old copy: reload the page");return d;}),
       fetch("bank/notes.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{rules:[],words:[],reading:""}).catch(()=>({rules:[],words:[],reading:""}))])
     .then(([d,n])=>{NOTES=n;BANK=indexBank(d,n);return BANK;}).catch(e=>{BANKP=null;throw e;}));
+}
+/* English meaning of each statement (bank/en.json, qid -> text); loaded once, only when first shown */
+let EN=null,ENP=null,EN_MODE="tap";
+function loadEn(){return ENP||(ENP=fetch("bank/en.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>(EN=d||{})));}
+function En({qid}){
+  const [open,setOpen]=useState(EN_MODE==="always"),[,tick]=useState(0);
+  useEffect(()=>{if(!EN&&EN_MODE!=="off")loadEn().then(()=>tick(x=>x+1));},[]);
+  useEffect(()=>{setOpen(EN_MODE==="always");},[qid]);
+  const t=qid&&EN?EN[qid]:null;
+  if(!qid||EN_MODE==="off"||(EN&&!t))return null;
+  return h("span.en",null,
+    EN_MODE==="always"?null:h("button.enbtn",{type:"button","aria-expanded":String(open),onClick:e=>{e.stopPropagation();setOpen(o=>!o);}},open?"Hide English":"EN"),
+    open&&t?h("span.entx",{lang:"en"},t):null);
 }
 const bankImg=n=>n?"bank/img/"+n+".png":null;
 const subKey=(c,s)=>c+":"+s;
@@ -1442,13 +1460,13 @@ function Revision({B,m,target,onTest,onDone,doneLabel,skipLabel,onSkip}){
       h("ul.rsubs",null,rated.slice(0,10).map(x=>h("li",{key:x.s},h("span",null,chap.subs[x.s]),
         h("span",{style:{color:x.x&&x.x.raw?tone(x.p):"var(--ink-3)"}},x.x&&x.x.raw?pct(x.p)+" wrong · "+x.x.raw+" answers":"not tried"))))),
     truths.length?h("div.rsect",null,h("h3",null,"True statements to read once"),
-      truths.map(i=>h("div.truth",{key:i},B.q[i][3]?h("img",{src:bankImg(B.q[i][3]),alt:""}):null,h("p",null,B.q[i][1],h("span.sub",null,"VERO · "+chap.subs[B.q[i][4]]))))):null,
+      truths.map(i=>h("div.truth",{key:i},B.q[i][3]?h("img",{src:bankImg(B.q[i][3]),alt:""}):null,h("p",null,B.q[i][1],h(En,{qid:B.q[i][5]}),h("span.sub",null,"VERO · "+chap.subs[B.q[i][4]]))))):null,
     notes.length?h("div.rsect",null,h("h3",null,"Your rule notes"),
       notes.map((r,i)=>h("details",{key:i,open:i===0},h("summary",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:r.html}})))):null,
     mist.length?h("div.rsect",null,h("h3",null,"Your past errors here"),
       mist.map((it,i)=>{const q=it.qi>=0?B.q[it.qi]:null,c=it.cards&&it.cards[0];
         return h("div.qres",{key:i},(q&&q[3])?h("img",{src:bankImg(q[3]),alt:""}):(c&&c.img?h("img",{src:c.img,alt:""}):null),
-          h("p",null,q?q[1]:c.question,h("span.sub",null,"it is "+(q?vf(q[2]):vf(c.answer))+" · "+it.source+(it.tags.length?" · "+it.tags.join(","):"")),
+          h("p",null,q?q[1]:c.question,h(En,{qid:q?q[5]:c&&c.qid}),h("span.sub",null,"it is "+(q?vf(q[2]):vf(c.answer))+" · "+it.source+(it.tags.length?" · "+it.tags.join(","):"")),
             c&&c.rule?h("span.rule small",{dangerouslySetInnerHTML:{__html:c.rule}}):null));})):null,
     words.length?h("div.rsect",null,h("h3",null,"Trap words in this chapter"),
       h("table.words",null,h("tbody",null,words.slice(0,14).map(([it,en])=>h("tr",{key:it},h("td",null,h("b",null,it)),h("td",null,en)))))):null,
@@ -1602,7 +1620,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
       done.wrong.length?h("div.sect",null,h("h2",null,"Your errors · tag how you missed each one"),
         done.wrong.map(r=>{const tg=r.q&&prefs.tags?prefs.tags[r.q[5]]:null;
           return h("div.qres",{key:r.k},(r.q&&r.q[3])?h("img",{src:bankImg(r.q[3]),alt:""}):(r.card&&r.card.img?h("img",{src:r.card.img,alt:""}):null),
-            h("div",null,h("p",null,r.q?r.q[1]:r.card?r.card.question:"(this card was deleted)",h("span.said",null,(r.a?"You said "+vf(r.a.pick):"Not answered")+" · it is ",h("b",null,vf(r.right)),
+            h("div",null,h("p",null,r.q?r.q[1]:r.card?r.card.question:"(this card was deleted)",h(En,{qid:r.q?r.q[5]:r.card&&r.card.qid}),h("span.said",null,(r.a?"You said "+vf(r.a.pick):"Not answered")+" · it is ",h("b",null,vf(r.right)),
               (r.a&&r.a.first!==r.a.pick&&r.a.first===r.right?" · your first answer was right":""))),
               r.q?h("div.tagrow",null,["K","C","L","R","D"].map(t=>h("button.chip",{key:t,"aria-pressed":String(tg===t),title:TAG_DESC[t],onClick:()=>setTag(r,t)},t+" · "+TAG_SHORT[t]))):null));})):
         h("div.empty",null,h("strong",null,"No errors")),
@@ -1636,7 +1654,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
         h("div.meta",null,h("span.id",null,MODE_NAME[cur.mode]||""),q?h("span.badge",null,B.chapters[q[0]].name):h("span.badge",null,card?card.topic:""),
           q&&!q[6]?h("span.badge.ver",{title:"This question was not found in the ministry list used at exams"},"not checked"):null),
         q&&q[3]?h("div.figwrap",null,h("img",{src:bankImg(q[3]),alt:"Figure"})):card&&card.img?h("div.figwrap",null,h("img",{src:card.img,alt:"Figure"})):null,
-        h("p.q",null,q?q[1]:card?card.question:"(this card was deleted: skip it)"),
+        h("p.q",null,q?q[1]:card?card.question:"(this card was deleted: skip it)",h(En,{qid:q?q[5]:card&&card.qid})),
         h("div.answers",null,
           h("button",{className:"pick-v"+cls("V"),disabled:show||lockLeft>0,"aria-pressed":exam?String(!!(a&&a.pick==="V")):undefined,onClick:()=>pick("V")},lockLeft?"VERO · "+Math.ceil(lockLeft/1000):"VERO"),
           h("button",{className:"pick-f"+cls("F"),disabled:show||lockLeft>0,"aria-pressed":exam?String(!!(a&&a.pick==="F")):undefined,onClick:()=>pick("F")},lockLeft?"FALSO · "+Math.ceil(lockLeft/1000):"FALSO")),
@@ -1644,7 +1662,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
         show?h("div.verdict",{"aria-live":"polite"},
           h("div.vhead",null,h("strong",null,a.pick===right?"Correct":"Wrong"),h("span.sub",null,a.pick===right?"":"the answer is "+vf(right)+(q?" · "+B.chapters[q[0]].subs[q[4]]:""))),
           rule?h("p.rule",{dangerouslySetInnerHTML:{__html:rule}}):null,
-          rel.length?h("div.related",null,h("div.k",null,"True statements on the same rule"),rel.map(i=>h("p",{key:i},B.q[i][3]?h("img",{src:bankImg(B.q[i][3]),alt:""}):null,B.q[i][1]))):null,
+          rel.length?h("div.related",null,h("div.k",null,"True statements on the same rule"),rel.map(i=>h("p",{key:i},B.q[i][3]?h("img",{src:bankImg(B.q[i][3]),alt:""}):null,h("span",null,B.q[i][1],h(En,{qid:B.q[i][5]}))))):null,
           !rule&&notes.length&&a.pick!==right?h("details",{className:"rnote"},h("summary",null,"Rule notes for "+B.chapters[q[0]].name),notes.map((r,i)=>h("div",{key:i},h("b",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:r.html}})))):null):null),
       h("div.qnav",null,
         exam?h("button.btn.ghost",{disabled:pos===0,onClick:()=>go(pos-1)},"‹ Back"):null,
@@ -1750,7 +1768,7 @@ function Mistakes({B,m,start,openRev,saveCard,say}){
     const pick=!q&&c&&c.cand&&c.cand.length;
     return h("div",{key:(q?q[5]:c.id),className:"mrow"+(it.closed?" closed":"")},
       (q&&q[3])?h("img",{src:bankImg(q[3]),alt:""}):(c&&c.img?h("img",{src:c.img,alt:""}):null),
-      h("div",null,h("p",null,q?q[1]:c.question),
+      h("div",null,h("p",null,q?q[1]:c.question,h(En,{qid:q?q[5]:c&&c.qid})),
         h("span.sub",null,"it is "+(q?vf(q[2]):vf(c.answer))+" · "+it.source+" · wrong "+it.times+"×"+(it.tags.length?" · "+it.tags.join(","):"")+
           " · "+(it.closed?"closed":it.check?"to check once":it.streak?it.streak+" right since":"open")+(it.closed||it.check?"":" · next "+(it.due<=m.today?"today":fmtDate(it.due)))),
         h("span.risk",{style:{background:it.closed?"var(--line-2)":it.risk>0.5?"var(--rosso)":it.risk>0.25?"var(--giallo)":"var(--verde)"}}),
@@ -1807,10 +1825,13 @@ function CoachProgress({B,m,prefs,savePrefs}){
         h("label",null,h("span.k",null,"Exam date (booked or target)"),h("input",{type:"date",value:exam,onChange:e=>setExam(e.target.value)})),
         h("label",null,h("span.k",null,"Revision suggestions"),
           h("button.chip",{"aria-pressed":String(prefs.revise!==false),onClick:()=>savePrefs({revise:prefs.revise===false})},prefs.revise===false?"Off":"On")),
+        h("div.krow",{role:"group","aria-label":"English meaning"},h("span.k",null,"English meaning"),
+          h("span",{style:{display:"flex",gap:6}},[["tap","On tap"],["always","Always"],["off","Off"]].map(([v,t])=>
+            h("button.chip",{key:v,type:"button","aria-pressed":String((prefs.en||"tap")===v),onClick:()=>savePrefs({en:v})},t)))),
         h("div.full",null,h("div.nav-row",{style:{marginTop:0}},
           h("button.btn",{onClick:()=>savePrefs({budget:Math.max(5,+budget||25),buffer:Math.max(0,+buffer||0),examDate:exam||null})},"Save"),
           hiddenN?h("button.mini",{onClick:()=>savePrefs({hidden:null})},"Show "+hiddenN+" hidden suggestion"+(hiddenN>1?"s":"")+" again"):null))),
-      h("p.note",null,"Revision off: no revision step in Today and no “Revise first” badges. Revision cards still open from Practice and Mistakes.")));
+      h("p.note",null,"Revision off: no revision step in Today and no “Revise first” badges. Revision cards still open from Practice and Mistakes. English meaning: an EN button under each statement, or always shown. It is the meaning of the Italian, not a hint.")));
 }
 
 /* ============ Fix: blocked cards get their answer, figure and sign name here ============ */
