@@ -957,6 +957,8 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
    Review modes (r s k) move mistakes through the review ladder but are left out of the error-rate estimates,
    because they are drawn from what you already got wrong. */
 const EXAM_N=30,EXAM_SECS=20*60,EXAM_MAX=3,EXTRA=EXAM_N-25;
+// chapters with two questions in every exam (MIT summary sheet with circolare 19281 of 05/07/2024): precedence signs, safe distance, road rules, motorways and loads, alcohol and first aid
+const DOUBLE=[4,11,12,16,21];
 const HALF_DAYS=21,K_SUB=4,K_CH=6,BASE_RATE=0.2,TARGET_E=1.8;
 const REVIEW_MODES=new Set(["r","s","k"]);   // "test me" (v) is drawn at random from the chapter, so it counts
 const LADDER=[1,3,7,14,30];          // days until a mistake comes back, by its streak of right answers
@@ -993,7 +995,7 @@ function indexBank(bank,notes){
   const N=bank.q.length,byQid={},byCh=bank.chapters.map(()=>[]),bySub={},checked=[];
   bank.q.forEach((q,i)=>{byQid[q[5]]=byQid[q[5]]===undefined?i:byQid[q[5]];byCh[q[0]].push(i);
     (bySub[subKey(q[0],q[4])]||(bySub[subKey(q[0],q[4])]=[])).push(i);if(q[6])checked.push(i);});
-  const quota=bank.chapters.map(c=>1+EXTRA*c.n/N);   // one question per chapter plus the five extra drawn by size
+  const quota=bank.chapters.map((c,i)=>bank.chapters.length===25?(DOUBLE.indexOf(i)>-1?2:1):1+EXTRA*c.n/N);   // ministry table: one per chapter, two for five of them
   // trap words that really occur in a chapter's questions
   const words=(notes&&notes.words)||[],trap=bank.chapters.map(()=>[]);
   words.forEach(([it,en])=>{const k=it.toLowerCase().replace(/[^a-zàèéìòù ]/g,"").trim();if(k.length<4)return;
@@ -1223,11 +1225,11 @@ function timeLeft(B,m){
   return{A,weak,gapH,mocksNeeded,H_model,H_emp:m.H_emp,H,lo,hi,exam,whatIf,pace,planned,booked,buffer,note,ready:false};
 }
 const recentlyAnswered=(m,days)=>{const s=new Set(),t=m.now-days*864e5;for(const e of m.ev)if(e[5]>=t)s.add(e[0]);return s;};
-function examDraw(B){   // checked questions only: one from every chapter, five more at random (which follows chapter size)
+function examDraw(B){   // checked questions only, by the ministry table: one per chapter, two for the five DOUBLE chapters
   const by=B.chapters.map(()=>[]);B.checked.forEach(i=>by[B.q[i][0]].push(i));
   const pick=new Set(),figs=new Set();
   const add=i=>{const f=B.q[i][3];if(pick.has(i)||(f&&figs.has(f)))return false;pick.add(i);if(f)figs.add(f);return true;};
-  by.forEach(a=>{for(let k=0;k<20&&a.length;k++)if(add(a[Math.floor(Math.random()*a.length)]))break;});
+  by.forEach((a,c)=>{const want=Math.round(B.quota[c]);let got=0;for(let k=0;k<40&&a.length&&got<want;k++)if(add(a[Math.floor(Math.random()*a.length)]))got++;});
   for(let k=0;pick.size<EXAM_N&&k<5000;k++)add(B.checked[Math.floor(Math.random()*B.checked.length)]);
   return shuffle(Array.from(pick)).slice(0,EXAM_N);
 }
