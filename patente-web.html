@@ -65,6 +65,18 @@ main{padding-top:22px}
 .filters select{font-size:12.5px;padding:6px 26px 6px 9px;max-width:100%}
 .fbar{appearance:none;font:inherit;font-size:12.5px;color:var(--ink-2);width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;
   background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:8px 11px;cursor:pointer;text-align:left;flex:1}
+.qbar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-2);margin-bottom:10px;font-variant-numeric:tabular-nums}
+.qbar b.low{color:var(--rosso)}
+.qdots{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.qdots button{appearance:none;width:25px;height:25px;padding:0;font:inherit;font-size:10.5px;cursor:pointer;border:1px solid var(--line-2);background:var(--panel);color:var(--ink-3);border-radius:2px}
+.qdots button.done{background:var(--asphalt);border-color:var(--asphalt);color:#fff}
+.qdots button.cur{outline:2px solid var(--blu);outline-offset:1px}
+.answers button.sel{border-color:var(--blu);background:var(--blu-w);color:var(--blu)}
+.qres{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.qres img{width:64px;height:64px;object-fit:contain;background:#fff;border:1px solid var(--line-2);flex:none}
+.qres p{margin:0;font-size:14px;line-height:1.45}
+.qres .sub{display:block;font-size:12px;color:var(--ink-3);margin-top:3px}
+nav{overflow-x:auto} nav button{white-space:nowrap;flex:none}
 .fbarrow{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
 .fbar-t{color:var(--blu);font-weight:600;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
@@ -542,7 +554,7 @@ function App(){
   const ready=recent.length>=3&&recent.every(t=>t.errors<=2);
   const n=b.drillable||1;
   const due=b.dueToday+b.dueAgain+b.review;
-  const tabs=[["drill","Drill"],["fix","Fix"],["cards","Cards"],["chap","Chapters"],["prog","Progress"],["add","Add"]];
+  const tabs=[["drill","Drill"],["quiz","Quiz"],["fix","Fix"],["cards","Cards"],["chap","Chapters"],["prog","Progress"],["add","Add"]];
 
   return h("div.wrap",null,
     h("header",null,
@@ -565,6 +577,7 @@ function App(){
         k==="fix"&&b.blocked?h("span.cnt",null,b.blocked):null))),
     h("main",null,
       h(Drill,{visible:view==="drill",cards,byId,tests,saveCard,say,round,goFix:()=>setView("fix")}),
+      h(Quiz,{visible:view==="quiz",cards,tests,saveCard,saveTest,saveChapter,say,onDone:()=>{setRound(r=>r+1);setView("drill");}}),
       h(Fix,{visible:view==="fix",cards,saveCard,say}),
       h(Cards,{visible:view==="cards",cards,tests,saveCard,deleteCard,say}),
       h(Chapters,{visible:view==="chap",chapters,saveChapter,deleteChapter,say}),
@@ -722,6 +735,145 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
   const allBtn=h("button.mini",{title:"Drill every card"+(anyFilter?" in this selection":"")+", due or not",
     onClick:()=>{setQueue(shuffle(everything.map(c=>c.id)));setQi(0);setVerdict(null);say("Full revision: "+everything.length+" cards");}},"All "+everything.length);
   return h("section",{hidden:!visible,role:"tabpanel"},h("div.fbarrow",null,fbar,allBtn),fOpen?selects:null,fOpen?chips:null,fOpen&&Object.keys(gc).length?tagLegend():null,body);
+}
+
+/* ============ Quiz: mock exams and chapter practice from the full official list ============ */
+const EXAM_N=30,EXAM_SECS=20*60,EXAM_MAX=3;
+let BANK=null,BANKP=null;
+function loadBank(){
+  return BANKP||(BANKP=fetch("bank/quiz.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+    .then(d=>(BANK=d)).catch(e=>{BANKP=null;throw e;}));
+}
+const bankImg=n=>n?"bank/img/"+n+".png":null;
+function examDraw(bank){   // one question from every chapter, the rest at random: each mock covers the whole programme
+  const by=bank.chapters.map(()=>[]);bank.q.forEach((q,i)=>by[q[0]].push(i));
+  const pick=new Set();by.forEach(a=>{if(a.length)pick.add(a[Math.floor(Math.random()*a.length)]);});
+  while(pick.size<EXAM_N)pick.add(Math.floor(Math.random()*bank.q.length));
+  return shuffle(Array.from(pick)).slice(0,EXAM_N);
+}
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function Quiz({visible,cards,tests,saveCard,saveTest,saveChapter,say,onDone}){
+  const [bank,setBank]=useState(BANK);
+  const [err,setErr]=useState("");
+  const [chap,setChap]=useState("");     // "" = all chapters
+  const [run,setRun]=useState(null);     // {kind,name,chapter,ids,i,first,pick,start,done,result}
+  const [now,setNow]=useState(Date.now());
+  const top=useRef(null);
+  useEffect(()=>{if(visible&&!bank&&!err)loadBank().then(setBank).catch(e=>setErr(String((e&&e.message)||e)));},[visible,bank,err]);
+  const live=!!(run&&!run.done),exam=!!(run&&run.kind==="exam");
+  useEffect(()=>{if(!live||!exam)return;const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t);},[live,exam]);
+  const left=exam?Math.max(0,EXAM_SECS-Math.floor((now-run.start)/1000)):0;
+  useEffect(()=>{if(live&&exam&&left<=0)finish();});   // time is up
+  const toTop=()=>{if(top.current&&window.innerWidth<=520)requestAnimationFrame(()=>top.current&&top.current.scrollIntoView({block:"start",behavior:"smooth"}));};
+  const ansOf=qi=>bank.q[qi][2]?"V":"F";
+
+  function start(kind){
+    const ci=kind==="exam"||chap===""?-1:+chap;
+    const ids=kind==="exam"?examDraw(bank):shuffle(bank.q.map((q,i)=>i).filter(i=>ci<0||bank.q[i][0]===ci)).slice(0,EXAM_N);
+    const d=today().slice(5).replace("-",""),taken=new Set(tests.map(t=>t.id).concat(cards.map(c=>c.test)));
+    let n=1,name;do{name=(kind==="exam"?"MOCK-":"CH-")+d+"-"+(n++);}while(taken.has(name));
+    setNow(Date.now());
+    setRun({kind,name,chapter:ci<0?"Tutti i capitoli":bank.chapters[ci].name,ids,i:0,first:{},pick:{},start:Date.now(),done:false});
+    toTop();
+  }
+  function pick(a){
+    if(!live)return;
+    const k=run.i;
+    if(!exam&&run.pick[k])return;                       // practice: the first answer stands
+    const next=Object.assign({},run,{pick:Object.assign({},run.pick,{[k]:a}),first:run.first[k]?run.first:Object.assign({},run.first,{[k]:a})});
+    if(exam&&k<run.ids.length-1){next.i=k+1;toTop();}   // exam: go on at once, like the real screen
+    setRun(next);
+  }
+  const go=i=>{setRun(r=>Object.assign({},r,{i:Math.max(0,Math.min(r.ids.length-1,i))}));toTop();};
+  async function finish(){
+    if(!run||run.done)return;
+    const rows=run.ids.map((qi,k)=>({qi,k,pick:run.pick[k]||null,first:run.first[k]||null,ans:ansOf(qi)}));
+    const counted=exam?rows:rows.filter(r=>r.pick);      // exam: a blank is an error; practice: only what you answered
+    if(!counted.length){setRun(null);return;}
+    const wrong=counted.filter(r=>r.pick!==r.ans);
+    const changed=rows.filter(r=>r.first&&r.pick&&r.first!==r.pick);
+    const result={total:counted.length,wrong,changed:changed.length,hurt:changed.filter(r=>r.first===r.ans).length,
+      secs:Math.min(EXAM_SECS,Math.floor((Date.now()-run.start)/1000))};
+    setRun(Object.assign({},run,{done:true,result}));toTop();
+    let n=0,fresh=0;const ids=new Set(cards.map(c=>c.id));
+    for(const r of wrong){
+      const q=bank.q[r.qi],img=bankImg(q[3]),key=qkey(q[1]);
+      const old=cards.find(c=>qkey(c.question)===key&&(img?c.img===img:!c.img));
+      if(old){await saveCard(Object.assign({},old,{wrong:(old.wrong||0)+1,seen:(old.seen||0)+1,correctDays:[],last:today()}));continue;}
+      let id;do{n++;id=run.name+"-"+n;}while(ids.has(id));ids.add(id);fresh++;
+      const c={id,test:run.name,added:today(),topic:bank.chapters[q[0]].topic,tag:r.first===r.ans&&r.pick?"D":"?",answer:r.ans,check:"sure",
+        question:q[1],rule:"",figure:"",correctDays:[],wrong:1,seen:1,last:today()};
+      if(img)c.img=img;
+      await saveCard(c);
+    }
+    if(exam)await saveTest({id:run.name,date:today(),errors:wrong.length,order:tests.length});
+    else await saveChapter({id:slug(run.chapter)+"-"+Date.now().toString(36),chapter:run.chapter,date:today(),total:counted.length,errors:wrong.length,note:"Quiz tab",ts:Date.now()});
+    say(wrong.length?wrong.length+" errors saved to the deck"+(fresh<wrong.length?" ("+(wrong.length-fresh)+" were there already)":""):"No errors");
+  }
+
+  let body;
+  if(err)body=h("div.empty",null,h("strong",null,"The question list did not load"),h("p",null,"It needs the local server ("+err+")."),
+    h("div.nav-row",{style:{justifyContent:"center"}},h("button.btn",{onClick:()=>setErr("")},"Try again")));
+  else if(!bank)body=h("div.empty",null,h("strong",null,"Loading the question list…"));
+  else if(!run)body=h("div",null,
+    h("div.sect",null,h("h2",null,"Mock exam"),
+      h("div.card",null,
+        h("p.rule",null,h("b",null,EXAM_N+" questions, 20 minutes, pass with "+EXAM_MAX+" errors or fewer.")," Drawn from all "+bank.q.length.toLocaleString()+
+          " official questions, at least one from every chapter. Like the real exam, you see the result only at the end. Each error goes into your deck, and the score goes on the exam trend."),
+        h("div.nav-row",null,h("button.btn",{onClick:()=>start("exam")},"Start a mock exam")))),
+    h("div.sect",null,h("h2",null,"Chapter practice"),
+      h("div.card",null,
+        h("p.rule",null,"Up to "+EXAM_N+" questions from one chapter, no clock. The answer shows at once. Errors go into your deck and the score into Chapters."),
+        h("div.filters",{style:{marginTop:12,marginBottom:0}},
+          h("select",{value:chap,"aria-label":"Chapter",onChange:e=>setChap(e.target.value)},
+            h("option",{value:""},"All chapters · "+bank.q.length),
+            bank.chapters.map((c,i)=>h("option",{key:i,value:String(i)},c.name+" · "+c.n)))),
+        h("div.nav-row",null,h("button.btn",{onClick:()=>start("practice")},"Start practice")))),
+    h("p.note",null,bank.source+"."));
+  else if(run.done){
+    const r=run.result,pass=r.wrong.length<=EXAM_MAX;
+    body=h("div",null,
+      h("div.grid2",null,
+        h("div.tile",null,h("div.k",null,run.name+(exam?"":" · "+run.chapter)),h("div.v",{style:exam?{color:pass?"var(--verde)":"var(--rosso)"}:null},r.wrong.length+" errors"),
+          h("div.d",null,exam?(pass?"PASS":"FAIL")+" · limit "+EXAM_MAX+" · "+mmss(r.secs)+" used":"of "+r.total+" answered")),
+        exam?h("div.tile",null,h("div.k",null,"Changed answers"),h("div.v",null,r.changed),
+          h("div.d",null,r.changed?r.hurt+" went from right to wrong":"you kept every first answer")):null),
+      r.wrong.length?h("div.sect",null,h("h2",null,"Your errors — now in the deck"),
+        r.wrong.map(w=>{const q=bank.q[w.qi];return h("div.qres",{key:w.k},
+          q[3]?h("img",{src:bankImg(q[3]),alt:""}):null,
+          h("p",null,q[1],h("span.sub",null,(w.pick?"You said "+(w.pick==="V"?"VERO":"FALSO"):"Not answered")+" · it is "+(w.ans==="V"?"VERO":"FALSO")+
+            (w.first&&w.pick&&w.first!==w.pick&&w.first===w.ans?" · your first answer was right":""))));})):
+        h("div.empty",null,h("strong",null,"No errors"),h("p",null,"Nothing to add to the deck.")),
+      h("div.nav-row",null,
+        r.wrong.length?h("button.btn",{onClick:onDone},"Drill these now"):null,
+        h("button.btn",{className:r.wrong.length?"ghost":"",onClick:()=>start(run.kind)},exam?"New mock exam":"More practice"),
+        h("button.btn.ghost",{onClick:()=>setRun(null)},"Back")));
+  }else{
+    const k=run.i,q=bank.q[run.ids[k]],p=run.pick[k],ans=ansOf(run.ids[k]),done=Object.keys(run.pick).length,show=!exam&&!!p;
+    const errs=exam?0:run.ids.filter((qi,j)=>run.pick[j]&&run.pick[j]!==ansOf(qi)).length;
+    const cls=a=>exam?(p===a?" sel":""):(show?" was"+(p===a?(p===ans?"-ok":"-no"):""):"");
+    const end=()=>{const blank=run.ids.length-done;if(!exam||!blank||window.confirm(blank+" not answered. They count as errors. Finish?"))finish();};
+    body=h("div",null,
+      h("div.qbar",null,
+        h("span",null,h("b",null,run.name)," · "+(exam?done+" of "+run.ids.length+" answered":run.chapter+" · "+errs+" wrong")),
+        exam?h("b",{className:left<120?"low":""},mmss(left)):h("span",null,(k+1)+" / "+run.ids.length)),
+      exam?h("div.qdots",null,run.ids.map((qi,j)=>h("button",{key:j,className:(run.pick[j]?"done":"")+(j===k?" cur":""),"aria-label":"Question "+(j+1),onClick:()=>go(j)},j+1))):null,
+      h("div",{className:"card"+(show?(p===ans?" ok":" no"):"")},
+        h("div.meta",null,h("span.id",null,(k+1)+" / "+run.ids.length),h("span.badge",null,bank.chapters[q[0]].name)),
+        q[3]?h("div.figwrap",null,h("img",{src:bankImg(q[3]),alt:"Figure"})):null,
+        h("p.q",null,q[1]),
+        h("div.answers",null,
+          h("button",{className:"pick-v"+cls("V"),disabled:show,onClick:()=>pick("V")},"VERO"),
+          h("button",{className:"pick-f"+cls("F"),disabled:show,onClick:()=>pick("F")},"FALSO")),
+        show?h("div.verdict",null,h("div.vhead",null,h("strong",null,p===ans?"Correct":"Wrong"),
+          h("span.sub",null,p===ans?"":"the answer is "+(ans==="V"?"VERO":"FALSO")+" — saved to the deck at the end"))):null,
+        h("div.nav-row",null,
+          exam?h("button.btn.ghost",{disabled:k===0,onClick:()=>go(k-1)},"Back"):null,
+          k<run.ids.length-1?h("button.btn",{className:exam||show?"":"ghost",onClick:()=>go(k+1)},exam||show?"Next":"Skip"):null,
+          h("button.btn",{className:k<run.ids.length-1?"ghost":"",onClick:end},exam?"Finish":"End practice"),
+          h("button.mini",{style:{marginLeft:"auto"},onClick:()=>{if(window.confirm("Stop and save nothing?"))setRun(null);}},"Quit"))));
+  }
+  return h("section",{hidden:!visible,role:"tabpanel"},h("div",{ref:top,style:{scrollMarginTop:8}}),body);
 }
 
 /* ============ Fix: blocked cards get their answer, figure and sign name here ============ */

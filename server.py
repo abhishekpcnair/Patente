@@ -7,7 +7,7 @@
 Serves the page and a tiny JSON API backed by data/db.json.
 Reachable from your phone on the same Wi-Fi at http://<this-mac's-ip>:8765
 """
-import json, os, sys, socket, threading, tempfile
+import json, os, re, sys, socket, threading, tempfile
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, unquote
 
@@ -97,6 +97,20 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def _file(self, path, ctype):
+        # read-only files of the question bank; the caller has already matched the name against a strict pattern
+        try:
+            with open(path, "rb") as fh:
+                raw = fh.read()
+        except OSError:
+            return self._json(404, {"error": "not found"})
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Cache-Control", "public, max-age=86400")
+        self.end_headers()
+        self.wfile.write(raw)
+
     def _body(self):
         n = int(self.headers.get("Content-Length") or 0)
         return json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
@@ -115,6 +129,11 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/api/" + k:
                 return self._json(200, snapshot()[k])
         if p == "/health":     return self._json(200, {"ok": True, "version": STATE["version"]})
+        if p == "/bank/quiz.json":
+            return self._file(os.path.join(HERE, "bank", "quiz.json"), "application/json; charset=utf-8")
+        m = re.fullmatch(r"/bank/img/(\d{1,5})\.png", p)
+        if m:
+            return self._file(os.path.join(HERE, "bank", "img", m.group(1) + ".png"), "image/png")
         self._json(404, {"error": "not found"})
 
     def do_PUT(self):

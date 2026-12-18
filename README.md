@@ -21,11 +21,18 @@ Data lives in `data/db.json`. Back it up by copying the file; version it with gi
 | `patente-web.html` | The whole page (React, loaded from cdnjs). Served by `server.py`, also publishable as a claude.ai artifact — one file, the storage layer adapts. |
 | `server.py` | Zero-dependency HTTP server + JSON API (`/api/state`, `PUT /api/cards/<id>`, `PUT /api/tests/<id>`). |
 | `data/db.json` | Cards and test results. Atomic writes. |
+| `bank/` | The full official question list (7,139 questions, 2023 edition) and its figures, for the Quiz tab. From [Ed0ardo/QuizPatenteB](https://github.com/Ed0ardo/QuizPatenteB), MIT licence (`bank/LICENSE-QuizPatenteB`). |
 | `STRATEGY.md` | Diagnosis, week plan, go/no-go gate. |
 | `REGOLE.md` | The rule behind each logged error. |
 | `TRAPPOLE.md` | Italian words that cost points. |
 | `K = I didn't know the rule.md` | The original error log. |
 | `deck.psv`, `drill.py`, `add.py` | Earlier terminal-only version. Superseded by the page. |
+
+## Quiz tab
+
+- **Mock exam**: 30 questions, 20 minutes, pass with 3 errors or fewer. The result shows only at the end.
+- **Chapter practice**: up to 30 questions from one chapter, with the answer at once.
+- Each error becomes a card in the deck. A mock goes on the exam trend, a practice round into Chapters.
 
 ## After a mock test
 
