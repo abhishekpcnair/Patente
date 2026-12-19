@@ -25,8 +25,8 @@ MAX_BODY = 4 * 1024 * 1024   # a card with a screenshot is well under this
 # The page is authored in the claude.ai artifact format (no <html>/<head>),
 # so wrap it the same way the artifact viewer does.
 SHELL_HEAD = ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
-              "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-              "<style>body{margin:0;font:14px system-ui,sans-serif;background:#F3F0E8}"
+              "<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>"
+              "<style>body{margin:0;font:14px system-ui,sans-serif;background:#F4F1EA}"
               "img{max-width:100%}[hidden]{display:none!important}</style></head><body>")
 SHELL_TAIL = "</body></html>"
 

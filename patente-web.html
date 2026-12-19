@@ -75,38 +75,20 @@ try{var de=document.documentElement,th=localStorage.getItem("patente-theme"),tx=
   --fs-q:calc(22px*var(--fz)); --fs-q-en:calc(17px*var(--fz))}}
 *{box-sizing:border-box}
 body{background:var(--ground);color:var(--ink);font-family:var(--ui);font-size:var(--fs-body);line-height:var(--lh-ui);
-  -webkit-font-smoothing:antialiased;padding-bottom:56px}
-.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+  -webkit-font-smoothing:antialiased;padding-bottom:calc(var(--tabbar-h) + 16px)}
 h1,h2,h3{margin:0;text-wrap:balance;font-weight:600;letter-spacing:-.015em}
 .eyebrow{font-size:var(--fs-min);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 .num{font-variant-numeric:tabular-nums}
-header{padding:22px 0 14px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
-header h1{font-size:var(--fs-head);line-height:1.1;margin-top:3px}
-.gate{text-align:right;font-size:var(--fs-meta);color:var(--ink-2);line-height:1.35}
-.gate b{display:block;font-size:var(--fs-stop);color:var(--ink);font-variant-numeric:tabular-nums}
-.status{font-size:var(--fs-min);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-top:4px}
-.status.bad{color:var(--rosso)}
 .road{height:9px;background:var(--asphalt);position:relative;overflow:hidden;border-radius:1px}
 .road-fill,.road-half{position:absolute;left:0;top:0;bottom:0;transition:width .5s cubic-bezier(.3,.8,.3,1)}
 .road-half{background:var(--verde-half)} .road-fill{background:var(--road-verde)}
 .road-dash{position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--dash) 0 20px,transparent 20px 38px)}
-.roadcap{display:flex;justify-content:space-between;font-size:var(--fs-meta);color:var(--ink-3);padding-top:7px;gap:12px;flex-wrap:wrap}
-nav{display:flex;gap:2px;margin:20px 0 0;border-bottom:1px solid var(--line)}
-nav button{appearance:none;background:none;border:0;border-bottom:2px solid transparent;font:inherit;font-weight:500;
   font-size:var(--fs-meta);color:var(--ink-3);padding:9px 14px;cursor:pointer;margin-bottom:-1px}
-nav button:hover{color:var(--ink-2)}
-nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--rosso)}
 main{padding-top:22px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .filters select{font-size:var(--fs-meta);padding:6px 26px 6px 9px;max-width:100%}
 .fbar{appearance:none;font:inherit;font-size:var(--fs-meta);color:var(--ink-2);width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;
   background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:8px 11px;cursor:pointer;text-align:left;flex:1}
-.qbar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:var(--fs-meta);color:var(--ink-2);margin-bottom:10px;font-variant-numeric:tabular-nums}
-.qbar b.low{color:var(--rosso)}
-.qdots{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
-.qdots button{appearance:none;width:25px;height:25px;padding:0;font:inherit;font-size:var(--fs-min);cursor:pointer;border:1px solid var(--line-2);background:var(--panel);color:var(--ink-3);border-radius:2px}
-.qdots button.done{background:var(--asphalt);border-color:var(--asphalt);color:#fff}
-.qdots button.cur{outline:2px solid var(--blu);outline-offset:1px}
 .chrow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .chrow .nm{display:block;font-size:var(--fs-title);font-weight:500} .chrow .sub{font-size:var(--fs-meta);color:var(--ink-3)}
 .chbar{grid-column:1/-1;height:4px;background:var(--dash);position:relative} .chbar i{position:absolute;left:0;top:0;bottom:0}
@@ -114,7 +96,6 @@ main{padding-top:22px}
 .qres img{width:64px;height:64px;object-fit:contain;background:#fff;border:1px solid var(--line-2);flex:none}
 .qres p{margin:0;font-size:var(--fs-s);line-height:1.45}
 .qres .sub{display:block;font-size:var(--fs-meta);color:var(--ink-3);margin-top:3px}
-nav{overflow-x:auto} nav button{white-space:nowrap;flex:none}
 .fbarrow{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
 .fbar-t{color:var(--blu);font-weight:600;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
@@ -291,55 +272,27 @@ input[type=number]{width:5.5em;font-variant-numeric:tabular-nums}
 .crash{background:var(--rosso-w);border:1px solid var(--rosso);padding:18px;margin:20px 0}
 .crash strong{display:block;color:var(--rosso);margin-bottom:8px}
 .crash pre{white-space:pre-wrap;font-size:var(--fs-meta);color:var(--ink-2);max-height:220px;overflow:auto;margin:0 0 12px}
-@media (max-width:520px){header h1{font-size:var(--fs-head)} .q{font-size:var(--fs-q)} nav button{padding:9px 10px;font-size:var(--fs-min)} .answers kbd{display:none}}
 /* big screens: use the width (phone layout below 1000px is unchanged) */
 .cols{display:grid;gap:0 26px}
 @media (min-width:1000px){
-  .wrap{max-width:1240px;padding:0 28px}
   .cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
   .cols>.cmain{order:-1}
   .colgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}
   .colgrid>.full{grid-column:1/-1}
   .q{max-width:none}
 }
-@media (pointer:coarse),(max-width:520px){.next kbd,.answers kbd,.qnav kbd,.btn kbd,.chip kbd{display:none}}
+@media (pointer:coarse),(max-width:520px){.answers kbd,.btn kbd,.chip kbd{display:none}}
 /* coach layout (Fable UX pass): do on the left, know on the right; one primary button per screen */
 .today{display:grid;gap:0 28px}
-.next{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ink);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:22px}
-.next .k{font-size:var(--fs-min);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.next h2{font-size:var(--fs-stop);margin:4px 0 2px}
-.next .sub{font-size:var(--fs-meta);color:var(--ink-2);margin:0}
-.next .nav-row{margin-top:14px}
 kbd{font:600 var(--fs-min) var(--ui);border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 50%,transparent);border-radius:var(--r-1);padding:0 5px;line-height:1.4}
-.next kbd,.answers kbd,.btn kbd,.chip kbd{margin-left:7px}
-.focus{display:grid;gap:10px}
+.answers kbd,.btn kbd,.chip kbd{margin-left:7px}
 details.othernotes{margin-top:10px;color:var(--ink-2)}
 details.othernotes>summary{cursor:pointer;font-size:var(--fs-meta)}
-.fcard{background:var(--panel);border:1px solid var(--line);padding:13px 15px}
-.fhead{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
-.fhead b{font-size:var(--fs-title)}
-.fhead .badge{white-space:nowrap;flex:none}
-.fcard .sub{font-size:var(--fs-meta);color:var(--ink-2);margin:3px 0 10px}
-.fcard .nav-row{margin-top:0}
-.stand{background:var(--panel);border:1px solid var(--line);padding:16px;margin-bottom:22px;display:grid;gap:14px}
-.stand .pace{margin:0}
-.stand .link{justify-self:start}
 details.why summary{cursor:pointer;color:var(--ink-3);font-size:var(--fs-meta);margin-top:3px}
 details.why p{margin:4px 0 0}
-.wrap.focusmode header,.wrap.focusmode .roadcap,.wrap.focusmode nav{display:none}
-.wrap.focusmode .road{height:5px;margin-top:10px}
 .wrap.focusmode main{padding-top:14px}
-.mline{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:14px;font-size:var(--fs-meta);color:var(--ink-2)}
-.mline b{color:var(--ink)}
-nav button.navdeck{margin-left:auto;flex:none!important;font-weight:400}
-details.settings>summary{cursor:pointer;font-size:var(--fs-meta);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:12px}
-@media (min-width:1000px){
-  .today{grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);align-items:start}
-  .focus{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-}
-@media (min-width:1400px){.wrap{max-width:1440px} .colgrid.three{grid-template-columns:1fr 1fr 1fr}}
+@media (min-width:1400px){.colgrid.three{grid-template-columns:1fr 1fr 1fr}}
 
-.gate .eyebrow{display:block;margin-bottom:2px}
 .hintbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--blu-w);
   color:var(--blu);font-size:var(--fs-meta);line-height:1.5;padding:8px 12px;margin-top:10px;border-radius:2px}
 .hintbar .mini{color:var(--blu);border-color:var(--blu)}
@@ -353,7 +306,6 @@ details.settings>summary{cursor:pointer;font-size:var(--fs-meta);letter-spacing:
 .answers.small{margin-top:12px}
 .answers.small button{padding:10px 8px;font-size:var(--fs-body)}
 .flip{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
-nav button .cnt{font-size:var(--fs-min);font-weight:600;background:var(--giallo-w);color:var(--giallo);padding:1px 6px;border-radius:9px;margin-left:5px;vertical-align:1px}
 
 /* ---- coach ---- */
 .ring{display:flex;gap:14px;align-items:center}
@@ -394,36 +346,16 @@ nav button .cnt{font-size:var(--fs-min);font-weight:600;background:var(--giallo-
 .truth p{margin:0;font-family:var(--serif);font-size:var(--fs-s);line-height:1.45}
 .truth .sub{display:block;font-family:var(--ui);font-size:var(--fs-meta);color:var(--verde);margin-top:3px}
 .qres .said{display:block;font-family:var(--ui);font-size:var(--fs-meta);color:var(--ink-3);margin-top:3px} .qres .said b{color:var(--ink)}
-.themesw{appearance:none;background:none;border:1px solid var(--line-2);color:var(--ink-3);font:inherit;font-size:var(--fs-min);letter-spacing:.04em;text-transform:none;padding:1px 7px;margin-left:8px;border-radius:10px;cursor:pointer;vertical-align:1px}
 /* coach v2: hero, stats, route, session bar */
-.hero{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
-.hero .ring{flex:1 1 230px}
-.herobody{flex:1 1 220px}
-.herobody .k{font-size:var(--fs-min);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.herobody .sub,.stats .sub,.resume .sub{display:block;font-size:var(--fs-meta);color:var(--ink-3);margin:2px 0 0}
-.donet{font-size:var(--fs-title);color:var(--verde)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);background:var(--panel)}
-.stats>div{padding:10px 12px;min-width:0}
-.stats>div+div{border-left:1px solid var(--line)}
-.stats .k{font-size:var(--fs-min);font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
-.stats b{display:block;font-size:var(--fs-body);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .link{appearance:none;background:none;border:0;padding:0;font:inherit;font-size:var(--fs-meta);color:var(--blu);cursor:pointer}
-.stats+.tile,.stats+.pace{margin-top:12px}
 .tile+.pace{margin-top:12px}
 .resume,.backbar{display:block;width:100%;text-align:left;background:var(--blu-w);border:1px solid var(--blu);color:var(--ink);padding:11px 13px;margin-bottom:12px;font:inherit;font-size:var(--fs-body)}
-.backbar{cursor:pointer;position:sticky;top:0;z-index:5}
+.backbar{cursor:pointer;position:sticky;top:var(--sticky-top);z-index:5}
 .backbar b{color:var(--blu)}
-.qbar .x{appearance:none;border:1px solid var(--line-2);background:var(--panel);color:var(--ink-2);width:36px;height:36px;font-size:var(--fs-body);cursor:pointer;border-radius:2px}
-.qbar .clock{font-size:var(--fs-title);font-variant-numeric:tabular-nums}
-.qnav{position:sticky;bottom:0;z-index:4;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--ground);border-top:1px solid var(--line);
-  padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:14px}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rosso);margin-left:6px;vertical-align:middle}
 .mhead2 .sub{display:block;font-size:var(--fs-meta);color:var(--ink-3);font-weight:400;margin-top:2px}
 details.how summary{font-size:var(--fs-meta)}
-nav{display:flex} nav button{flex:1 1 auto;padding:9px 10px}
-.qdots button.done{color:#F3F0E8}
-@media (pointer:coarse){.mini{min-height:36px} .chip{min-height:44px} .qdots button{width:32px;height:32px}}
-@media (max-width:420px){.stats b{font-size:var(--fs-body)} nav button{font-size:var(--fs-meta);padding:9px 6px}}
+@media (pointer:coarse){.mini{min-height:36px} .chip{min-height:44px}}
 .related{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 .related .k,.tile .k{font-size:var(--fs-min);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
 .en{display:block;margin-top:5px;font-family:var(--ui);font-style:normal}
@@ -468,7 +400,7 @@ table.words td:last-child{text-align:left}
 ol.route2{list-style:none;margin:0;padding:0}
 .stop{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:var(--s-4);padding-bottom:var(--s-5)}
 .stop:last-child{padding-bottom:0}
-li.stop.next{background:none;border:0;box-shadow:none;padding:0 0 var(--s-5);margin:0}   /* .next is also the old card class (until release 3) */
+li.stop.next{background:none;border:0;box-shadow:none;padding:0 0 var(--s-5);margin:0}
 li.stop.next:last-child{padding-bottom:0}
 .stop::before{content:"";position:absolute;left:12px;top:28px;bottom:0;width:4px;
   background:repeating-linear-gradient(180deg,var(--dash) 0 8px,transparent 8px 16px) center/1px 100% no-repeat,var(--asphalt)}
@@ -643,7 +575,6 @@ button.thumb{appearance:none;padding:0;border:0;background:none;cursor:zoom-in;f
 .verdict.v2 .rule{font-size:var(--fs-body);line-height:1.55}
 .vnext{margin-top:var(--s-5)}
 .vnext .btn{width:100%}
-html.qfocus{scroll-padding-bottom:88px}   /* not "focus": .focus is the focus-area grid until release 3 */
 /* one column below 1000 px: the verdict comes under the statement, the answers stay in a sticky bar at the bottom */
 @media (max-width:999px){
   .qstage.prac{min-height:calc(100vh - 30px);min-height:calc(100dvh - 30px)}
@@ -654,7 +585,6 @@ html.qfocus{scroll-padding-bottom:88px}   /* not "focus": .focus is the focus-ar
   .qlearn{order:2;border-left:0;border-top:1px solid var(--line);padding:var(--s-5)}
   .qlearn:empty{display:none}
   .abar{order:3;margin-top:auto;position:sticky;bottom:0;z-index:3;background:var(--panel);border-top:1px solid var(--line);padding:var(--s-2) var(--s-5) calc(var(--s-2) + env(safe-area-inset-bottom))}
-  .qcard.exam .abar{position:static}   /* a mock keeps its own sticky .qnav until release 3 */
   .abar.answered .answers,.abar.answered .locknote{display:none}
   .abar.answered .pnext{display:block}
   .vnext{display:none}
@@ -679,6 +609,340 @@ dialog.lightbox .lbin{position:relative;padding:var(--s-6) var(--s-4) var(--s-4)
 dialog.lightbox img{display:block;width:min(90vw,640px);max-width:100%;max-height:80vh;object-fit:contain;background:#fff;border-radius:var(--r-2)}
 dialog.lightbox .lbclose{position:absolute;top:4px;right:4px;appearance:none;width:36px;height:36px;display:grid;place-items:center;border:0;background:none;color:var(--ink-2);cursor:pointer;border-radius:var(--r-2)}
 @media (pointer:coarse){dialog.lightbox .lbclose{width:44px;height:44px}}
+/* ---- release 3: the shell (app bar, tab bar, road to the exam) and the other screens ---- */
+:root{--tabbar-h:0px;--sticky-top:0px}
+.wrap{margin:0 auto;padding:0 16px}
+@media (min-width:720px){.wrap{padding:0 24px}}
+@media (min-width:1100px){.wrap{padding:0 32px;max-width:1180px}}
+@media (min-width:1400px){.wrap{max-width:1320px}}
+main{padding-top:var(--s-5)}
+.wrap.focusmode main{padding-top:var(--s-3)}
+html.hasback{--back-h:52px}
+.iconbtn{appearance:none;flex:none;width:40px;height:40px;display:inline-grid;place-items:center;border:0;background:none;color:var(--ink-2);border-radius:var(--r-2);cursor:pointer;font:600 var(--fs-meta) var(--ui)}
+.iconbtn:hover{background:var(--panel-2);color:var(--ink)}
+.iconbtn:disabled{opacity:.4;cursor:default;background:none}
+@media (pointer:coarse){.iconbtn{width:44px;height:44px}}
+/* app bar */
+.appbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:var(--s-4);height:64px;background:var(--ground);border-bottom:1px solid var(--line);
+  margin:0 -16px;padding:0 16px}
+@media (min-width:720px){.appbar{margin:0 -24px;padding:0 24px}}
+@media (min-width:1100px){.appbar{margin:0 -32px;padding:0 32px}}
+.brand{font-size:var(--fs-title);font-weight:700;letter-spacing:-.01em;white-space:nowrap;color:var(--ink)}
+nav.tabs{display:flex;gap:var(--s-1);margin:0;border:0;flex:1 1 auto;min-width:0}
+nav.tabs button{appearance:none;position:relative;display:inline-flex;align-items:center;gap:var(--s-2);height:40px;padding:0 var(--s-3);border:0;border-radius:var(--r-2);
+  background:none;font:500 var(--fs-body) var(--ui);color:var(--ink-2);cursor:pointer;white-space:nowrap}
+nav.tabs button:hover{background:var(--panel-2);color:var(--ink)}
+nav.tabs button[aria-selected="true"]{color:var(--ink);font-weight:600}
+nav.tabs button[aria-selected="true"]::after{content:"";position:absolute;left:var(--s-3);right:var(--s-3);bottom:-12px;height:3px;border-radius:2px;background:var(--rosso)}
+nav.tabs .tabico{display:none}
+nav.tabs .dot{margin-left:0}
+nav.tabs .cnt{font-size:var(--fs-min);font-weight:600;background:var(--giallo-w);color:var(--giallo);padding:0 6px;border-radius:var(--r-pill)}
+.abright{display:flex;align-items:center;gap:var(--s-1);margin-left:auto}
+.iconbtn.aa{font-size:var(--fs-body);font-weight:700}
+details.status2{position:relative;margin-right:var(--s-2)}
+details.status2>summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:var(--fs-min);color:var(--ink-3);padding:6px 4px;border-radius:var(--r-1)}
+details.status2>summary::-webkit-details-marker{display:none}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--verde);flex:none}
+.sdot.saving,.sdot.conn{background:var(--blu)} .sdot.local{background:var(--ink-3)} .sdot.off{background:var(--giallo)} .sdot.bad{background:var(--rosso)}
+.pendpill{font-size:var(--fs-min);font-weight:600;background:var(--giallo-w);color:var(--giallo);padding:0 8px;border-radius:var(--r-pill);white-space:nowrap}
+.statuspop{position:absolute;right:0;top:calc(100% + 6px);z-index:12;width:max-content;max-width:280px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-2);
+  box-shadow:var(--shadow-2);padding:var(--s-2) var(--s-3);font-size:var(--fs-meta);color:var(--ink-2)}
+@media (max-width:1099px){.brand{display:none}}
+@media (max-width:719px){
+  :root:not(.qfocus){--tabbar-h:calc(56px + env(safe-area-inset-bottom));--sticky-top:48px}
+  .appbar{height:48px;gap:var(--s-2)}
+  .brand{display:block;font-size:var(--fs-body)}
+  .themebtn{display:none}
+  .sword{display:none}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:11;height:var(--tabbar-h);padding:0 0 env(safe-area-inset-bottom);gap:0;
+    background:var(--panel);border-top:1px solid var(--line)}
+  nav.tabs button{flex:1 1 0;flex-direction:column;justify-content:center;gap:2px;height:56px;padding:0 2px;border-radius:0;font-size:var(--fs-min);color:var(--ink-3)}
+  nav.tabs button:hover{background:none}
+  nav.tabs .tabico{display:block;line-height:0}
+  nav.tabs .tablab{font-size:calc(var(--fs-min) / var(--fz));max-width:100%;overflow:hidden;text-overflow:ellipsis}   /* the tab bar keeps its size, so five labels fit at Extra large */
+  nav.tabs button[aria-selected="true"]{color:var(--ink)}
+  nav.tabs button[aria-selected="true"]::after{left:28%;right:28%;top:0;bottom:auto}
+  nav.tabs .dot,nav.tabs .cnt{position:absolute;top:6px;left:calc(50% + 8px);margin:0}
+  nav.tabs .cnt{padding:0 5px}
+  body:has(:is(input,textarea,select):focus) nav.tabs{display:none}
+  :root:has(:is(input,textarea,select):focus){--tabbar-h:0px}
+  .toast{bottom:calc(68px + env(safe-area-inset-bottom))}
+}
+.wrap.focusmode nav.tabs,.wrap.focusmode .abright .aa,.wrap.focusmode .themebtn{display:none}
+/* the road to the exam: six stops, each a stretch of road and a kilometre stone */
+.examroad{padding:var(--s-4) 0 var(--s-2);border-bottom:1px solid var(--line)}
+ol.erstops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;align-items:center}
+.erstop{position:relative;display:flex;align-items:center;min-width:0;height:44px}
+.erseg{position:relative;flex:1 1 auto;height:10px;background:var(--asphalt);overflow:visible}
+.erseg::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--dash) 0 12px,transparent 12px 24px)}
+.erseg>i{position:absolute;left:0;top:0;bottom:0;background:var(--road-verde)}
+.erstop:first-child .erseg{border-radius:var(--r-1) 0 0 var(--r-1)}
+.erpin{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--blu);border:2px solid var(--panel);box-shadow:var(--shadow-1);z-index:2}
+.erpintag{position:absolute;bottom:calc(100% + 6px);left:-4px;white-space:nowrap;font-size:var(--fs-min);font-weight:600;color:var(--blu);background:var(--blu-w);
+  padding:1px 8px;border-radius:var(--r-pill)}
+.erpin.r .erpintag{left:auto;right:-4px}
+.erbtn{appearance:none;position:relative;flex:none;width:32px;height:44px;margin:0 -4px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;z-index:3;
+  font:inherit;color:inherit}
+.erkm{width:24px;height:26px;display:grid;place-items:center;border-radius:6px 6px 3px 3px;font:700 var(--fs-min)/1 var(--ui);background:var(--panel);
+  border:2px solid var(--line-ctl);border-top:5px solid var(--rosso);color:var(--ink-2)}
+.erstop.done .erkm{background:var(--road-verde);border-color:var(--road-verde);border-top-color:var(--rosso);color:var(--panel)}
+.erstop.now .erkm{border-color:var(--blu);border-top-color:var(--rosso);box-shadow:0 0 0 3px var(--blu-w);color:var(--blu)}
+.erstop.later .erkm{color:var(--ink-3)}
+.erbtn:hover .erkm{border-color:var(--ink-2);border-top-color:var(--rosso)}
+.erlab{position:absolute;top:calc(100% - 2px);right:0;white-space:nowrap;font-size:var(--fs-min);color:var(--ink-3);text-align:right}
+.erlab b{color:var(--ink-2)}
+.erstop.now .erlab,.erstop.now .erlab b{color:var(--ink);font-weight:600}
+.examroad .erstops{margin-bottom:var(--s-5)}
+.ercap{margin:0;font-size:var(--fs-meta);color:var(--ink-2)}
+.ercap b{color:var(--ink)}
+.examroad.wait .erseg{background:none;border:1px dashed var(--line-2)} .examroad.wait .erseg::before{display:none}
+.examroad.wait .erbtn{cursor:default}
+@media (max-width:1099px){.erstop:not(.now) .erlab .lab-name{display:none}}
+@media (max-width:719px){
+  .examroad{padding-top:var(--s-3)}
+  .examroad .erstops{margin-bottom:var(--s-2)}
+  .erlab,.erpintag{display:none}
+  .erstop{height:44px}
+}
+/* the milestone panel and the settings sheet */
+dialog.milepanel,dialog.sheet,dialog.qsheet{padding:0;border:0;color:var(--ink);background:var(--panel);box-shadow:var(--shadow-3)}
+dialog.milepanel::backdrop,dialog.sheet::backdrop,dialog.qsheet::backdrop{background:var(--scrim)}
+dialog.milepanel{border-radius:var(--r-3);width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog.milepanel::backdrop{background:rgba(35,40,44,.18)}
+.mpin{padding:var(--s-4) var(--s-5) var(--s-5)}
+.mphead{display:flex;align-items:center;gap:var(--s-2)}
+.mphead h2{font-size:var(--fs-stop);flex:1 1 auto}
+.mphead .iconbtn{margin-right:-8px}
+.mpmeans{margin:var(--s-2) 0 0;color:var(--ink-2);font-size:var(--fs-body)}
+dialog.milepanel h3{font-size:var(--fs-min);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:var(--s-4) 0 var(--s-1)}
+.mpgoal{margin:0;font-size:var(--fs-meta);color:var(--ink-2)}
+ul.mpchecks{list-style:none;margin:var(--s-3) 0 0;padding:0}
+ul.mpchecks li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:var(--s-2);align-items:start;padding:var(--s-2) 0;border-top:1px solid var(--line);font-size:var(--fs-meta)}
+.mpic{color:var(--ink-3);padding-top:2px} ul.mpchecks li.ok .mpic{color:var(--verde)}
+.mpv{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);text-align:right}
+ul.mpchecks li:not(.ok) .mpv{color:var(--giallo)}
+.mpbar{display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-3);font-size:var(--fs-meta);color:var(--ink-3)}
+.mpbar .mbar{flex:1 1 auto;margin:0}
+@media (max-width:719px){
+  dialog.milepanel{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;border-radius:var(--r-3) var(--r-3) 0 0;max-height:85vh;padding-bottom:env(safe-area-inset-bottom)}
+}
+dialog.sheet{position:fixed;inset:0 0 0 auto;margin:0;height:100%;max-height:100%;width:420px;max-width:100%;border-left:1px solid var(--line)}
+.sheetin{display:flex;flex-direction:column;height:100%}
+.sheethead{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-3) var(--s-4) var(--s-3) var(--s-5);border-bottom:1px solid var(--line)}
+.sheethead h2{font-size:var(--fs-stop);flex:1 1 auto}
+.sdone{display:none}
+.sheetbody{overflow:auto;padding:var(--s-2) var(--s-5) var(--s-6)}
+.field{padding:var(--s-4) 0;border-bottom:1px solid var(--line)}
+.flabel{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);font-weight:600;margin-bottom:var(--s-2)}
+.fhint{margin:var(--s-2) 0 0;font-size:var(--fs-meta);color:var(--ink-3)}
+.field input[type=number],.field input[type=date]{font:inherit;font-size:var(--fs-body);padding:8px 10px;border:1px solid var(--line-ctl);border-radius:var(--r-2);background:var(--panel);color:var(--ink);width:180px;min-height:44px}
+.saved{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-min);font-weight:600;color:var(--verde)}
+@media (max-width:719px){dialog.sheet{width:100%;border-left:0} .sclose{display:none} .sdone{display:inline-flex}}
+/* segmented control and switch */
+.seg{position:relative;display:grid;gap:0;padding:3px;background:var(--sunk);border-radius:var(--r-pill);width:100%;max-width:440px}
+.segpill{position:absolute;top:3px;left:3px;bottom:3px;background:var(--panel);border-radius:var(--r-pill);box-shadow:var(--shadow-1)}
+.seg button{appearance:none;position:relative;z-index:1;border:0;background:none;font:500 var(--fs-meta) var(--ui);color:var(--ink-2);min-height:36px;padding:4px 10px;
+  border-radius:var(--r-pill);cursor:pointer;line-height:1.2}
+.seg button[aria-checked="true"]{color:var(--ink);font-weight:600}
+@media (pointer:coarse){.seg button{min-height:44px}}
+button.switch{appearance:none;position:relative;width:48px;height:28px;border-radius:var(--r-pill);border:0;background:var(--line-2);cursor:pointer;padding:0}
+button.switch .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--panel);box-shadow:var(--shadow-1)}
+button.switch[aria-checked="true"]{background:var(--verde)} button.switch[aria-checked="true"] .knob{left:23px}
+/* row menu */
+.menu{position:fixed;z-index:30;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-2);box-shadow:var(--shadow-3);padding:var(--s-1)}
+.menu button{appearance:none;display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:var(--fs-body);color:var(--ink);padding:10px 12px;border-radius:var(--r-1);cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--panel-2)}
+/* skeleton: grey blocks, no shimmer */
+.skel .sk{display:block;background:var(--sunk);border-radius:var(--r-2);margin-bottom:var(--s-3);height:18px}
+.sk.w30{width:30%} .sk.w60{width:60%} .sk.h30{height:30px} .sk.bar{height:6px} .sk.stop{height:90px} .sk.card{height:220px} .sk.card.short{height:140px} .sk.row{height:56px}
+.skgrid,.skrow2{display:grid;gap:var(--s-5)}
+@media (min-width:1100px){.skgrid{grid-template-columns:minmax(0,1fr) 380px} .skrow2{grid-template-columns:1fr 1fr}}
+/* Today */
+.today{display:grid;gap:var(--s-6)}
+@media (min-width:1100px){.today{grid-template-columns:minmax(0,1fr) minmax(340px,400px);gap:var(--s-7);align-items:start}}
+.tright{display:grid;gap:var(--s-5)}
+.standcard{display:grid;gap:var(--s-3)}
+.standcard hr{border:0;border-top:1px solid var(--line);margin:var(--s-1) 0;width:100%}
+.standhead{margin:0;font-size:var(--fs-title);font-weight:600;line-height:1.3}
+.standline{margin:0;font-size:var(--fs-meta);color:var(--ink-2)}
+.standcard .mile{border-top:0;padding:0}
+.standcard .pace{margin:0;border:0;padding:0;background:none;font-size:var(--fs-meta)}
+.alllink{justify-self:start;padding-left:0}
+.cardhead{display:flex;align-items:baseline;gap:var(--s-2);margin-bottom:var(--s-2)}
+.opt{font-size:var(--fs-min);color:var(--ink-3)}
+.frows{display:grid}
+.frow{display:flex;gap:var(--s-2);align-items:flex-start;padding:var(--s-3) 0;border-top:1px solid var(--line)}
+.frows+.frow,.cardhead+.frow,.cardhead+.frows .frow:first-child{border-top:0}
+.ftxt{flex:1 1 auto;min-width:0}
+.fname{display:flex;gap:var(--s-2);align-items:baseline;flex-wrap:wrap}
+.fname b{font-size:var(--fs-body)}
+.fmeta{margin:2px 0 0;font-size:var(--fs-meta);color:var(--ink-3)}
+.frow .btn.text{padding-left:0}
+.milerow{display:flex;gap:var(--s-2);flex-wrap:wrap}
+.kmstone{appearance:none;width:30px;height:32px;display:grid;place-items:center;padding:0;cursor:pointer;border-radius:6px 6px 3px 3px;font:700 var(--fs-min)/1 var(--ui);
+  background:var(--panel);border:2px solid var(--line-ctl);border-top:5px solid var(--rosso);color:var(--ink-3)}
+.kmstone.done{background:var(--road-verde);border-color:var(--road-verde);border-top-color:var(--rosso);color:var(--panel)}
+.kmstone.now{border-color:var(--blu);border-top-color:var(--rosso);color:var(--blu);box-shadow:0 0 0 3px var(--blu-w)}
+.kmstone[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+@media (pointer:coarse){.kmstone{width:44px;height:44px}}
+section.intro{background:var(--blu-w);border-radius:var(--r-3);padding:var(--s-4) var(--s-5);margin-bottom:var(--s-5)}
+.introhead{display:flex;justify-content:space-between;align-items:center;font-size:var(--fs-title)}
+section.intro ol{margin:var(--s-2) 0 0;padding-left:1.3em;color:var(--ink-2)}
+/* Practice */
+.launch{display:grid;gap:var(--s-4);margin-bottom:var(--s-6)}
+@media (min-width:720px){.launch{grid-template-columns:1fr 1fr}}
+.launchcard h2{font-size:var(--fs-stop)}
+.launchcard p{margin:var(--s-1) 0 0;color:var(--ink-2)}
+.secthead{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-3)}
+.secthead .seg{width:auto;min-width:320px}
+.chgrid{display:grid;gap:var(--s-3)}
+@media (min-width:720px){.chgrid{grid-template-columns:1fr 1fr}}
+@media (min-width:1400px){.chgrid{grid-template-columns:1fr 1fr 1fr}}
+.chrow2{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-3);padding:var(--s-3) var(--s-4)}
+.chtop{display:flex;gap:var(--s-2);align-items:baseline;flex-wrap:wrap}
+.chname{font-size:var(--fs-body);flex:1 1 auto;min-width:0}
+.chrate{font-weight:600;font-size:var(--fs-meta);white-space:nowrap}
+.chbar2{height:6px;background:var(--sunk);border-radius:var(--r-1);margin:var(--s-2) 0;overflow:hidden}
+.chbar2 i{display:block;height:100%}
+.chfoot{display:flex;align-items:center;gap:var(--s-3)}
+.chmeta{flex:1 1 auto;font-size:var(--fs-meta);color:var(--ink-3)}
+.chfoot .btn.text{padding:4px}
+.note.foot{margin-top:var(--s-5)}
+/* Mistakes */
+.mband{display:flex;gap:var(--s-4);align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:var(--s-6)}
+.mband h2{font-size:var(--fs-head)}
+.mbmeta{margin:2px 0 0;color:var(--ink-3);font-size:var(--fs-meta)}
+.mbacts{display:flex;gap:var(--s-3);flex-wrap:wrap}
+.sect>h2{font-size:var(--fs-min);letter-spacing:.06em}
+.focusgrid{display:grid;gap:var(--s-3)}
+@media (min-width:720px){.focusgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:719px){.focusgrid{grid-auto-flow:column;grid-auto-columns:85%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:var(--s-2)} .fcard2{scroll-snap-align:start}}
+.fcard2{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-3);padding:var(--s-4)}
+.fcard2 .nav-row{margin-top:var(--s-3)}
+.mlayout{display:grid;gap:var(--s-5)}
+@media (min-width:1000px){.mlayout{grid-template-columns:240px minmax(0,1fr);align-items:start} .mfilters{position:sticky;top:80px}}
+.mfilters{display:grid;gap:var(--s-4);align-content:start}
+.fgroup{display:grid;gap:var(--s-2)}
+.flab{font-size:var(--fs-meta);color:var(--ink-3)}
+.ftags .chip{justify-content:space-between;text-align:left}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)} .chip[aria-pressed="true"] .n{color:var(--panel);opacity:.75}
+label.check{display:flex;gap:var(--s-2);align-items:center;font-size:var(--fs-body);cursor:pointer;min-height:36px}
+label.check input{width:18px;height:18px;accent-color:var(--ink)}
+@media (max-width:999px){
+  .mfilters{position:sticky;top:var(--sticky-top);z-index:4;background:var(--ground);display:flex;flex-wrap:nowrap;overflow-x:auto;align-items:center;gap:var(--s-3);padding:var(--s-2) 0;border-bottom:1px solid var(--line)}
+  .fhead2,.flab{display:none}
+  .fgroup{display:flex;gap:var(--s-2);flex:none}
+  .mfilters .seg{width:auto;min-width:220px}
+  label.check{flex:none;white-space:nowrap}
+  .ftags .chip{white-space:nowrap}
+}
+.mgroup2{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-3);margin-bottom:var(--s-3)}
+.mghead{appearance:none;width:100%;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:var(--r-3)}
+.mghead:hover{background:var(--panel-2)}
+.mgchev{color:var(--ink-3);line-height:0}
+.mgname{flex:1 1 auto;min-width:0}
+.mgname b{display:block;font-size:var(--fs-title)}
+.mgsub{display:block;font-size:var(--fs-meta);color:var(--ink-3)}
+.riskmeter{display:flex;gap:3px}
+.riskmeter i{width:8px;height:8px;border-radius:50%;background:var(--line-2)}
+.riskmeter i.on{background:var(--rosso)}
+.mgbody{padding:0 var(--s-4) var(--s-3)}
+.mgacts{display:flex;gap:var(--s-4);border-top:1px solid var(--line);padding-top:var(--s-2)}
+.mgacts .btn.text{padding-left:0}
+.risk2{display:block;width:10px;height:10px;border-radius:50%;margin-top:8px}
+.srow.closed{opacity:.6}
+/* Progress */
+.progress{display:grid;gap:var(--s-5)}
+@media (min-width:1100px){.progress{grid-template-columns:1fr 1fr;align-items:start} .pchap,.psettings{grid-column:1/-1}}
+.progress .card{display:grid;gap:var(--s-3);align-content:start} .progress .card>.btn.text{justify-self:start;padding-left:0}
+.mockchart{width:100%;max-width:520px}
+.mroad ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center}
+.mroad li{display:flex;align-items:center;position:relative;padding-bottom:22px}
+.mseg{flex:1 1 auto;height:8px;background:var(--asphalt);position:relative;overflow:hidden}
+.mseg i{position:absolute;left:0;top:0;bottom:0;background:var(--road-verde)}
+.mroad .kmstone{margin-left:-4px;z-index:1}
+.mlab{position:absolute;right:2px;bottom:0;font-size:var(--fs-min);color:var(--ink-3)}
+.mphone{display:none}
+@media (max-width:719px){.mphone{display:block} .pmiles>.mile{display:none}}
+.patrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s-3);padding:var(--s-2) 0;border-top:1px solid var(--line)}
+.plab{font-size:var(--fs-body)} .prate{font-size:var(--fs-meta)}
+.pbar{grid-column:1/-1;height:6px;background:var(--sunk);border-radius:var(--r-1);overflow:hidden} .pbar i{display:block;height:100%}
+.pmeta{grid-column:1/-1;font-size:var(--fs-meta);color:var(--ink-3)}
+.ptime .pace{margin:0;border:0;padding:0;background:none}
+.ptime .statline{margin:0}
+.chtables{display:grid;gap:var(--s-5)}
+@media (min-width:1000px){.chtables{grid-template-columns:1fr 1fr}}
+table.chtable{width:100%;border-collapse:collapse;font-size:var(--fs-meta)}
+table.chtable th{text-align:left;font-size:var(--fs-min);font-weight:600;color:var(--ink-3);padding:4px 6px;border-bottom:1px solid var(--line)}
+table.chtable td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.chtable td.num,table.chtable th:not(:first-child){text-align:right}
+.wcell{display:inline-flex;align-items:center;gap:var(--s-2)}
+.minibar{display:inline-block;width:60px;height:6px;background:var(--sunk);border-radius:var(--r-1);overflow:hidden} .minibar i{display:block;height:100%}
+.psettings{display:flex}
+/* Deck */
+.deckhead{margin-bottom:var(--s-4)}
+.deckhead h2{font-size:var(--fs-head);margin-bottom:var(--s-3)}
+.decknums{margin:var(--s-2) 0 0;font-size:var(--fs-meta);color:var(--ink-2)}
+#panel-deck>.seg{max-width:560px;margin-bottom:var(--s-5)}
+.history>.note{margin-bottom:var(--s-4)}
+/* Revision */
+.revision{display:grid;gap:var(--s-5)}
+@media (min-width:1000px){.revision{grid-template-columns:minmax(0,1fr) 340px;gap:var(--s-7);align-items:start} .revside{position:sticky;top:80px}}
+.rtitle{font-size:var(--fs-head);margin:var(--s-1) 0 var(--s-2)}
+.rwhy{margin:0;color:var(--ink-2);max-width:68ch}
+.rsect{margin-top:var(--s-6)}
+.rsect.first{margin-top:0}
+.rsect h3{font-size:var(--fs-min);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:var(--s-2)}
+.rsubs{list-style:none;margin:0;padding:0}
+.rsubs li{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-meta);padding:6px 0;border-top:1px solid var(--line)}
+.revside{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-3);padding:var(--s-4)}
+.revbar{display:grid;gap:var(--s-2);margin-top:var(--s-5)}
+.revbar .btn{width:100%}
+table.words{width:100%;border-collapse:collapse;font-size:var(--fs-meta)} table.words td{padding:4px 0;border-top:1px solid var(--line)} table.words td+td{color:var(--ink-2);padding-left:var(--s-3)}
+@media (max-width:999px){
+  .revision{padding-bottom:140px}
+  .revbar{position:fixed;left:0;right:0;bottom:var(--tabbar-h);z-index:9;background:var(--ground);border-top:1px solid var(--line);margin:0;padding:var(--s-3) var(--s-4);
+    grid-template-columns:1fr 1fr}
+  .revbar .btn:first-child{grid-column:1/-1}
+  .revside{background:none;border:0;padding:0}
+}
+/* the mock: bar with a centred clock, the question grid, inline confirms */
+.mockbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--s-3);min-height:48px;margin-bottom:var(--s-3);font-size:var(--fs-meta);color:var(--ink-2)}
+.mockbar .clock{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-stop);font-weight:600;color:var(--ink)}
+.mockbar .clock.low{color:var(--rosso)}
+.mockbar .leave{justify-self:end}
+@media (max-width:719px){.mbcount{display:none}}
+@media (min-width:1000px){.card.qcard.exam{grid-template-columns:minmax(0,1fr) 340px}}
+.qlearn.mockrail{display:block}
+.dotgrid{display:grid;grid-template-columns:repeat(6,40px);gap:6px}
+.dotgrid button{appearance:none;width:40px;height:40px;padding:0;font:600 var(--fs-min) var(--ui);cursor:pointer;border:1.5px solid var(--line-ctl);background:var(--panel);color:var(--ink-2);border-radius:var(--r-2)}
+.dotgrid button.done{background:var(--ink-2);border-color:var(--ink-2);color:var(--panel)}
+.dotgrid button.cur{outline:2px solid var(--blu);outline-offset:2px}
+@media (pointer:coarse){.dotgrid{grid-template-columns:repeat(6,44px)} .dotgrid button{width:44px;height:44px}}
+.dglegend{display:flex;align-items:center;gap:6px;margin:var(--s-2) 0 var(--s-4);font-size:var(--fs-min);color:var(--ink-3)}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid var(--line-ctl);margin-left:8px} .lg:first-child{margin-left:0} .lg.done{background:var(--ink-2);border-color:var(--ink-2)}
+.railnav{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin-bottom:var(--s-2)}
+.railfinish{width:100%}
+.confirm{background:var(--panel);border:1.5px solid var(--giallo);border-radius:var(--r-2);padding:var(--s-3) var(--s-4)}
+.confirm p{margin:0}
+.mockstrip{display:none}
+@media (max-width:999px){
+  .qlearn.mockrail{display:none}
+  .qcard.exam .abar{position:sticky;bottom:var(--tabbar-h)}
+  .mockstrip{display:flex;align-items:center;gap:var(--s-2)}
+  .mstrip{appearance:none;flex:1 1 auto;min-height:44px;border:1px solid var(--line);background:var(--panel-2);border-radius:var(--r-pill);font:inherit;font-size:var(--fs-meta);color:var(--ink-2);cursor:pointer}
+  .mstrip b{color:var(--ink)}
+}
+dialog.qsheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;border-radius:var(--r-3) var(--r-3) 0 0;padding-bottom:env(safe-area-inset-bottom)}
+.qsin{padding:var(--s-3) var(--s-4) var(--s-5)}
+.qshead{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s-3)}
+.qsin .dotgrid{grid-template-columns:repeat(6,minmax(0,1fr))} .qsin .dotgrid button{width:100%}
+.qsin .railin>.btn.text{display:block;margin:var(--s-2) auto 0}
+.answers button.sel svg{color:var(--blu)}
+/* sticky bottom bars sit above the tab bar */
+.actionbar{bottom:var(--tabbar-h)}
+@media (max-width:999px){.abar{bottom:var(--tabbar-h)}}
+html.qfocus{scroll-padding-bottom:88px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
     transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
@@ -689,7 +953,7 @@ dialog.lightbox .lbclose{position:absolute;top:4px;right:4px;appearance:none;wid
   transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
 </style>
 
-<div id="root"><div class="wrap"><div class="empty" style="margin-top:40px"><strong>Loading…</strong></div></div></div>
+<div id="root"><div class="wrap"><header class="appbar"><span class="brand">Revenge Round</span></header><div class="examroad wait"><p class="ercap">Loading…</p></div><main><div class="skel" aria-busy="true"><i class="sk w30"></i><i class="sk h30 w60"></i><i class="sk bar"></i><i class="sk stop"></i><i class="sk stop"></i></div></main></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -932,13 +1196,17 @@ function App(){
   const [bank,setBank]=useState(BANK);
   const [bankErr,setBankErr]=useState("");
   const [docs,setDocs]=useState(null);
+  const [logErr,setLogErr]=useState(false);
   const [outboxVer,setOutboxVer]=useState(0);
   const [session,setSession]=useState(null);   // a running session spec
   const [theme,setTheme]=useState(()=>{try{return localStorage.getItem("patente-theme")||"light";}catch(e){return"light";}});
   useEffect(()=>{document.documentElement.setAttribute("data-theme",theme);try{localStorage.setItem("patente-theme",theme);}catch(e){}},[theme]);
   const toggleTheme=()=>setTheme(t=>t==="dark"?"light":"dark");
   const [rev,setRev]=useState(null);           // an open revision card
+  const revFrom=useRef(null);                  // where a revision was opened from: its view and scroll position
   const [sessOpen,setSessOpen]=useState(true); // a running session stays alive while you look at another tab
+  const [settingsOpen,setSettingsOpen]=useState(false);
+  const [mile,setMile]=useState(null);         // an open milestone panel {id, anchor}
   const [live,setLive]=useState(()=>{const l=liveRead();return l&&l.spec&&l.sid?l:null;});
   const byId=useMemo(()=>{const m={};cards.forEach(c=>{if(c&&c.id)m[c.id]=c;});return m;},[cards]);
 
@@ -973,7 +1241,7 @@ function App(){
   const server=!!(store&&store.kind==="server");
   const reloadLog=useCallback(async()=>{
     const r=await flushOutbox();setOutboxVer(v=>v+1);
-    try{const d=await fetchLog();setDocs(d);}catch(e){setDocs(d=>d||[]);}
+    try{const d=await fetchLog();setDocs(d);setLogErr(false);}catch(e){setLogErr(true);setDocs(d=>d||[]);}
     return r;
   },[]);
   useEffect(()=>{if(!server)return;
@@ -1037,10 +1305,10 @@ function App(){
   const endLive=()=>{const l=live;setLive(null);saveLeftover(bank,l,cards).then(r=>{say(r?"Answers saved":"Nothing to save");reloadLog();});};
   const sugg=useMemo(()=>m?revisionSuggestions(bank,m):[],[m]);   // eslint-disable-line
 
-  const top=()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:"smooth"}));
+  const top=()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:REDUCED()?"auto":"smooth"}));
   const start=spec=>{if(session&&!window.confirm("A session is still running. End it and start this one? Its answers are saved."))return;
     if(session){const l=liveRead();if(l)saveLeftover(bank,l,cards).then(()=>reloadLog());}
-    setRev(null);setLive(null);setSessOpen(true);setSession(Object.assign({key:Date.now()},spec));top();};
+    revFrom.current=null;setRev(null);setLive(null);setSessOpen(true);setSession(Object.assign({key:Date.now()},spec));top();};
   const startMock=()=>start({title:"Mock exam",mode:"x",exam:true,blocks:[{label:"Mock exam",mode:"x",items:examDraw(bank).map(qi=>({qi,mode:"x"}))}]});
   const startPlan=which=>{if(!plan)return;const rest=plan.blocks.filter(b=>!b.exam);
     if(which==="mock"||!rest.length){startMock();return;}
@@ -1051,77 +1319,90 @@ function App(){
     savePrefs({revised:r});
     if(ms>5000)queueBatch({day:d,session:{id:newId("rev-"),start:Date.now()-ms,end:Date.now(),activeMs:ms,mode:"rev",title:"Revision · "+target.name},events:[]}).then(()=>reloadLog());
   };
-  const openRev=t=>{setSessOpen(false);setRev(t);top();};
+  // a revision remembers where it was opened, and Done / Skip go back there (view and scroll position)
+  const viewRef=useRef(view);viewRef.current=view;
+  const openRev=t=>{revFrom.current={view:viewRef.current,y:window.scrollY};setSessOpen(false);setRev(t);top();};
+  const closeRev=()=>{const f=revFrom.current;revFrom.current=null;setRev(null);
+    if(f){setView(f.view);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:f.y})));}else top();};
+  const go=k=>{setSessOpen(false);setRev(null);revFrom.current=null;setView(k);};
+  const openMile=(id,anchor)=>setMile({id,anchor:anchor||null});
+  const mileAct=kind=>{if(kind==="mock")startMock();else if(kind==="mistakes")go("mistakes");
+    else{const gc=m&&plan?guideCtx(m,plan):null;if(gc&&gc.rest.length)start({title:"Today",mode:"t",blocks:gc.rest});else startPlan();}};
+
+  // Enter runs the one filled button of the screen ([data-primary]); the question screen has its own keys
+  useEffect(()=>{
+    const f=e=>{if(e.key!=="Enter"||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat)return;
+      if(MENU_OPEN||document.querySelector("dialog[open]"))return;
+      const t=e.target;if(t&&t.closest&&t.closest("button,a,input,select,textarea,summary,[role=tab],[role=radio],[role=switch],[role=menuitem],[contenteditable]"))return;
+      if(document.querySelector("main .qstage"))return;
+      const b=Array.from(document.querySelectorAll("main [data-primary]:not([disabled])")).find(x=>x.offsetParent!==null);
+      if(b){e.preventDefault();b.click();}};
+    window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f);},[]);
 
   const b=buckets(cards);
-  const recent=examTests(tests).slice(-3);
+  const recent=scoredTests(tests).slice(-3);   // a mock with English opened does not count (4.7)
   const avg=recent.length?recent.reduce((s,t)=>s+t.errors,0)/recent.length:null;
   const ready=recent.length>=3&&recent.every(t=>t.errors<=2);
   const n=b.drillable||1;
   const due=b.dueToday+b.dueAgain+b.review;
-  const tabs=[["today","Today"],["practice","Practice"],["mistakes","Mistakes"],["progress","Progress"],["deck","Deck"]];
-  const deckTabs=[["drill","Drill"],["fix","Fix"],["cards","Cards"],["add","Add"]];
   const pending=outboxRead().length;
 
   let coach=null;
-  if(!server)coach=link==="connecting"?h(EmptyState,{title:"Connecting…"}):
+  if(!server)coach=link==="connecting"?null:
     h(EmptyState,{title:"The coach needs the server",text:"Today, Practice, Mistakes and Progress read the question list and your answer log from server.py. The Deck works without it.",
-      action:{label:"Open the Deck",ghost:true,run:()=>setView("deck")}});
+      action:{label:"Open the Deck",ghost:true,run:()=>go("deck")}});
   else if(bankErr)coach=h(EmptyState,{tone:"error",title:"The question list did not load",text:bankErr,
     action:{label:"Try again",run:()=>{setBankErr("");loadBank().then(setBank).catch(e=>setBankErr(String(e.message||e)));}}});
-  else if(!m)coach=h(EmptyState,{title:"Loading the question list and your answers…"});
+  const skel=shape=>coach||(!m?h(Skeleton,{shape}):null);
+  const logBanner=server&&m&&logErr?h(Banner,{tone:"warn",action:{label:"Try again",run:()=>reloadLog()}},"Your answers did not load. The plan below may be out of date."):null;
 
-  const inCoach=view!=="deck";
   let main;
-  const sessEl=!coach&&session?h("section",{key:"s",hidden:!sessOpen||!!rev},h(Session,{key:session.key,B:bank,m,spec:session,resume:session.resume,cards,saveCard,saveTest,savePrefs,prefs,say,
+  const sessEl=!coach&&m&&session?h("section",{key:"s",hidden:!sessOpen||!!rev},h(Session,{key:session.key,B:bank,m,spec:session,resume:session.resume,cards,saveCard,saveTest,savePrefs,prefs,say,
     plan,sugg,onSaved:()=>reloadLog(),onEnd:()=>{setSession(null);setSessOpen(true);setRound(r=>r+1);top();},
     onNext:spec=>{setRev(null);setLive(null);setSessOpen(true);setSession(Object.assign({key:Date.now()},spec));top();},
     onRevise:t=>{setSession(null);setSessOpen(true);openRev(t);}})):null;
-  const backBar=session&&(!sessOpen||rev)?h("button.backbar",{onClick:()=>{setRev(null);setSessOpen(true);setView(v=>v==="deck"?"today":v);top();}},
-    h("b",null,session.exam?"Mock exam running":"Session in progress")," · back to it ›"):null;
-  if(!coach&&rev)main=h(Revision,{B:bank,m,target:rev,savePrefs,
+  const backBar=session&&(!sessOpen||rev)?h("button.backbar",{type:"button",onClick:()=>{revFrom.current=null;setRev(null);setSessOpen(true);setView(v=>v==="deck"?"today":v);top();}},
+    h("b",null,session.exam?"Mock exam running":"Session in progress")," · back to it",h(Icon,{d:ICON["chevron-right"],size:16})):null;
+  if(!coach&&m&&rev)main=h(Revision,{B:bank,m,target:rev,savePrefs,
     onTest:(qs,ms)=>{logRevision(rev,ms);start({title:"Test me · "+rev.name,mode:"v",blocks:[{label:"Test me · "+rev.name,mode:"v",items:qs.map(qi=>({qi,mode:"v"}))}]});},
-    onDone:ms=>{logRevision(rev,ms);setRev(null);top();},doneLabel:"Done"});
+    onDone:ms=>{logRevision(rev,ms);closeRev();},doneLabel:"Done"});
   else if(session&&sessOpen)main=null;
   else main=[
-    h("section",{key:"t",hidden:view!=="today",role:"tabpanel"},coach||h(Today,{B:bank,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress:()=>setView("progress"),
-      live:session?null:live,resumeLive,endLive,start,reloadLog,active:view==="today"&&!session&&!rev})),
-    h("section",{key:"p",hidden:view!=="practice",role:"tabpanel"},coach||h(Practice,{B:bank,m,start,openRev})),
-    h("section",{key:"m",hidden:view!=="mistakes",role:"tabpanel"},coach||h(Mistakes,{B:bank,m,start,openRev,saveCard,say})),
-    h("section",{key:"g",hidden:view!=="progress",role:"tabpanel"},coach||h(CoachProgress,{B:bank,m,prefs,savePrefs}),
-      h("details",{className:"older",style:{marginTop:28}},h("summary",null,"Your old cards and earlier tests"),
-        h(Progress,{visible:true,cards,tests,b,avg}),
-        h("div.sect",null,h("h2",null,"Chapter drill scores (logged by hand)")),
-        h(Chapters,{visible:true,chapters,saveChapter,deleteChapter,say}))),
-    h("section",{key:"d",hidden:view!=="deck",role:"tabpanel"},
-      h("div.subnav",null,deckTabs.map(([k,label])=>h("button.chip",{key:k,"aria-pressed":String(deckView===k),onClick:()=>setDeckView(k)},label,
-        k==="fix"&&b.blocked?h("span.n",null,b.blocked):null))),
-      h(Drill,{visible:deckView==="drill",cards,byId,tests,saveCard,say,round,goFix:()=>setDeckView("fix")}),
-      h(Fix,{visible:deckView==="fix",cards,saveCard,say}),
-      h(Cards,{visible:deckView==="cards",cards,tests,saveCard,deleteCard,say}),
-      h(Add,{visible:deckView==="add",cards,tests,saveCard,saveTest,say,onDone:()=>{setRound(r=>r+1);setDeckView("drill");}}))];
+    h("section",{key:"t",id:"panel-today",hidden:view!=="today",role:"tabpanel","aria-labelledby":"tab-today"},skel("today")||h(React.Fragment,null,logBanner,h(Today,{B:bank,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress:()=>go("progress"),
+      live:session?null:live,resumeLive,endLive,start,reloadLog,openMile}))),
+    h("section",{key:"p",id:"panel-practice",hidden:view!=="practice",role:"tabpanel","aria-labelledby":"tab-practice"},skel("cards")||h(Practice,{B:bank,m,start,openRev})),
+    h("section",{key:"m",id:"panel-mistakes",hidden:view!=="mistakes",role:"tabpanel","aria-labelledby":"tab-mistakes"},skel("rows")||h(Mistakes,{B:bank,m,start,openRev,saveCard,say})),
+    h("section",{key:"g",id:"panel-progress",hidden:view!=="progress",role:"tabpanel","aria-labelledby":"tab-progress"},skel("cards")||h(CoachProgress,{B:bank,m,prefs,openSettings:()=>setSettingsOpen(true),avg,recentN:recent.length,ready,openMile})),
+    h("section",{key:"d",id:"panel-deck",hidden:view!=="deck",role:"tabpanel","aria-labelledby":"tab-deck"},
+      h("div.deckhead",null,h("h2",null,"Deck"),
+        h("div.road",{"aria-hidden":"true"},
+          h("div.road-half",{style:{width:Math.round(100*(b.closed+b.review*.5+b.rightToday*.5+b.dueToday*.5)/n)+"%"}}),
+          h("div.road-fill",{style:{width:Math.round(100*b.closed/n)+"%"}}),
+          h("div.road-dash")),
+        h("p.decknums",null,b.total+" cards: "+b.closed+" closed · "+b.rightToday+" right today"+(due?" · "+due+" due":"")+(b.notStarted?" · "+b.notStarted+" not started":"")+
+          (b.blocked?" · "+b.blocked+" blocked (see Fix)":""))),
+      h(Segmented,{label:"Deck",options:[["drill","Drill"],["fix",b.blocked?"Fix · "+b.blocked:"Fix"],["cards","Cards"],["add","Add"],["history","History"]],value:deckView,onChange:setDeckView}),
+      h("div.deckbody",null,
+        h(Drill,{visible:view==="deck"&&deckView==="drill",cards,byId,tests,saveCard,say,round,goFix:()=>setDeckView("fix")}),
+        h(Fix,{visible:deckView==="fix",cards,saveCard,say}),
+        h(Cards,{visible:deckView==="cards",cards,tests,saveCard,deleteCard,say}),
+        h(Add,{visible:deckView==="add",cards,tests,saveCard,saveTest,say,onDone:()=>{setRound(r=>r+1);setDeckView("drill");}}),
+        deckView==="history"?h("div.history",null,
+          h("p.note",null,"Your old cards and the tests you logged by hand, from before the coach."),
+          h(Progress,{visible:true,cards,tests,b,avg}),
+          h("div.sect",null,h("h2",null,"Chapter drill scores (logged by hand)")),
+          h(Chapters,{visible:true,chapters,saveChapter,deleteChapter,say})):null))];
 
   const focusMode=!!(session&&sessOpen&&!rev);
   useEffect(()=>{document.documentElement.classList.toggle("qfocus",focusMode);},[focusMode]);
+  useEffect(()=>{document.documentElement.classList.toggle("hasback",!!backBar);},[!!backBar]);   // eslint-disable-line
   return h("div",{className:"wrap"+(focusMode?" focusmode":"")},
-    h("header",null,
-      h("div",null,h("span.eyebrow",null,"Patente B · theory exam",h("button.themesw",{onClick:toggleTheme,"aria-label":"Switch light or dark colours",title:"Light or dark colours"},theme==="dark"?"☀ light":"☾ dark"),
-          h("button.themesw",{onClick:cycleText,"aria-label":"Text size: "+TEXT_LABEL[textSize]+". Change",title:"Text size: "+TEXT_LABEL[textSize]},"Aa")),h("h1",null,"Revenge Round"),
-        h("div",{className:"status"+(link==="error"||save==="failed"?" bad":"")},LINK_LABEL[link]||link,save?" · "+save:"",pending?" · "+pending+" session"+(pending>1?"s":"")+" not sent yet":"")),
-      h("div.gate",null,h("span.eyebrow",null,"last 3 mock exams"),h("b",null,avg===null?"—":avg.toFixed(1)+" errors"),
-        recent.length?(ready?"ready — 3 straight at ≤2":"pass threshold 3 · target ≤2"):"no tests logged yet")),
-    h("div.road",{"aria-hidden":"true"},
-      h("div.road-half",{style:{width:Math.round(100*(b.closed+b.review*.5+b.rightToday*.5+b.dueToday*.5)/n)+"%"}}),
-      h("div.road-fill",{style:{width:Math.round(100*b.closed/n)+"%"}}),
-      h("div.road-dash")),
-    h("div.roadcap",null,
-      h("span",null,b.closed+" closed · ",h("b",null,b.rightToday+" right today"),due?" · "+due+" due":"",b.notStarted?" · "+b.notStarted+" not started":""),
-      h("span",null,b.blocked?b.blocked+" blocked — see Deck › Fix":"")),
-    h("nav",{role:"tablist"},
-      tabs.map(([k,label])=>h("button",{key:k,role:"tab",className:k==="deck"?"navdeck":undefined,"aria-selected":String(view===k),onClick:()=>{setSessOpen(false);setRev(null);setView(k);}},label,
-        k==="mistakes"&&m&&m.open.some(it=>it.due<=m.today)?h("span.dot",{"aria-label":"reviews due"}):null,
-        k==="deck"&&b.blocked?h("span.cnt",null,b.blocked):null))),
+    h(AppBar,{view,go,link,save,pending,theme,toggleTheme,textSize,cycleText,openSettings:()=>setSettingsOpen(true),
+      dueDot:!!(m&&m.open.some(it=>it.due<=m.today)),blocked:b.blocked}),
+    focusMode?null:h(ExamRoad,{m,onOpen:openMile}),
     h("main",null,backBar,sessEl,main),
+    settingsOpen?h(SettingsSheet,{prefs,savePrefs,theme,setTheme,onClose:()=>setSettingsOpen(false)}):null,
+    mile&&m?h(MilePanel,{key:mile.id,B:bank,m,id:mile.id,anchor:mile.anchor,onClose:()=>setMile(null),onAct:mileAct}):null,
     toast&&h("div",{className:"toast"+(toast.warn?" warn":""),role:"status",key:toast.k},toast.msg));
 }
 
@@ -1291,6 +1572,8 @@ const REVIEW_MODES=new Set(["r","s","k"]);   // "test me" (v) is drawn at random
 const LADDER=[1,3,7,14,30];          // days until a mistake comes back, by its streak of right answers
 const MODE_NAME={d:"Baseline",p:"Practice",w:"Weak spot",g:"Reading",f:"New questions",x:"Mock exam",r:"Review",s:"Related",v:"Test me",k:"Deck drill"};
 const pad2=n=>String(n).padStart(2,"0");
+// mocks that count: exam tests without English help (4.7). An "aided" mock still counts as practice and for the gap to the next mock
+const scoredTests=ts=>examTests(ts).filter(t=>!t.aided);
 const lday=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());};
 const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return lday(d.getTime());};
 const daysBetween=(a,b)=>Math.round((Date.parse(b+"T12:00:00")-Date.parse(a+"T12:00:00"))/864e5);
@@ -1576,7 +1859,7 @@ function buildModel(B,docs,outbox,cards,tests,prefs){
 /* ---- milestones ---- */
 function milestones(B,m){
   const R=m.R,C=B.chapters.length,rd=m.reading;
-  const exams=examTests(m.tests).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.order||0)-(b.order||0));
+  const exams=scoredTests(m.tests).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.order||0)-(b.order||0));
   const last5=exams.slice(-5),last3=exams.slice(-3);
   const subsOpen=new Set(m.open.filter(it=>it.ch>=0).map(it=>subKey(it.ch,it.sub)));
   const chOk=c=>R.rawC[c]>=20&&R.pc[c]<=(B.quota[c]>=1.4?0.07:0.10);
@@ -1620,7 +1903,7 @@ function timeLeft(B,m){
   let A=0;for(let c=0;c<C;c++)A+=Math.max(0,20-R.rawC[c]);
   const weak=Object.keys(R.sub).filter(k=>R.sub[k].raw>=3&&R.sub[k].p>=0.15).length;
   A+=10*weak+3*m.open.length+m.checks.length+Math.max(0,120-R.raw);
-  const ex=examTests(m.tests).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")),last5=ex.slice(-5);
+  const ex=scoredTests(m.tests).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")),last5=ex.slice(-5);
   const good=last5.filter(t=>t.errors<=2).length;
   const mocksNeeded=Math.max(3-good,m.miles[4].done?0:5-last5.filter(t=>t.errors<=3).length,1);
   const gapH=Math.max(0,R.E-TARGET_E)*2;   // about 2 hours of weak-spot work per expected error above 1.8
@@ -1803,8 +2086,19 @@ const vf=a=>a==="V"||a===1?"VERO":"FALSO";
 const ICON={check:"M4.5 10.5l3.5 3.5 7.5-8",cross:"M5.5 5.5l9 9M14.5 5.5l-9 9",close:"M6 6l8 8M14 6l-8 8",
   info:"M10 17.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM10 9.5v4M10 6.5v.01",alert:"M10 3l7.5 13.5h-15zM10 8.5v3.5M10 14.5v.01",
   zoom:"M8.5 14.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM13 13l4.5 4.5M8.5 6v5M6 8.5h5",clock:"M10 17.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM10 6v4l2.5 2.5",
-  "chevron-right":"M8 5l5 5-5 5"};
-const Icon=({d,size=20})=>h("svg.ico",{viewBox:"0 0 20 20",width:size,height:size,fill:"none",stroke:"currentColor",strokeWidth:1.75,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},h("path",{d}));
+  "chevron-right":"M8 5l5 5-5 5","chevron-left":"M12 5l-5 5 5 5","chevron-down":"M5 8l5 5 5-5",
+  gear:"M8.6 2.5h2.8l.5 2.1 1.6.9 2-.7 1.4 2.4-1.6 1.5v1.8l1.6 1.5-1.4 2.4-2-.7-1.6.9-.5 2.1H8.6l-.5-2.1-1.6-.9-2 .7-1.4-2.4 1.6-1.5V9.1L3.1 7.6l1.4-2.4 2 .7 1.6-.9zM10 12.3a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z",
+  sun:"M10 13.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM10 2v1.5M10 16.5V18M2 10h1.5M16.5 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1",
+  moon:"M16 12.2A6.5 6.5 0 0 1 7.8 4a6.5 6.5 0 1 0 8.2 8.2z",
+  flag:"M5 17.5V3M5 3.5h9.5l-2 3 2 3H5",
+  more:"M4.2 10a.8.8 0 1 0 1.6 0 .8.8 0 0 0-1.6 0M9.2 10a.8.8 0 1 0 1.6 0 .8.8 0 0 0-1.6 0M14.2 10a.8.8 0 1 0 1.6 0 .8.8 0 0 0-1.6 0",
+  route:"M5 17.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM15 5.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM6.5 16H13a2.5 2.5 0 0 0 0-5H7a2.5 2.5 0 0 1 0-5h6.5",
+  target:"M10 17.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM10 13.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM10 10v.01",
+  "list-x":"M3 5h9M3 10h9M3 15h5.5M12.5 12.5l4.5 4.5M17 12.5l-4.5 4.5",
+  bars:"M3 17.5h14M5.5 15v-4M9 15V6M12.5 15V9M16 15V3.5",
+  cards:"M4 6.5h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM6.5 3.5H16a1 1 0 0 1 1 1V14",
+  dot:"M10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"};
+const Icon=({d,size=20,fill})=>h("svg.ico",{viewBox:"0 0 20 20",width:size,height:size,fill:fill?"currentColor":"none",stroke:"currentColor",strokeWidth:1.75,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},h("path",{d}));
 const REDUCED=()=>document.documentElement.dataset.motion==="reduced"||!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 let UID=0;
 const useUid=React.useId||function(){const r=useRef(null);if(r.current===null)r.current="u"+(++UID);return r.current;};
@@ -1877,9 +2171,9 @@ function EmptyState({icon,title,text,action,tone}){   // tone: none (dashed), ok
     action?h("div.nav-row",null,h("button",{className:action.ghost?"btn ghost":"btn",onClick:action.run},action.label)):null);
 }
 const Stat=({k,v,d})=>h("div.stat",null,h("span.k",null,k),h("b",null,v),d?h("span.d",null,d):null);
-function StatementRow({q,card,sub,enInit,right,children,marks}){   // a statement with its figure, English and a line under it; marks: show the reading marks
+function StatementRow({q,card,sub,enInit,right,children,marks,cls}){   // a statement with its figure, English and a line under it; marks: show the reading marks
   const img=q&&q[3]?bankImg(q[3]):card&&card.img?card.img:null,text=q?q[1]:card?card.question:null;
-  return h("div.srow",null,img?h(Fig,{src:img,thumb:true}):null,
+  return h("div",{className:"srow"+(cls?" "+cls:"")},img?h(Fig,{src:img,thumb:true}):null,
     h("div.stxt",null,text?h(MarkedText,{cls:"st",text,mode:marks?"on":"off",shown:!!marks}):h("p.st",null,"(this card was deleted)"),
       h(En,{qid:q?q[5]:card&&card.qid,init:enInit,marks:!!marks}),
       sub?h("span.sub",null,sub):null,children),
@@ -1910,7 +2204,7 @@ function DayHeader({state,mins,budget,date}){
       h("i",{style:{width:Math.round(100*Math.min(1,mins/Math.max(1,budget)))+"%"}})));
 }
 /* the route: revise or not, the next round, stop; one active stop with the only filled button */
-function Route({steps,hot}){
+function Route({steps}){   // Enter: the App-level handler clicks the [data-primary] button
   const now=steps.find(s=>s.state==="now"),b0=now&&now.btns&&now.btns[0];
   const prim=b0&&!b0.ghost&&!b0.text&&!b0.disabled?b0:null;
   const [why,setWhy]=useState(-1);
@@ -1918,10 +2212,6 @@ function Route({steps,hot}){
   const nowKey=now?steps.indexOf(now)+":"+now.title:"";
   useEffect(()=>{const was=prevKey.current;prevKey.current=nowKey;setWhy(-1);   // a new active stop takes the focus (mouse users see no ring)
     if(was!==null&&was!==nowKey&&primRef.current&&window.matchMedia&&window.matchMedia("(pointer:fine)").matches)primRef.current.focus({preventScroll:true});},[nowKey]);
-  useEffect(()=>{if(!hot||!prim)return;
-    const f=e=>{if(e.key!=="Enter"||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||document.querySelector("dialog[open]"))return;const t=e.target;
-      if(t&&t!==document.body&&t.tagName!=="SECTION"&&t.tagName!=="MAIN"&&t.tagName!=="DIV")return;e.preventDefault();prim.run();};
-    window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f);});
   return h("ol.route2",null,steps.map((s,i)=>{const isNow=s.state==="now";
     return h("li",{key:i,className:"stop "+s.state,"aria-current":isNow?"step":undefined},
       h("span.disc",{"aria-hidden":"true"},s.state==="done"?h(Icon,{d:ICON.check,size:16}):i+1),
@@ -1939,42 +2229,273 @@ function Route({steps,hot}){
         :s.detail?h("p.stopdetail",{title:s.detail},s.detail):null));}));
 }
 const Guide=Route;
-function Ring({value,label,sub,color}){
-  const r=34,c=2*Math.PI*r;
-  return h("div.ring",null,
-    h("svg",{viewBox:"0 0 84 84",width:84,height:84,"aria-hidden":"true"},
-      h("circle",{cx:42,cy:42,r,fill:"none",stroke:"var(--sunk)",strokeWidth:8}),
-      value===null?null:h("circle",{cx:42,cy:42,r,fill:"none",stroke:color,strokeWidth:8,strokeDasharray:c,strokeDashoffset:c*(1-value),transform:"rotate(-90 42 42)",strokeLinecap:"butt"}),
-      h("text",{x:42,y:47,textAnchor:"middle",style:{fontSize:"var(--fs-body)"},fontWeight:600,fill:"var(--ink)",fontFamily:"Archivo,sans-serif"},value===null?"—":pct(value))),
-    h("div",null,h("div.k",null,label),h("div.d",null,sub)));
+function Ring({value,label,sub,color,size=96}){
+  const sw=8,r=(size-sw)/2,c=2*Math.PI*r,big=size>=110;
+  return h("div.ring",{role:"img","aria-label":label+": "+(value===null?"no data yet":pct(value))},
+    h("svg",{viewBox:"0 0 "+size+" "+size,width:size,height:size,"aria-hidden":"true",style:{flex:"none"}},
+      h("circle",{cx:size/2,cy:size/2,r,fill:"none",stroke:"var(--sunk)",strokeWidth:sw}),
+      value===null?null:h("circle",{cx:size/2,cy:size/2,r,fill:"none",stroke:color,strokeWidth:sw,strokeDasharray:c,strokeDashoffset:c*(1-Math.max(0.005,value)),transform:"rotate(-90 "+size/2+" "+size/2+")",strokeLinecap:"round"}),
+      h("text",{x:size/2,y:size/2,dy:"0.35em",textAnchor:"middle",style:{fontSize:big?"var(--fs-head)":"var(--fs-stop)"},fontWeight:600,fill:"var(--ink)",fontFamily:"Archivo,sans-serif"},value===null?"—":pct(value))),
+    h("div",{"aria-hidden":"true"},h("div.k",null,label),sub?h("div.d",null,sub):null));
 }
 function MileBar({x,compact}){
   return h("div",{className:"mile"+(x.done?" done":"")},
-    h("div.mhead",null,h("b",null,x.id+" · "+x.name),h("span",null,x.done?"done":pct(x.progress))),
+    h("div.mhead",null,h("b",null,x.id+" · "+x.name),h("span",null,x.done?[h(Icon,{key:"i",d:ICON.check,size:16})," done"]:pct(x.progress))),
     h("div.mbar",null,h("i",{style:{width:(x.done?100:100*x.progress)+"%"}})),
     compact?null:h("div.mgoal",null,x.goal),h("div.mdet",null,x.detail));
 }
+/* the time card: one sentence on Today, the what-if lines and the working on Progress */
 function PaceCard({m,full}){
   const t=m.time;
-  if(t.ready)return h("div.pace.ok",null,h("b",null,"Ready to book."),h("p",null,"Every milestone is reached. Book the exam and keep one mock every two days until then."));
+  if(t.ready)return h("div.pace.ok",null,h("p",null,h(Icon,{d:ICON.check,size:18})," ",h("b",null,"Ready to book."),
+    " Every milestone is reached. Book the exam and keep one mock every two days until then."));
   if(m.R.raw<30&&!full)return h("div.pace",null,h("p",null,"No time estimate yet. Answer 120 questions and it appears, with a tentative exam date."));
-  const paceTxt=t.planned?"At your planned "+t.pace+" min a day":"At "+Math.round(t.pace)+" min a day (your last 7 days)";
+  const paceTxt=t.planned?t.pace+" min a day":Math.round(t.pace)+" min a day (your last 7 days)";
+  const booked=t.booked?(t.booked.past?h("p.behind",null,h(Icon,{d:ICON.clock,size:18})," The exam date you set ("+fmtDate(t.booked.date)+") has passed. Set the new one in Settings."):
+    h("p",{className:t.booked.onTrack?"ontrack":"behind"},h(Icon,{d:t.booked.onTrack?ICON.check:ICON.clock,size:18}),
+      " Exam "+fmtDate(t.booked.date)+" · "+t.booked.daysLeft+" days left. ",
+      t.booked.onTrack?"On track, about "+fmtHours(t.booked.ahead)+" to spare.":"Behind by about "+fmtHours(-t.booked.ahead)+": study about "+Math.ceil(t.booked.need)+" min a day.")):null;
+  if(!full)return h("div.pace",null,
+    h("p",null,"Exam about ",h("b.big",null,fmtDate(t.exam))," · at "+paceTxt+", "+fmtHours(0.8*t.H)+"–"+fmtHours(1.5*t.H)+" more."),booked);
   return h("div.pace",null,
-    h("p",null,paceTxt+": about ",h("b",null,fmtHours(0.8*t.H)+"–"+fmtHours(1.5*t.H))," more, ready ",
+    h("p",null,"At "+paceTxt+": about ",h("b",null,fmtHours(0.8*t.H)+"–"+fmtHours(1.5*t.H))," more, ready ",
       h("b",null,fmtDate(t.lo)+" – "+fmtDate(t.hi)),". Exam about ",h("b.big",null,fmtDate(t.exam)),
       m.miles[4].done?".":" (firm once your mocks pass)."),
     t.note?h("p.note",null,"Note: "+t.note+"."):null,
-    t.booked?(t.booked.past?h("p.behind",null,"The exam date you set ("+fmtDate(t.booked.date)+") has passed. Set the new one in Progress."):
-      h("p",{className:t.booked.onTrack?"ontrack":"behind"},
-      "Exam "+fmtDate(t.booked.date)+" · "+t.booked.daysLeft+" days left. ",
-      t.booked.onTrack?"On track, about "+fmtHours(t.booked.ahead)+" to spare.":"Behind by about "+fmtHours(-t.booked.ahead)+": study about "+Math.ceil(t.booked.need)+" min a day.")):null,
-    full?h("div.whatif",null,t.whatIf.map(w=>h("span",{key:w.mins},w.mins+" min a day → exam about ",h("b",null,fmtDate(w.exam))))):null,
-    full?h("details.how",null,h("summary",null,"How is this worked out?"),
+    booked,
+    h("div.whatif",null,t.whatIf.map(w=>h("span",{key:w.mins},w.mins+" min a day → exam about ",h("b",null,fmtDate(w.exam))))),
+    h("details.how",null,h("summary",null,"How is this worked out?"),
       h("p.note",null,"Answers still needed (chapters below 20 answers, "+t.weak+" weak subtopics × 10, "+m.open.length+" open mistakes × 3"+(m.checks.length?", "+m.checks.length+" old SIDA mistakes to check × 1":"")+(m.R.raw<120?", the rest of the baseline":"")+
       ") × your "+Math.round(m.secs)+" s per answer, plus "+t.mocksNeeded+" mocks and about "+fmtHours(t.gapH)+" for the gap between your expected errors and 1.8 = "+fmtHours(t.H_model)+". "+
       (m.trend==="improving"?"Your trend (expected errors falling "+(-m.slope).toFixed(2)+" per hour) says "+fmtHours(t.H_emp)+"; the longer of the two is used, capped at 3× the first. ":
        m.trend==="flat"?"Your expected errors are not falling yet, so the hours are stretched by half. ":"The trend check starts after 6 study days of 10+ minutes. ")+
-      "Shown as a range (0.8× to 1.5×). The date adds a "+t.buffer+"-day booking buffer and moves to a weekday.")):null);
+      "Shown as a range (0.8× to 1.5×). The date adds a "+t.buffer+"-day booking buffer and moves to a weekday.")));
+}
+/* a pill-shaped choice; the selected option is a panel pill. Equal-width columns, so nothing is measured */
+function Segmented({options,value,onChange,label}){
+  const i=Math.max(0,options.findIndex(o=>o[0]===value)),n=options.length;
+  const key=e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft"&&e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;e.preventDefault();e.stopPropagation();
+    const j=(i+(e.key==="ArrowRight"||e.key==="ArrowDown"?1:n-1))%n;onChange(options[j][0]);
+    const btns=e.currentTarget.parentNode.querySelectorAll("button");if(btns[j])btns[j].focus();};
+  return h("div.seg",{role:"radiogroup","aria-label":label,style:{gridTemplateColumns:"repeat("+n+",minmax(0,1fr))"}},
+    h("span.segpill",{"aria-hidden":"true",style:{width:"calc((100% - 6px) / "+n+")",transform:"translateX("+(100*i)+"%)"}}),
+    options.map(([v,t],k)=>h("button",{key:String(v),type:"button",role:"radio","aria-checked":String(k===i),tabIndex:k===i?0:-1,onClick:()=>onChange(v),onKeyDown:key},t)));
+}
+/* the ⋯ menu on a row: position fixed from the button, so no fold clips it; global keys wait while it is open */
+let MENU_OPEN=false;
+function RowMenu({items,label}){
+  const [pos,setPos]=useState(null);const btn=useRef(null),menu=useRef(null);
+  const close=focus=>{setPos(null);MENU_OPEN=false;if(focus&&btn.current)btn.current.focus({preventScroll:true});};
+  useEffect(()=>{if(!pos)return;MENU_OPEN=true;
+    const first=menu.current&&menu.current.querySelector("button");if(first)first.focus({preventScroll:true});
+    const down=e=>{if(menu.current&&!menu.current.contains(e.target)&&btn.current&&!btn.current.contains(e.target))close(false);};
+    const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close(true);return;}
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const bs=Array.from(menu.current.querySelectorAll("button")),k=bs.indexOf(document.activeElement);
+        const j=k<0?0:(k+(e.key==="ArrowDown"?1:bs.length-1))%bs.length;bs[j].focus();}
+      if(e.key==="Tab")close(false);};
+    const sc=e=>{if(menu.current&&menu.current.contains(e.target))return;close(false);};
+    document.addEventListener("mousedown",down);document.addEventListener("touchstart",down);window.addEventListener("keydown",key,true);
+    window.addEventListener("scroll",sc,true);window.addEventListener("resize",sc);
+    return()=>{document.removeEventListener("mousedown",down);document.removeEventListener("touchstart",down);window.removeEventListener("keydown",key,true);
+      window.removeEventListener("scroll",sc,true);window.removeEventListener("resize",sc);MENU_OPEN=false;};},[pos]);
+  const toggle=()=>{if(pos){close(true);return;}const r=btn.current.getBoundingClientRect();setPos({top:Math.round(r.bottom+4),right:Math.max(8,Math.round(window.innerWidth-r.right))});};
+  return h(React.Fragment,null,
+    h("button.iconbtn.rowmenu",{ref:btn,type:"button","aria-label":label||"More","aria-haspopup":"menu","aria-expanded":String(!!pos),onClick:toggle},h(Icon,{d:ICON.more})),
+    pos?h("div.menu",{ref:menu,role:"menu",style:{top:pos.top,right:pos.right}},items.map((it,i)=>h("button",{key:i,type:"button",role:"menuitem",onClick:()=>{close(true);it.run();}},it.label))):null);
+}
+/* grey blocks in the shape of the content; they do not shimmer */
+function Skeleton({shape}){
+  const b=(cls,k)=>h("i",{key:k,className:"sk "+cls});
+  const body=shape==="today"?h("div.skgrid",null,h("div",null,b("w30",1),b("h30 w60",2),b("bar",3),b("stop",4),b("stop",5),b("stop",6)),h("div",null,b("card",7),b("card short",8))):
+    shape==="cards"?h("div",null,h("div.skrow2",null,b("card",1),b("card",2)),[3,4,5,6,7,8].map(k=>b("row",k))):
+    h("div",null,b("h30 w60",1),b("card short",2),[3,4,5,6,7].map(k=>b("row",k)));
+  return h("div.skel",{"aria-busy":"true","aria-label":"Loading"},body);
+}
+/* ---- the road to the exam: the six milestones as stops (shell, under the app bar) ---- */
+const MILE_SHORT={M0:"Baseline",M1:"Reading",M2:"Coverage",M3:"Mistakes cleared",M4:"Mock form",M5:"Book the exam"};
+const MILE_MEANS={M0:"The plan needs your own answers from every chapter before it can find your weak spots.",
+  M1:"Trap words (non, sempre, solo, mai…) should not cost you more than plain sentences, and in a mock you keep your right answers.",
+  M2:"Every chapter has enough answers to trust its error rate, and few errors.",
+  M3:"Your list of open mistakes is short and your expected exam errors are low.",
+  M4:"Your timed mocks pass, on average and with time to spare.",
+  M5:"The exam rule: three passing mocks in a row, with margin. Then book it."};
+const mileNow=x=>x.id==="M1"?pct(x.progress)+" of the way":String(x.detail).split(" · ")[0];
+function mileToGo(x,m){
+  if(x.id==="M0")return Math.max(0,120-m.R.raw)+" answers to go";
+  const n=/^(\d+) of (\d+)/.exec(x.detail);
+  if(x.id==="M2"&&n)return(+n[2]-n[1])+" chapters to go";
+  if(x.id==="M3")return m.open.length>10?(m.open.length-10)+" open mistakes to clear":"expected errors down to 2.5 (now "+m.E.toFixed(1)+")";
+  return mileNow(x);
+}
+// the conditions of each milestone with your numbers, from the model as it is (the same rules as milestones())
+function mileChecks(B,m,id){
+  const R=m.R,rd=m.reading,C=B.chapters.length;
+  const ex=scoredTests(m.tests).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.order||0)-(b.order||0)),l5=ex.slice(-5),l3=ex.slice(-3);
+  const c=(t,v,ok)=>({t,v,ok:!!ok});
+  if(id==="M0")return[c("120 answers of your own (SIDA imports do not count)",R.raw+" of 120",R.raw>=120)];
+  if(id==="M1"){const pr=rd.plainRate,tr=rd.trapRate;return[
+    c("60 answers on sentences with a trap word",rd.tn+" of 60",rd.tn>=60),
+    c("Trap sentences wrong no more than 1.3× plain ones",tr===null?"none yet":pct(tr)+" vs "+pct(pr||0)+" on plain ones",rd.tn>=60&&pr!==null&&tr<=1.3*Math.max(pr,0.03)),
+    c("Measured over 2 mocks (60 mock answers)",rd.examN+" of 60",rd.examN>=60),
+    c("At most 1 right answer changed to wrong per mock",rd.examN>=30?rd.hurtPer30.toFixed(1)+" per mock":"take 2 mocks to measure it",rd.examN>=60&&rd.hurtPer30<=1)];}
+  if(id==="M2"){const ok=B.chapters.filter((_,i)=>R.rawC[i]>=20&&R.pc[i]<=(B.quota[i]>=1.4?0.07:0.10)).length,few=B.chapters.filter((_,i)=>R.rawC[i]<20).length;return[
+    c("Every chapter: 20 answers and at most 10% wrong (7% for the two biggest sign chapters)",ok+" of "+C+" chapters",ok===C),
+    c("Chapters with fewer than 20 answers",few?few+" left":"none",!few)];}
+  if(id==="M3")return[c("10 or fewer open mistakes",m.open.length+" open",m.open.length<=10),c("2.5 or fewer errors expected",m.E.toFixed(1)+" now",m.E<=2.5)];
+  const g5=l5.filter(t=>t.errors<=3).length,mean5=l5.length?l5.reduce((a,t)=>a+t.errors,0)/l5.length:null;
+  if(id==="M4")return[c("5 scored mocks (without English)",l5.length+" of 5",l5.length===5),
+    c("4 of the last 5 with 3 errors or fewer",g5+" of "+l5.length,l5.length===5&&g5>=4),
+    c("2.0 errors or fewer on average",mean5===null?"no mocks yet":mean5.toFixed(1),mean5!==null&&mean5<=2&&l5.length===5),
+    c("Each finished with 3 minutes to spare",l5.every(t=>t.secs===undefined||t.secs<=EXAM_SECS-180)?"yes":"not yet",l5.length===5&&l5.every(t=>t.secs===undefined||t.secs<=EXAM_SECS-180))];
+  const g3=l3.filter(t=>t.errors<=2).length,days=new Set(l3.map(t=>t.date)).size;
+  return[c("M4 Mock form reached",m.miles[4].done?"yes":"not yet",m.miles[4].done),
+    c("Last 3 mocks at 2 errors or fewer, on 3 different days",g3+" of 3"+(l3.length===3&&days<3?" · "+days+" days":""),l3.length===3&&g3===3&&days===3),
+    c("2.0 or fewer errors expected",m.E.toFixed(1)+" now",m.E<=2),
+    c("400 answers of your own",R.raw+" of 400",R.raw>=400)];
+}
+function mileAction(m,id){
+  if(id==="M3")return{kind:"mistakes",label:"Review your mistakes"};
+  if(id==="M4"||id==="M5"||(id==="M1"&&m.reading.examN<60&&m.miles[0].done))return{kind:"mock",label:"Take a timed mock"};
+  return{kind:"round",label:"Start the next round"};
+}
+function examLine(m){
+  const t=m.time;if(!t)return"";
+  if(t.booked&&!t.booked.past)return"Exam booked "+fmtDate(t.booked.date);
+  if(t.ready)return"Ready to book the exam";
+  return m.R.raw>=30?"Exam about "+fmtDate(t.exam):"";
+}
+function ExamRoad({m,onOpen}){
+  if(!m)return h("div.examroad.wait",null,h("ol.erstops",{"aria-hidden":"true"},["M0","M1","M2","M3","M4","M5"].map((id,i)=>
+      h("li",{key:id,className:"erstop later"},h("span.erseg",null),h("span.erbtn",null,h("span.erkm",null,i),h("span.erlab",null,h("b",null,id)," "+MILE_SHORT[id]))))),
+    h("p.ercap",null,"The road to the exam: six milestones. It fills in once your answers load."));
+  const miles=m.miles,cur=currentMile(miles),ci=cur?miles.indexOf(cur):miles.length,nx=cur?miles[ci+1]:null,ex=examLine(m);
+  return h("nav.examroad",{"aria-label":"Road to the exam"},
+    h("ol.erstops",null,miles.map((x,i)=>{const st=x.done?"done":i===ci?"now":"later",fill=x.done?1:i===ci?x.progress:0;
+      const lab=x.id+" "+x.name+": "+(x.done?"reached":st==="now"?"you are here, "+mileNow(x):"later")+". Show what it takes";
+      return h("li",{key:x.id,className:"erstop "+st,"aria-current":st==="now"?"step":undefined},
+        h("span.erseg",{"aria-hidden":"true"},h("i",{style:{width:Math.round(100*fill)+"%"}}),
+          st==="now"?h("span",{className:"erpin"+(fill>0.5?" r":""),style:{left:Math.round(100*fill)+"%"}},h("span.erpintag",null,"You are here · "+mileNow(x))):null),
+        h("button.erbtn",{type:"button","aria-label":lab,title:x.id+" "+x.name,onClick:e=>onOpen(x.id,e.currentTarget)},
+          h("span.erkm",{"aria-hidden":"true"},x.done?h(Icon,{d:ICON.check,size:14}):i),
+          h("span.erlab",{"aria-hidden":"true"},h("b",null,x.id),h("span.lab-name",null," "+MILE_SHORT[x.id]))));})),
+    h("p.ercap",null,cur?["You are at ",h("b",{key:"b"},cur.id+" "+cur.name),": "+mileToGo(cur,m)+".",nx?" Next: "+nx.id+" "+nx.name+".":""]:"Every milestone is reached.",
+      ex?h("span.erexam",{key:"e"}," · "+ex):null));
+}
+/* what a milestone takes, opened from the road or from Progress: a popover on a big screen, a sheet on a phone */
+function MilePanel({B,m,id,anchor,onClose,onAct}){
+  const ref=useRef(null),x=m.miles.find(z=>z.id===id),cur=currentMile(m.miles);
+  const [at,setAt]=useState(null);
+  useEffect(()=>{const d=ref.current;if(!d)return;
+    if(anchor&&window.innerWidth>=720){const r=anchor.getBoundingClientRect(),w=Math.min(400,window.innerWidth-32);
+      setAt({top:Math.round(Math.min(r.bottom+8,window.innerHeight-200)),left:Math.round(Math.max(16,Math.min(r.left+r.width/2-w/2,window.innerWidth-w-16))),width:w});}
+    if(d.showModal&&!d.open){try{d.showModal();}catch(e){}}},[]);
+  if(!x)return null;
+  const close=()=>{const d=ref.current;if(d&&d.open&&d.close)d.close();else onClose();};
+  const st=x.done?"done":cur&&cur.id===x.id?"now":"later",act=st==="now"?mileAction(m,x.id):null;
+  const checks=mileChecks(B,m,x.id),prev=m.miles[m.miles.indexOf(x)-1];
+  return h("dialog.milepanel",{ref,"aria-labelledby":"mp-h",onClose,onClick:e=>{if(e.target===ref.current)close();},style:at?{position:"fixed",margin:0,top:at.top,left:at.left,width:at.width}:undefined},
+    h("div.mpin",null,
+      h("div.mphead",null,h("h2",{id:"mp-h"},x.id+" · "+x.name),
+        h("span",{className:"badge "+(st==="done"?"pass":st==="now"?"":"tag")},st==="done"?[h(Icon,{key:"i",d:ICON.check,size:14}),"Reached"]:st==="now"?"You are here":"Later"),
+        h("button.iconbtn",{type:"button","aria-label":"Close",onClick:close},h(Icon,{d:ICON.close}))),
+      h("p.mpmeans",null,MILE_MEANS[x.id]),
+      h("h3",null,"To pass it"),h("p.mpgoal",null,x.goal),
+      h("ul.mpchecks",null,checks.map((c,i)=>h("li",{key:i,className:c.ok?"ok":""},
+        h("span.mpic",null,h(Icon,{d:c.ok?ICON.check:ICON.dot,size:16})),
+        h("span.mpt",null,c.t),h("span.mpv",null,c.ok?c.v:[c.v,h("span.sr-only",{key:"s"}," (still needed)")])))),
+      st!=="done"?h("div.mpbar",null,h("div.mbar",null,h("i",{style:{width:Math.round(100*x.progress)+"%"}})),h("span.num",null,pct(x.progress)+" of the way")):null,
+      act?h("div.nav-row",null,h("button.btn",{type:"button",onClick:()=>{close();onAct(act.kind);}},act.label),h("button.btn.ghost",{type:"button",onClick:close},"Close")):
+        st==="later"&&prev&&!prev.done?h("p.note",null,"Work on "+(cur?cur.id+" "+cur.name:prev.id+" "+prev.name)+" first; the plan moves you here after it."):null));
+}
+/* Today's rail and Progress: the other milestones as small kilometre stones; Progress: a road with six */
+function Milestones({miles,compact,sel,onSel,onOpen}){
+  const cur=currentMile(miles);
+  const stone=(x,i,extra)=>{const st=x.done?"done":cur&&cur.id===x.id?"now":"later";
+    const lab=x.id+" "+x.name+": "+(x.done?"reached":st==="now"?"you are here, "+mileNow(x):x.detail);
+    return h("button",Object.assign({key:x.id,type:"button",className:"kmstone "+st,title:lab,"aria-label":lab},extra),x.done?h(Icon,{d:ICON.check,size:14}):i);};
+  if(compact)return h("div.milerow",null,miles.map((x,i)=>cur&&x.id===cur.id?null:stone(x,i,{onClick:e=>onOpen&&onOpen(x.id,e.currentTarget)})));
+  const ci=cur?miles.indexOf(cur):miles.length;
+  return h("div.mroad",null,h("ol",null,miles.map((x,i)=>h("li",{key:x.id,className:(x.done?"done":i===ci?"now":"later")},
+    h("span.mseg",{"aria-hidden":"true"},h("i",{style:{width:(x.done?100:i===ci?Math.round(100*x.progress):0)+"%"}})),
+    stone(x,i,{"aria-pressed":String(sel===x.id),onClick:()=>onSel(x.id)}),
+    h("span.mlab",{"aria-hidden":"true"},x.id)))));
+}
+const TABS=[["today","Today","route"],["practice","Practice","target"],["mistakes","Mistakes","list-x"],["progress","Progress","bars"],["deck","Deck","cards"]];
+function StatusDot({link,save,pending}){
+  const st=save==="failed"?"bad":link==="error"?"off":save==="saving"?"saving":link==="connecting"?"conn":link==="local"?"local":"live";
+  const word={bad:"not saved",off:"offline",saving:"saving",conn:"connecting",local:"this browser",live:"live"}[st];
+  const full=(LINK_LABEL[link]||link)+(save?" · "+save:"")+(pending?" · "+pending+" session"+(pending>1?"s":"")+" not sent yet":"");
+  return h("details.status2",null,h("summary",{"aria-label":"Connection: "+full},h("span",{className:"sdot "+st}),h("span.sword",null,word),
+    pending?h("span.pendpill",null,pending+" not sent"):null),h("div.statuspop",null,full));
+}
+/* the app bar: brand, the one tab list (in the bar from 720 px, fixed to the bottom below), status and three icon buttons */
+function AppBar({view,go,link,save,pending,theme,toggleTheme,textSize,cycleText,openSettings,dueDot,blocked}){
+  const tabKey=(e,i)=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;e.preventDefault();
+    const j=(i+(e.key==="ArrowRight"?1:TABS.length-1))%TABS.length;go(TABS[j][0]);const el=document.getElementById("tab-"+TABS[j][0]);if(el)el.focus();};
+  return h("header.appbar",null,
+    h("span.brand",null,"Revenge Round"),
+    h("nav.tabs",{role:"tablist","aria-label":"Sections"},TABS.map(([k,label,ic],i)=>h("button",{key:k,id:"tab-"+k,type:"button",role:"tab","aria-selected":String(view===k),
+        "aria-controls":"panel-"+k,tabIndex:view===k?0:-1,onClick:()=>go(k),onKeyDown:e=>tabKey(e,i)},
+      h("span.tabico",null,h(Icon,{d:ICON[ic]})),h("span.tablab",null,label),
+      k==="mistakes"&&dueDot?h("span.dot",{role:"img","aria-label":"reviews due"}):null,
+      k==="deck"&&blocked?h("span.cnt",{"aria-label":blocked+" blocked"},blocked):null))),
+    h("div.abright",null,h(StatusDot,{link,save,pending}),
+      h("button.iconbtn.aa",{type:"button",onClick:cycleText,"aria-label":"Text size: "+TEXT_LABEL[textSize]+". Change",title:"Text size: "+TEXT_LABEL[textSize]},"Aa"),
+      h("button.iconbtn.themebtn",{type:"button",onClick:toggleTheme,"aria-label":theme==="dark"?"Switch to light colours":"Switch to dark colours",title:"Light or dark colours"},h(Icon,{d:theme==="dark"?ICON.sun:ICON.moon})),
+      h("button.iconbtn",{type:"button",onClick:openSettings,"aria-label":"Settings",title:"Settings"},h(Icon,{d:ICON.gear}))));
+}
+/* the settings sheet: a modal <dialog> (top layer, focus trap, Esc). Every control saves when it changes; typed fields 400 ms later, flushed on close */
+function SettingsSheet({prefs,savePrefs,theme,setTheme,onClose}){
+  const ref=useRef(null);
+  const [vals,setVals]=useState({budget:prefs.budget||25,buffer:prefs.buffer===undefined?7:prefs.buffer,examDate:prefs.examDate||""});
+  const [ticks,setTicks]=useState({});
+  const pend=useRef({}),timer=useRef(null),alive=useRef(true);
+  const tick=k=>{if(!alive.current)return;setTicks(t=>Object.assign({},t,{[k]:1}));setTimeout(()=>{if(alive.current)setTicks(t=>{const n=Object.assign({},t);delete n[k];return n;});},1500);};
+  const save=(patch,k)=>Promise.resolve(savePrefs(patch)).then(()=>tick(k),()=>{});
+  const clampV=(k,v)=>k==="budget"?Math.max(5,+v||25):k==="buffer"?Math.max(0,+v||0):(v||null);
+  const flush=()=>{clearTimeout(timer.current);const p=pend.current;pend.current={};const ks=Object.keys(p);if(!ks.length)return;
+    const patch={};ks.forEach(k=>{patch[k]=clampV(k,p[k]);});ks.forEach(k=>save(patch,k));};
+  const flushRef=useRef(flush);flushRef.current=flush;
+  const typed=(k,v)=>{setVals(x=>Object.assign({},x,{[k]:v}));pend.current[k]=v;clearTimeout(timer.current);timer.current=setTimeout(()=>flushRef.current(),400);};
+  useEffect(()=>{const d=ref.current;if(d&&d.showModal&&!d.open){try{d.showModal();}catch(e){}}
+    return()=>{flushRef.current();alive.current=false;};},[]);
+  const close=()=>{flush();const d=ref.current;if(d&&d.open&&d.close)d.close();else onClose();};
+  const ok=k=>ticks[k]?h("span.saved",{role:"status"},h(Icon,{d:ICON.check,size:14}),"saved"):null;
+  const field=(k,label,ctl,hint)=>h("div.field",{key:k},h("div.flabel",null,h("span",{id:"f-"+k},label),ok(k)),ctl,hint?h("p.fhint",null,hint):null);
+  const seg=(k,label,options,value,onChange,hint)=>field(k,label,h(Segmented,{label,options,value,onChange}),hint);
+  const pick=k=>v=>save({[k]:v},k);
+  const hiddenN=Object.keys(prefs.hidden||{}).length,mk=marksPref(prefs);
+  return h("dialog.sheet",{ref,"aria-labelledby":"settings-h",onClose:()=>{flush();onClose();},onClick:e=>{if(e.target===ref.current)close();}},
+    h("div.sheetin",null,
+      h("div.sheethead",null,h("h2",{id:"settings-h"},"Settings"),
+        h("button.iconbtn.sclose",{type:"button","aria-label":"Close settings",onClick:close},h(Icon,{d:ICON.close})),
+        h("button.btn.text.sdone",{type:"button",onClick:close},"Done")),
+      h("div.sheetbody",null,
+        seg("textSize","Text size",[["normal","Normal"],["large","Large"],["xlarge","Extra large"]],TEXT_LABEL[prefs.textSize]?prefs.textSize:"normal",pick("textSize")),
+        field("budget","Daily budget (min)",h("input",{type:"number",min:5,max:240,value:vals.budget,"aria-labelledby":"f-budget",onChange:e=>typed("budget",e.target.value),onBlur:flush}),
+          "Today's route is sized to this."),
+        field("examDate","Exam date (booked or target)",h("input",{type:"date",value:vals.examDate,"aria-labelledby":"f-examDate",onChange:e=>typed("examDate",e.target.value),onBlur:flush})),
+        field("buffer","Booking buffer (days)",h("input",{type:"number",min:0,max:60,value:vals.buffer,"aria-labelledby":"f-buffer",onChange:e=>typed("buffer",e.target.value),onBlur:flush}),
+          "Days added between being ready and the tentative exam date."),
+        field("revise","Revision suggestions",h("button.switch",{type:"button",role:"switch","aria-checked":String(prefs.revise!==false),"aria-labelledby":"f-revise",
+            onClick:()=>save({revise:prefs.revise===false},"revise")},h("span.knob")),
+          "Off: no revision stop on Today and no “Revise first” badges. Revision cards still open from Practice and Mistakes."),
+        seg("en","English meaning",[["tap","On tap"],["always","Always"],["off","Off"]],prefs.en||"tap",pick("en"),
+          "An EN button under each statement, or always shown. It is the meaning of the Italian, not a hint."),
+        seg("enMock","English in mocks",[[false,"Off (like the exam)"],[true,"On"]],!!prefs.enMock,pick("enMock"),
+          "The exam has no English. A mock where you open it does not count toward your last 3."),
+        seg("marks","Reading marks",[["after","After I answer"],["always","Always (training wheels)"],["off","Off"]],mk,pick("marks"),
+          mk==="always"?"The exam has no marks. Use this for a week at most.":"The exam has no marks."),
+        seg("theme","Colours",[["light","Light"],["dark","Dark"]],theme,v=>{setTheme(v);tick("theme");}),
+        hiddenN?field("hidden","Hidden suggestions",h("button.btn.ghost",{type:"button",onClick:()=>save({hidden:null},"hidden")},
+          "Show "+hiddenN+" hidden suggestion"+(hiddenN>1?"s":"")+" again")):null)));
+}
+/* first visit only: three lines on how the plan works */
+function IntroCard({onClose}){
+  return h("section.intro",{"aria-labelledby":"intro-h"},
+    h("div.introhead",null,h("b",{id:"intro-h"},"How this works"),h("button.bclose",{type:"button","aria-label":"Close",onClick:onClose},h(Icon,{d:ICON.close,size:18}))),
+    h("ol",null,h("li",null,"Answer the baseline: 120 questions over a few days."),h("li",null,"The plan then targets your weak spots and your reading traps."),
+      h("li",null,"Timed mocks start when you are ready.")));
 }
 /* rule notes: only the ones about this topic, not every note of the chapter */
 const NOTE_STOP=new Set(["segna","strad","veico","condu","della","delle","degli","quand","sempr","senza","verso","dopo","prima","quest","quell","their","about","there","which","before","sente","never","every","alway"]);
@@ -1993,7 +2514,7 @@ function notesFor(ch,subNames){   // ch: chapter; subNames: the subtopics in que
 // lines that quote an old mock question about a picture are dropped (the picture is not here); the mock code is cut
 const noteHtml=html=>html.replace(/<(p|li)>((?:(?!<\/\1>).)*)<\/\1>/g,(all,tag,inner)=>/raffigurat|figur|\bsign was\b/i.test(inner.replace(/<[^>]+>/g,""))&&/→\s*[A-Z]\d{1,2}\b/.test(inner)?"":all)
   .replace(/→\s*([A-Z]\d{1,2}):\s*/g,"Past mock: ").replace(/\s*\((?:you missed this[^)]*?)\bin [A-Z]\d{1,2} alone\)/g," (you missed this often)");
-/* the revision card: a chapter or a few subtopics, before practice or after errors */
+/* the revision card: a chapter or a few subtopics, before practice or after errors. Notes first, then true statements, then your errors */
 function Revision({B,m,target,onTest,onDone,doneLabel,skipLabel,onSkip,savePrefs}){
   const ch=target.ch,chap=B.chapters[ch],R=m.R;
   const opened=useRef(Date.now());
@@ -2008,36 +2529,40 @@ function Revision({B,m,target,onTest,onDone,doneLabel,skipLabel,onSkip,savePrefs
   const main=rated.slice().sort((a,b)=>b.n-a.n).slice(0,5);
   const truths=main.map(x=>{const pool=(B.bySub[subKey(ch,x.s)]||[]).filter(i=>B.q[i][2]===1&&B.q[i][6]);return pool.length?pool[Math.floor(pool.length/2)]:null;}).filter(i=>i!==null);
   const words=B.trap[ch]||[];
-  const mk=marksPref(m.prefs)!=="off",mt=t=>mk?markText(t,"on",true,"it"):t;
+  const mk=marksPref(m.prefs)!=="off";
   const spent=()=>Math.min(15*60000,Date.now()-opened.current);
   const testItems=()=>{const out=[],used=new Set();let k=0;
     while(out.length<8&&k<60){const x=rated[k%Math.min(rated.length,4)];const pool=(B.bySub[subKey(ch,x.s)]||[]).filter(i=>B.q[i][6]&&!used.has(i));
       if(pool.length){const i=pool[Math.floor(Math.random()*pool.length)];used.add(i);out.push(i);}k++;}
     return shuffle(out);};
-  return h("div.revcard",null,
-    h("div.eyebrow",null,target.kind==="first"?"Revise before your first try":"Revision"),
-    h("h2.rtitle",null,target.name),
-    target.why?h("p.note",{style:{marginTop:2}},target.why):null,
-    h("div.rsect",null,h("h3",null,target.subs&&target.subs.length?"Subtopics":"Subtopics, weakest first"),
-      h("ul.rsubs",null,rated.slice(0,10).map(x=>h("li",{key:x.s},h("span",null,chap.subs[x.s]),
-        h("span",{style:{color:x.x&&x.x.raw?tone(x.p):"var(--ink-3)"}},x.x&&x.x.raw?pct(x.p)+" wrong · "+x.x.raw+" answers":"not tried"))))),
-    truths.length?h("div.rsect",null,h("h3",null,"True statements to read once"),
-      truths.map(i=>h("div.truth",{key:i},B.q[i][3]?h(Fig,{src:bankImg(B.q[i][3]),thumb:true}):null,h("p",{lang:"it"},mt(B.q[i][1]),h(En,{qid:B.q[i][5],marks:mk}),h("span.sub",null,"VERO · "+chap.subs[B.q[i][4]]))))):null,
-    notes.length||otherNotes.length?h("div.rsect",null,h("h3",null,"Your rule notes"+(otherNotes.length?" on this topic":"")),
-      notes.length?notes.map((r,i)=>h(NoteFold,{key:r.title,note:r,open:i===0,sk:sk1,savePrefs})):h("p.note",null,"No note of yours on this topic: read the true statements above."),
-      otherNotes.length?h("details.othernotes",null,h("summary",null,"Other notes for "+chap.name+" · "+otherNotes.length),
-        otherNotes.map(r=>h(NoteFold,{key:r.title,note:r}))):null):null,
-    mist.length?h("div.rsect",null,h("h3",null,"Your past errors here"),
-      mist.map((it,i)=>{const q=it.qi>=0?B.q[it.qi]:null,c=it.cards&&it.cards[0];
-        return h("div.qres",{key:i},(q&&q[3])?h(Fig,{src:bankImg(q[3]),thumb:true}):(c&&c.img?h(Fig,{src:c.img,thumb:true}):null),
-          h("p",{lang:"it"},mt(q?q[1]:c.question),h(En,{qid:q?q[5]:c&&c.qid,marks:mk}),h("span.sub",null,"it is "+(q?vf(q[2]):vf(c.answer))+" · "+it.source+(it.tags.length?" · "+it.tags.join(","):"")),
-            c&&c.rule?h("span.rule small",{dangerouslySetInnerHTML:{__html:c.rule}}):null));})):null,
-    words.length?h("div.rsect",null,h("h3",null,"Trap words in this chapter"),
-      h("table.words",null,h("tbody",null,words.slice(0,14).map(([it,en])=>h("tr",{key:it},h("td",null,h("b",null,it)),h("td",null,en)))))):null,
-    h("div.nav-row",null,
-      onTest?h("button.btn",{onClick:()=>onTest(testItems(),spent())},"Test me on this"):null,
-      onDone?h("button.btn",{className:onTest?"ghost":"",onClick:()=>onDone(spent())},doneLabel||"Done"):null,
-      onSkip?h("button.btn.ghost",{onClick:onSkip},skipLabel||"Skip"):null));
+  const prim=onTest?{label:"Test me on this · 8",run:()=>onTest(testItems(),spent())}:onDone?{label:doneLabel||"Done",run:()=>onDone(spent())}:null;
+  const ghosts=[onTest&&onDone?{label:doneLabel||"Done",run:()=>onDone(spent())}:null,onSkip?{label:skipLabel||"Skip",run:onSkip}:null].filter(Boolean);
+  const mins=Math.max(3,Math.min(10,Math.round((notes.length?2:0)+truths.length*0.5+mist.length*0.4)));
+  return h("div.revision",null,
+    h("div.revmain",null,
+      h("span.eyebrow",null,(target.kind==="first"?"Revise before your first try":"Revision")+" · about "+mins+" min"),
+      h("h2.rtitle",null,target.name),
+      target.why?h("p.rwhy",null,cap(target.why)):null,
+      h("section.rsect",null,h("h3",null,"Your notes on this topic"),
+        notes.length?notes.map((r,i)=>h(NoteFold,{key:r.title,note:r,open:i===0,sk:sk1,savePrefs})):
+          h("p.note",null,"No note of yours on this topic: read the true statements below."),
+        otherNotes.length?h("details.othernotes",null,h("summary",null,"Other notes for "+chap.name+" · "+otherNotes.length),
+          otherNotes.map(r=>h(NoteFold,{key:r.title,note:r}))):null),
+      truths.length?h("section.rsect",null,h("h3",null,"True statements to read once"),
+        truths.map(i=>h(StatementRow,{key:i,q:B.q[i],marks:mk,sub:"VERO · "+chap.subs[B.q[i][4]]}))):null,
+      mist.length?h("section.rsect",null,h("h3",null,"Your past errors here"),
+        mist.map((it,i)=>{const q=it.qi>=0?B.q[it.qi]:null,c=it.cards&&it.cards[0];
+          return h(StatementRow,{key:i,q,card:q?null:c,marks:mk,sub:["it is ",h("b",{key:"b"},q?vf(q[2]):vf(c.answer))," · "+it.source+(it.tags.length?" · "+it.tags.join(","):"")]},
+            c&&c.rule?h("span.rule.small",{dangerouslySetInnerHTML:{__html:c.rule}}):null);})):null),
+    h("aside.revside",null,
+      h("section.rsect.first",null,h("h3",null,target.subs&&target.subs.length?"Subtopics":"Subtopics · weakest first"),
+        h("ul.rsubs",null,rated.slice(0,10).map(x=>h("li",{key:x.s},h("span",null,chap.subs[x.s]),
+          h("span.num",{style:{color:x.x&&x.x.raw?tone(x.p):"var(--ink-3)"}},x.x&&x.x.raw?pct(x.p)+" · "+x.x.raw:"not tried"))))),
+      words.length?h("section.rsect",null,h("h3",null,"Trap words in this chapter"),
+        h("table.words",null,h("tbody",null,words.slice(0,14).map(([it,en])=>h("tr",{key:it},h("td",{lang:"it"},h("b",null,it)),h("td",null,en)))))):null,
+      prim||ghosts.length?h("div.revbar",null,
+        prim?h("button.btn.big",{type:"button","data-primary":"",onClick:prim.run},prim.label,h("kbd",null,"Enter")):null,
+        ghosts.map((g,i)=>h("button.btn.ghost",{key:i,type:"button",onClick:g.run},g.label))):null));
 }
 
 /* one session: any list of blocks, a mock exam, or a short test */
@@ -2084,12 +2609,12 @@ function LaneBar({queue,pos,stateOf}){
 // VERO / FALSO: neutral before the answer; after it the pick has a tick or a cross, and on a wrong pick the other says "Correct answer"
 function Answers({exam,a,right,show,locked,pick}){
   const one=(p,label)=>{const pk=!!(a&&a.pick===p);let cls="pick-"+p.toLowerCase(),icon=null,sub=null;
-    if(exam){if(pk)cls+=" sel";}
+    if(exam){if(pk){cls+=" sel";icon=ICON.dot;}}
     else if(show){if(pk){cls+=p===right?" was-ok":" was-no";icon=p===right?ICON.check:ICON.cross;}
       else if(a.pick!==right){cls+=" right";sub="Correct answer";}}
     if(locked)cls+=" locked";
     return h("button",{type:"button",className:cls,disabled:show||locked,"aria-pressed":exam?String(pk):undefined,onClick:()=>pick(p)},
-      h("span.alab",null,icon?h(Icon,{d:icon,size:16}):null,label,!show&&!locked?h("kbd",null,p):null),
+      h("span.alab",null,icon?h(Icon,{d:icon,size:16,fill:icon===ICON.dot}):null,label,exam&&pk?h("span.sr-only",null," (your answer)"):null,!show&&!locked?h("kbd",null,p):null),
       sub?h("span.sub",null,sub):null);};
   return h("div.answers",null,one("V","VERO"),one("F","FALSO"));
 }
@@ -2122,6 +2647,41 @@ function Verdict({vref,B,q,qi,card,right,a,rule,prefs,savePrefs,marks,stopNote,c
     h("div.vnext",null,h("button.btn.big",{type:"button",onClick:onNext},last?"Finish":["Next",h(Icon,{key:"i",d:ICON["chevron-right"],size:18})],h("kbd",{key:"k"},"Enter"))));
 }
 
+// the mock's question grid: 6 × 5 numbered buttons; memoised, so the 1 s clock does not rebuild it
+const DotGrid=(React.memo||(f=>f))(function DotGrid({n,ans,pos,go}){
+  return h("div.dotgrid",{role:"group","aria-label":"Questions"},Array.from({length:n},(_,j)=>h("button",{key:j,type:"button",
+    className:(ans[j]?"done":"")+(j===pos?" cur":""),"aria-current":j===pos?"true":undefined,"aria-label":"Question "+(j+1)+(ans[j]?", answered":", open"),onClick:()=>go(j)},j+1)));
+});
+function MockConfirm({r}){
+  const fin=r.confirm==="finish",blank=r.n-r.nAns;
+  return h("div.confirm",{role:"alertdialog","aria-label":fin?"Finish the mock":"Leave the mock"},
+    h("p",null,fin?blank+" not answered. They count as errors.":"Leave this mock? It is not scored. Your "+r.nAns+" answer"+(r.nAns===1?"":"s")+" still count for practice."),
+    h("div.nav-row",null,h("button.btn",{type:"button","data-keep":"",onClick:r.keep},"Keep going"),
+      h("button.btn.ghost",{type:"button",onClick:fin?r.doFinish:r.doLeave},fin?"Finish anyway":"Leave")));
+}
+// the learn column of a mock: the grid, back / next, and Finish (filled once all 30 are answered)
+function MockRail(r){
+  const all=r.nAns>=r.n;
+  return h("div.railin",null,
+    h(DotGrid,{n:r.n,ans:r.ans,pos:r.pos,go:r.go}),
+    h("p.dglegend",null,h("span.lg.done"),"answered",h("span.lg"),"open"),
+    r.confirm?h(MockConfirm,{r}):h(React.Fragment,null,
+      h("div.railnav",null,h("button.btn.ghost",{type:"button",disabled:r.pos===0,onClick:r.back},h(Icon,{d:ICON["chevron-left"],size:18}),"Back"),
+        h("button.btn.ghost",{type:"button",disabled:r.last,onClick:r.next},"Next",h(Icon,{d:ICON["chevron-right"],size:18}),r.last?null:h("kbd",null,"Enter"))),
+      h("button",{type:"button",className:"btn"+(all?"":" ghost")+" railfinish",onClick:r.finish},"Finish"),
+      r.inSheet?h("button.btn.text",{type:"button",onClick:r.leave},"Leave the mock"):null));
+}
+// a phone: the same grid in a bottom sheet (<dialog>), with Finish and Leave
+function QSheet({rail,onClose}){
+  const ref=useRef(null);
+  useEffect(()=>{const d=ref.current;if(d&&d.showModal&&!d.open){try{d.showModal();}catch(e){}}},[]);
+  const close=()=>{const d=ref.current;if(d&&d.open&&d.close)d.close();else onClose();};
+  const r=Object.assign({},rail,{inSheet:true,go:j=>{rail.go(j);close();}});
+  return h("dialog.qsheet",{ref,"aria-label":"Questions of the mock",onClose,onClick:e=>{if(e.target===ref.current)close();}},
+    h("div.qsin",null,h("div.qshead",null,h("b",null,"Questions · "+rail.nAns+" of "+rail.n+" answered"),
+      h("button.iconbtn",{type:"button","aria-label":"Close",onClick:close},h(Icon,{d:ICON.close}))),
+      h(MockRail,r)));
+}
 function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,onEnd,onSaved,onNext,onRevise,plan,sugg}){
   const [skipRev,setSkipRev]=useState(false);
   const queue=useMemo(()=>specQueue(spec),[spec]);
@@ -2133,7 +2693,10 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   const [revDone,setRevDone]=useState(R0.revDone||{});  // block index -> true once its revision was read or skipped
   const [done,setDone]=useState(null);
   const startTs=useRef(R0.start||Date.now()),lastAct=useRef(Date.now()),active=useRef(R0.active||0),revMs=useRef(R0.revMs||0);
-  const sid=useRef(R0.sid||newId(exam?"mock-":"s-")),finishing=useRef(false),advance=useRef(null),warned=useRef(false);
+  const sid=useRef(R0.sid||newId(exam?"mock-":"s-")),finishing=useRef(false),warned=useRef(false);
+  const [confirm,setConfirm]=useState(null);         // mock: "finish" | "leave", an inline confirm (no window.confirm)
+  const [sheet,setSheet]=useState(false);             // mock on a phone: the question grid in a bottom sheet
+  const timeUp=useRef(false),said=useRef({});
   const run=useRef(R0.run||{});                      // block index -> right answers in a row
   const [stopNote,setStopNote]=useState(null);       // {pos,text}: the early-stop message, for that one question
   const [announce,setAnnounce]=useState("");         // the persistent status line read by screen readers
@@ -2149,7 +2712,9 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   const top=useRef(null);
   const toTop=()=>{if(top.current)requestAnimationFrame(()=>top.current&&top.current.scrollIntoView({block:"start",behavior:REDUCED()?"auto":"smooth"}));};
   const tick=()=>{const t=Date.now();active.current+=Math.min(60000,t-lastAct.current);lastAct.current=t;};
-  const go=n=>{clearTimeout(advance.current);setPos(n);setShown(Date.now());setNow(Date.now());setStopNote(null);setMarksOn(false);setPicked(new Set());pickFrom.current=Date.now()+200;toTop();};
+  const go=n=>{setConfirm(null);setPos(n);setShown(Date.now());setNow(Date.now());setStopNote(null);setMarksOn(false);setPicked(new Set());pickFrom.current=Date.now()+200;toTop();};
+  const goLatest=useRef(null);goLatest.current=go;
+  const goRef=useCallback(n=>goLatest.current(n),[]);
   const cur=queue[pos],blk=cur?spec.blocks[cur.bi]:null;
   const card=cur&&cur.card?cards.find(c=>c.id===cur.card):null;
   const q=cur&&cur.qi!==undefined?B.q[cur.qi]:null;
@@ -2170,8 +2735,13 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   const togglePick=useCallback(i=>setPicked(st=>{const n=new Set(st);if(n.has(i))n.delete(i);else n.add(i);return n;}),[]);
   const left=exam?Math.max(0,EXAM_SECS-Math.floor((now-startTs.current)/1000)):0;
   useEffect(()=>{if(!(exam&&!done)&&!lockLeft)return;const t=setInterval(()=>setNow(Date.now()),exam?1000:200);return()=>clearInterval(t);},[exam,done,lockLeft>0]);
-  useEffect(()=>{if(exam&&!done&&left<=0)finish();});
-  useEffect(()=>()=>clearTimeout(advance.current),[]);
+  useEffect(()=>{if(exam&&!done&&left<=0){timeUp.current=true;finish();}});
+  // the clock says 5 minutes and 1 minute once each, in the status line
+  useEffect(()=>{if(!exam||done)return;if(left<=60&&left>0&&!said.current[1]){said.current[1]=1;said.current[5]=1;setAnnounce("1 minute left");}
+    else if(left<=300&&left>60&&!said.current[5]){said.current[5]=1;setAnnounce("5 minutes left");}},[exam&&left<=300,exam&&left<=60]);   // eslint-disable-line
+  // a confirm takes the focus on "Keep going", so Enter or Esc cancels it
+  useEffect(()=>{if(!confirm)return;const id=requestAnimationFrame(()=>{const b=Array.from(document.querySelectorAll(".confirm [data-keep]")).find(x=>x.offsetParent!==null);if(b)b.focus({preventScroll:true});});
+    return()=>cancelAnimationFrame(id);},[confirm,sheet]);
   // keep the session on this device after every step
   useEffect(()=>{if(finishing.current||done)return;
     const ok=liveWrite({spec:Object.assign({},spec,{key:undefined,resume:undefined}),sid:sid.current,start:startTs.current,pos,ans,revDone,
@@ -2190,10 +2760,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     tick();
     const prev=ans[pos],ms=Math.min(60000,Date.now()-shown);
     setAns(Object.assign({},ans,{[pos]:{pick:p,first:prev?prev.first:p,ms:prev?prev.ms:ms,ts:prev?prev.ts:Date.now()}}));
-    if(exam){   // the choice shows for a moment before the next question, so a slip can be seen
-      clearTimeout(advance.current);
-      if(pos<queue.length-1){const at=pos;advance.current=setTimeout(()=>{setPos(x=>x===at?at+1:x);setShown(Date.now());toTop();},350);}
-      return;}
+    if(exam)return;   // a mock: the choice stays selected; the user moves on with Enter, the arrow or Next (no auto-advance)
     // early stop: enough right in a row in a weak-spot block
     const ok=p===right;run.current[cur.bi]=ok?(run.current[cur.bi]||0)+1:0;
     nextAt.current=Date.now()+(ok?250:600);
@@ -2211,7 +2778,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   }
   async function finish(){
     if(finishing.current)return;finishing.current=true;   // a double tap or the timer can call this twice
-    tick();clearTimeout(advance.current);
+    tick();setConfirm(null);setSheet(false);
     const rows=sessionRows(B,queue,ans,cards);
     const counted=exam?rows:rows.filter(r=>r.a);
     if(!counted.length&&!revMs.current){liveClear();onEnd(null);return;}
@@ -2223,8 +2790,10 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     const sess={id:sid.current,start:startTs.current,end:ts,activeMs:active.current+revMs.current,mode:spec.mode,title:spec.title};
     if(name)sess.testId=name;
     const changed=rows.filter(r=>r.a&&r.a.first!==r.a.pick);
-    setDone({rows,counted,wrong,name,secs,changed:changed.length,hurt:changed.filter(r=>r.a.first===r.right).length,E0:m.E,
-      enN:exam?0:enPeeks.current.filter(k=>ans[k]).length,markN:exam?0:markPeeks.current.filter(k=>ans[k]).length,   // of the answered ones
+    const aided=exam&&enPeeks.current.length>0;   // English opened in a mock: easier than the exam, so it is not scored (4.7)
+    setDone({rows,counted,wrong,name,secs,changed:changed.length,hurt:changed.filter(r=>r.a.first===r.right).length,E0:m.E,aided,
+      timeUp:exam&&timeUp.current,blanks:exam?rows.filter(r=>!r.a).length:0,
+      enN:exam?enPeeks.current.length:enPeeks.current.filter(k=>ans[k]).length,markN:exam?0:markPeeks.current.filter(k=>ans[k]).length,   // of the answered ones
       mins:Math.round((active.current+revMs.current)/60000),saving:true});
     toTop();
     const res=queueBatch({day:lday(startTs.current),session:sess,events});
@@ -2238,7 +2807,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
         if(ok){if(d.indexOf(t)<0)nc.correctDays=d.concat([t]);}else{nc.wrong=(c.wrong||0)+1;nc.correctDays=[];}
         upd[c0.id]=nc;}}
     const jobs=Object.values(upd).map(c=>saveCard(c));
-    if(exam)jobs.push(saveTest({id:name,date:t,errors:wrong.length,order:m.tests.length,secs}));
+    if(exam)jobs.push(saveTest(Object.assign({id:name,date:t,errors:wrong.length,order:m.tests.length,secs},aided?{aided:true}:{})));
     const out=await Promise.all([res].concat(jobs));
     const r=out[0]||{};
     setDone(d=>Object.assign({},d,{saving:false,sent:!r.err,stored:r.stored!==false,err:r.err?r.err.message:""}));   // the Debrief shows a banner
@@ -2246,22 +2815,27 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   }
   function quit(){
     const n=Object.keys(ans).length;
-    if(exam){if(!n||window.confirm("Leave this mock? It is not scored. The "+n+" answers you gave still count for practice.")){finishing.current=true;
-      const l=liveRead();(l?saveLeftover(B,l,cards):Promise.resolve(null)).then(()=>onSaved&&onSaved());onEnd(null);}return;}
+    if(exam){if(!n)leaveMock();else askConfirm("leave");return;}
     if(!n&&!revMs.current){finishing.current=true;liveClear();onEnd(null);return;}
     finish();
   }
-  // keys: V / F answer, Enter or Space next, E English, Esc stop and save; in a mock the arrows move
+  function leaveMock(){finishing.current=true;setConfirm(null);setSheet(false);
+    const l=liveRead();(l?saveLeftover(B,l,cards):Promise.resolve(null)).then(()=>onSaved&&onSaved());onEnd(null);}
+  const narrow=()=>!!(window.matchMedia&&window.matchMedia("(max-width:999px)").matches);
+  function askConfirm(c){setConfirm(c);if(narrow())setSheet(true);}
+  function askFinish(){const blank=queue.length-Object.keys(ans).length;if(!blank)finish();else askConfirm("finish");}
+  // keys: V / F answer, Enter or Space next, E English, Esc stop and save; in a mock the arrows and Enter move, Esc asks to leave
   useEffect(()=>{
-    const f=e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
-      if(document.querySelector("dialog[open]"))return;   // Esc in the lightbox closes only the lightbox
+    const f=e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||MENU_OPEN)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+      if(document.querySelector("dialog[open]"))return;   // Esc in the lightbox or the question sheet closes only that
       if(done||!cur||needRev)return;const k=e.key.toLowerCase();
       if(k==="v"||k==="f"){e.preventDefault();if(e.repeat||Date.now()<pickFrom.current)return;pick(k==="v"?"V":"F");}
       else if(k==="e"){e.preventDefault();window.dispatchEvent(new Event("en-toggle"));}
       else if(k==="m"){if(canMark){e.preventDefault();toggleMarks();}}
-      else if(k==="escape"){e.preventDefault();quit();}
+      else if(k==="escape"){e.preventDefault();if(exam&&confirm)setConfirm(null);else quit();}
       else if(exam&&k==="arrowright"&&pos<queue.length-1){e.preventDefault();go(pos+1);}
       else if(exam&&k==="arrowleft"&&pos>0){e.preventDefault();go(pos-1);}
+      else if(exam&&(k==="enter"||k===" ")&&!(t&&t.tagName==="BUTTON")){e.preventDefault();if(e.repeat)return;if(pos<queue.length-1)go(pos+1);}   // never Finish on a key
       else if(!exam&&(k==="enter"||k===" ")&&a&&!(t&&t.tagName==="BUTTON")){e.preventDefault();next();}
       else if(!exam&&a&&q&&a.pick!==right&&/^[1-5]$/.test(k)){e.preventDefault();setTagQ(q[5],tagOrder[+k-1]);}};
     window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f);});
@@ -2282,7 +2856,6 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     const nAns=Object.keys(ans).length;
     const rightOf=k=>{const it=queue[k];if(it.qi!==undefined)return B.q[it.qi][2]?"V":"F";const c=it.card?cards.find(x=>x.id===it.card):null;return c?c.answer:null;};
     const errs=exam?0:Object.keys(ans).filter(k=>ans[k].pick!==rightOf(+k)).length;
-    const end=()=>{const blank=queue.length-nAns;if(!exam||!blank||window.confirm(blank+" not answered. They count as errors. Finish?"))finish();};
     const linked=q?cards.filter(c=>c.qid===q[5]&&c.rule):[];
     const rule=card&&card.rule?card.rule:linked.length?linked[0].rule:null;
     const ok=show&&a.pick===right;
@@ -2291,20 +2864,24 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     const text=q?q[1]:card?card.question:null,img=q&&q[3]?bankImg(q[3]):card&&card.img?card.img:null;
     const find=findMode?{picked,toggle:a?null:togglePick}:null;
     const laneState=k=>{const r=ans[k]?(ans[k].pick===rightOf(k)?"ok":"no"):k<pos?"skip":"";return(k===pos?"cur ":"")+r;};
-    const hint=exam?[["V","true"],["F","false"],["E","English"],["← →","move"],["Esc","leave"]]:
+    const enOff=exam&&!prefs.enMock;   // a mock has no English unless the setting is on
+    const hint=exam?[["V","true"],["F","false"]].concat(enOff?[]:[["E","English"]],[["Enter","next"],["← →","move"],["Esc","leave"]]):
       [["V","true"],["F","false"],["E","English"]].concat(mp==="after"&&!readBlk?[["M","mark words"]]:[],[["Enter","next"],["Esc","stop and save"]]);
     const row=[canMark?h("button.pill",{key:"mk",type:"button","aria-pressed":String(marksOn),onClick:toggleMarks},"Mark words"):null,
       !exam&&!a?h("button.btn.text.skip",{key:"sk",type:"button",onClick:next},"Skip",h(Icon,{d:ICON["chevron-right"],size:16})):null];
+    const rail=exam?{n:queue.length,ans,pos,go:goRef,nAns,confirm,last,
+      back:()=>go(pos-1),next:()=>go(pos+1),finish:askFinish,leave:()=>{if(!nAns)leaveMock();else askConfirm("leave");},
+      keep:()=>setConfirm(null),doFinish:()=>finish(),doLeave:leaveMock}:null;
     body=h("div",{className:"qstage"+(exam?" exam":" prac")},
-      exam?h("div.qbar",null,
-        h("span",null,h("b",null,"Mock exam")," · "+nAns+" of "+queue.length+" answered"),
-        h("b",{className:"clock"+(left<120?" low":""),"aria-label":"time left "+mmss(left)},mmss(left))):
+      exam?h("div.mockbar",null,
+        h("span.mbl",null,h("b",null,"Mock exam"),h("span.mbcount",null," · "+nAns+" of "+queue.length+" answered")),
+        h("span",{className:"clock num"+(left<120?" low":""),role:"timer","aria-label":"time left "+mmss(left)},left<120?h(Icon,{d:ICON.clock,size:20}):null,mmss(left)),
+        h("button.btn.text.leave",{type:"button",onClick:rail.leave},"Leave")):
       h(SessionBar,{label:blk.label,count:(pos-blkStart+1)+" of "+blkLen+(spec.blocks.length>1?" · block "+(cur.bi+1)+" of "+spec.blocks.length:""),errs,quit,
         lane:h(LaneBar,{queue,pos,stateOf:laneState})}),
-      exam?h("div.qdots",null,queue.map((_,j)=>h("button",{key:j,className:(ans[j]?"done":"")+(j===pos?" cur":""),"aria-label":"Question "+(j+1)+(ans[j]?" answered":""),onClick:()=>go(j)},j+1))):null,
       h("div",{className:"card qcard"+(exam?" exam":"")+(show?(ok?" ok":" no"):"")},
         h("div.qread",null,
-          h("div.qhead",null,h("span.eyebrow",null,MODE_NAME[cur.mode]||""),
+          h("div.qhead",null,h("span.eyebrow",null,exam?"Question "+(pos+1):MODE_NAME[cur.mode]||""),
             q&&!q[6]?h("span.badge.ver",{title:"This question was not found in the ministry list used at exams"},"not checked"):null),
           h("div.qstmt",null,
             storeFull?h(Banner,{tone:"warn"},"This device's storage is full: a reload now would lose this session."):null,
@@ -2312,23 +2889,24 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
             readBlk?h("p.routine",null,"Find the verb · Is there a non? · Any sempre, solo, mai, tutti?"):null,
             h(Fig,{src:img}),
             text?h(MarkedText,{cls:"qtext",text,mode:mMode,shown:marksShown,find}):h("p.qtext",null,"This card was deleted."),
-            text?h(En,{qid:q?q[5]:card&&card.qid,hot:true,marks:marksShown,onOpen:exam?undefined:()=>addPeek(enPeeks),row}):null,
+            text?h(En,{qid:q?q[5]:card&&card.qid,hot:true,marks:marksShown,off:enOff,onOpen:()=>addPeek(enPeeks),row}):null,
             marksShown&&text?h(WordLine,{text,ch:q?q[0]:-1,B,after:show}):null),
           h("div",{className:"abar"+(show?" answered":"")},
+            exam?h("div.mockstrip",null,
+              h("button.iconbtn",{type:"button","aria-label":"Previous question",disabled:pos===0,onClick:()=>go(pos-1)},h(Icon,{d:ICON["chevron-left"]})),
+              h("button.mstrip",{type:"button","aria-haspopup":"dialog",onClick:()=>setSheet(true)},h("b.num",null,(pos+1)+" / "+queue.length)," · "+nAns+" answered"),
+              h("button.iconbtn",{type:"button","aria-label":"Next question",disabled:last,onClick:()=>go(pos+1)},h(Icon,{d:ICON["chevron-right"]}))):null,
             readBlk&&!a?h("p.locknote",null,lockLeft?"Read first. The buttons unlock in a moment.":"Tap the words you think are traps, then answer."):null,
             text?h(Answers,{exam,a,right,show,locked:lockLeft>0,pick}):h("button.btn",{type:"button",onClick:next},"Skip"),
             show?h("div.pnext",null,h("button.btn.big",{type:"button",onClick:next},last?"Finish":["Next",h(Icon,{key:"i",d:ICON["chevron-right"],size:18})])):null)),
-        exam?null:h("div.qlearn",null,show?h(Verdict,{key:pos,vref:verdictRef,B,q,qi:cur.qi,card,right,a,rule,prefs,savePrefs,marks:mMode==="on",
+        exam?h("div.qlearn.mockrail",null,h(MockRail,rail)):h("div.qlearn",null,show?h(Verdict,{key:pos,vref:verdictRef,B,q,qi:cur.qi,card,right,a,rule,prefs,savePrefs,marks:mMode==="on",
           stopNote:stopNote&&stopNote.pos===pos?stopNote.text:null,cause,found:readBlk&&text?foundLine(picked,text):null,tagOrder,setTagQ,last,onNext:next}):null)),
       h("p.hintline",{"aria-hidden":"true"},hint.map(([k,t],i)=>h(React.Fragment,{key:k},i?" · ":null,h("kbd",null,k),t))),
-      exam?h("div.qnav",null,
-        h("button.btn.ghost",{disabled:pos===0,onClick:()=>go(pos-1)},"‹ Back"),
-        last?null:h("button.btn.ghost",{onClick:()=>go(pos+1)},"Next ›"),
-        h("button.btn",{className:nAns<queue.length?"ghost":"",onClick:end},"Finish"),
-        h("button.mini",{style:{marginLeft:"auto"},onClick:quit},"Leave")):null);
+      exam&&sheet?h(QSheet,{rail,onClose:()=>{setSheet(false);setConfirm(null);}}):null);
   }
   return h("div",null,h("div",{ref:top,style:{scrollMarginTop:8}}),h("div.sr-only",{role:"status"},announce),body);
 }
+const mockPace=(secs,n)=>n&&secs?Math.round(secs/n):null;   // average seconds per question of a mock
 /* what the wrong statements contained: a trap word (non, sempre, solo…) or not. It says what was in the sentence, not why */
 function causeSplit(rows){
   const words={};let trap=0;
@@ -2345,7 +2923,8 @@ function Debrief({B,m,spec,exam,done,prefs,setTag,steps,list,onNext,onRevise}){
   const causeTxt=!cs.n?null:!cs.trap?(cs.n===1?"Your error had no trap word (non, sempre, solo…)":"None of your "+cs.n+" errors had a trap word (non, sempre, solo…)"):
     cs.trap===cs.n?(cs.n===1?"Your error had a trap word ("+cs.words.join(", ")+")":"All "+cs.n+" of your errors had a trap word ("+cs.words.join(", ")+")"):
     cs.trap+" of your "+cs.n+" errors had a trap word ("+cs.words.join(", ")+") · "+cs.plain+" did not";
-  const mocks=examTests(m.tests).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.order||0)-(b.order||0)).slice(-3);
+  const mocks=scoredTests(m.tests).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.order||0)-(b.order||0)).slice(-3);
+  const avgS=exam?mockPace(done.secs,done.rows.length):null;
   const dE=done.E0-m.E;
   const gs=focusGroups(B,list||[]);
   const tags=prefs.tags||{};
@@ -2354,20 +2933,22 @@ function Debrief({B,m,spec,exam,done,prefs,setTag,steps,list,onNext,onRevise}){
       !done.saving&&!done.sent?h(Banner,{tone:done.stored===false?"error":"warn"},done.stored===false?
         "Not sent, and this device's storage is full: keep this page open until the connection is back.":
         "Saved on this device; it is sent when the server answers."):null,
+      exam&&done.timeUp?h(Banner,{tone:"warn"},"Time is up"+(done.blanks?": "+done.blanks+" question"+(done.blanks===1?" was":"s were")+" not answered and count"+(done.blanks===1?"s":"")+" as errors.":".")):null,
       h("div.resultline",null,
         h("span.eyebrow",null,(exam?done.name||"Mock exam":spec.title||"Session")+" · "+done.mins+" min · "+saveTxt),
         h("p.resnum",null,exam?[String(nw),h("small",{key:"s"},nw===1?"error":"errors")]:[nw+" wrong ",h("small",{key:"s"},"of "+done.counted.length)],
           exam?h("span",{className:"badge "+(pass?"pass":"fail")},h(Icon,{d:pass?ICON.check:ICON.cross,size:16}),pass?"Pass":"Not a pass · limit "+EXAM_MAX):null),
-        exam?h("p.resline",null,mmss(done.secs)+" used of 20:00"):null,
+        exam?h("p.resline",null,mmss(done.secs)+" used of 20:00"+(avgS?" · average "+avgS+" s per question":"")):null,
+        exam&&done.aided?h("p.resline",null,"English opened on "+done.enN+" of "+done.rows.length+", so this mock was easier than the exam and does not count toward your last 3."):null,
         causeTxt?h("p.resline",null,causeTxt+"."):null,
-        exam&&mocks.length>=2?h("p.resline",null,"Your last "+mocks.length+" mocks: "+mocks.map(t=>t.errors).join(", ")+"."):null),
+        exam&&mocks.length>=2?h("p.resline",null,"Your last "+mocks.length+" scored mocks: "+mocks.map(t=>t.errors).join(", ")+"."):null),
       h("div.statline",null,
         h(Stat,{k:"Expected exam errors",v:m.E.toFixed(1),d:Math.abs(dE)>=0.2?done.E0.toFixed(1)+" → "+m.E.toFixed(1):null}),
         h(Stat,{k:"Reviews by tomorrow",v:dueTomorrow}),
         exam?h(Stat,{k:"Changed answers",v:done.changed,d:done.changed?done.hurt+" went from right to wrong":"you kept every first answer"}):null,
-        done.enN&&(prefs.en||"tap")!=="always"?h(Stat,{k:"English opened on",v:done.enN+" of "+done.counted.length}):null,
+        !exam&&done.enN&&(prefs.en||"tap")!=="always"?h(Stat,{k:"English opened on",v:done.enN+" of "+done.counted.length}):null,
         done.markN?h(Stat,{k:"Word marks used on",v:done.markN+" of "+done.counted.length}):null)),
-    h("div.droute",null,h(Route,{steps,hot:true})),
+    h("div.droute",null,h(Route,{steps})),
     nw?h("div.derr",null,h("h3",null,"Your "+nw+" error"+(nw===1?"":"s")),
       done.wrong.map(r=>{const tg=r.q?tags[r.q[5]]:null;
         return h(StatementRow,{key:r.k,q:r.q,card:r.card,marks:marksPref(prefs)!=="off",
@@ -2381,7 +2962,7 @@ function Debrief({B,m,spec,exam,done,prefs,setTag,steps,list,onNext,onRevise}){
 /* ---- coach guide: revise or not, what comes next, when to stop ---- */
 function reviseVerdict(B,m,list,sugg,whose){
   const pr=m.prefs;
-  if(pr.revise===false)return{need:false,title:"Revision is switched off",detail:"turn it on again in Progress › Settings"};
+  if(pr.revise===false)return{need:false,title:"Revision is switched off",detail:"turn it on again in Settings"};
   const g=focusGroups(B,list).find(x=>x.n>=2);
   if(g){const subs=g.subList.slice(0,3).map(s=>B.chapters[g.ch].subs[s]).join(", ");
     if(revisedRecently(pr,"ch:"+g.ch,m.today,1))return{need:false,title:"Revised "+g.name,detail:"done today · "+subs};
@@ -2442,29 +3023,38 @@ function focusSpec(B,m,g){
     siblings(B,qi,1,avoid,null).forEach(s=>{if(!used.has(s)){used.add(s);its.push({qi:s,mode:"s"});}});});
   return {title:"Focus · "+g.name,mode:"r",blocks:[{label:"Focus · "+g.name,mode:"r",items:its}]};
 }
-function FocusAreas({B,m,groups,onStart,onRevise,primary,unit}){
+function FocusAreas({B,m,groups,onStart,onRevise,primary,unit,compact}){
+  const specs=useMemo(()=>groups.map(g=>focusSpec(B,m,g)),[m,groups]);   // eslint-disable-line
   if(!groups.length)return null;
-  return h("div.focus",null,groups.map((g,i)=>{const spec=focusSpec(B,m,g),n=spec.blocks[0].items.length;
-    return h("div.fcard",{key:g.ch},
-      h("div.fhead",null,h("b",null,g.name),B.quota[g.ch]>=1.5?h("span.badge",null,"2 per exam"):null),
-      h("p.sub",null,g.n+" "+unit+(g.n===1?"":"s")+" · "+g.subList.slice(0,3).map(s=>B.chapters[g.ch].subs[s]).join(", ")),
+  const meta=g=>g.n+" "+unit+(g.n===1?"":"s")+" · "+g.subList.slice(0,3).map(s=>B.chapters[g.ch].subs[s]).join(", ");
+  const rev=g=>({kind:"errors",ch:g.ch,subs:g.subList.slice(0,3),name:g.name});
+  if(compact)return h("div.frows",null,groups.map((g,i)=>{const n=specs[i].blocks[0].items.length;
+    return h("div.frow",{key:g.ch},
+      h("div.ftxt",null,h("div.fname",null,h("b",null,g.name),B.quota[g.ch]>=1.5?h("span.badge",null,"2 per exam"):null),h("p.fmeta",null,meta(g)),
+        h("button.btn.text",{type:"button",onClick:()=>onStart(specs[i])},"Practise "+n,h(Icon,{d:ICON["chevron-right"],size:16}))),
+      onRevise?h(RowMenu,{label:"More for "+g.name,items:[{label:"Revise first",run:()=>onRevise(rev(g))}]}):null);}));
+  return h("div.focusgrid",null,groups.map((g,i)=>{const n=specs[i].blocks[0].items.length;
+    return h("div.fcard2",{key:g.ch},
+      h("div.fname",null,h("b",null,g.name),B.quota[g.ch]>=1.5?h("span.badge",null,"2 per exam"):null),
+      h("p.fmeta",null,meta(g)),
       h("div.nav-row",null,
-        h("button",{className:"btn"+(primary&&i===0?"":" ghost"),onClick:()=>onStart(spec)},"Practise these "+n),
-        onRevise?h("button.mini",{onClick:()=>onRevise({kind:"errors",ch:g.ch,subs:g.subList.slice(0,3),name:g.name})},"Revise first"):null));}));
+        h("button",{type:"button",className:"btn"+(primary&&i===0?"":" ghost"),onClick:()=>onStart(specs[i])},"Practise these "+n),
+        onRevise?h("button.btn.text",{type:"button",onClick:()=>onRevise(rev(g))},"Revise first"):null));}));
 }
 /* ---- Today ---- */
-function Suggestion({s,openRev,savePrefs,prefs}){
+function Suggestion({s,openRev,savePrefs}){
   const hide=v=>savePrefs({hidden:{[s.key]:v}});
-  return h("div.sugg",null,
-    h("div",null,h("b",null,(s.kind==="first"?"Revise next: ":"Revise ")+s.name),h("span.sub",null,s.why)),
-    h("div.nav-row",{style:{marginTop:8}},
-      h("button.mini",{onClick:()=>openRev(s)},"Open"),
-      h("button.mini",{onClick:()=>hide(addDays(lday(),3))},"Not now"),
-      h("button.mini",{onClick:()=>hide("never")},"Don't suggest this")));
+  return h("div.frow",null,
+    h("div.ftxt",null,h("div.fname",null,h("b",null,(s.kind==="first"?"Revise next: ":"Revise ")+s.name)),h("p.fmeta",null,cap(s.why)),
+      h("button.btn.text",{type:"button",onClick:()=>openRev(s)},"Open",h(Icon,{d:ICON["chevron-right"],size:16}))),
+    h(RowMenu,{label:"More for "+s.name,items:[{label:"Not now (3 days)",run:()=>hide(addDays(lday(),3))},{label:"Don't suggest this",run:()=>hide("never")}]}));
 }
-function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress,live,resumeLive,endLive,start,active,reloadLog}){
+const marksReady=m=>{const rd=m.reading;return rd.tn>=60&&rd.plainRate!==null&&rd.trapRate<=1.3*Math.max(rd.plainRate,0.03);};
+function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress,live,resumeLive,endLive,start,reloadLog,openMile}){
   if(live&&!Object.keys(live.ans||{}).length)live=null;   // nothing answered yet: just offer a fresh start
   const cm=currentMile(m.miles);
+  const last3=scoredTests(m.tests).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.order||0)-(b.order||0)).slice(-3),recentN=last3.length;
+  const avg=recentN?last3.reduce((a,t)=>a+t.errors,0)/recentN:null;   // English-aided mocks are left out (4.7)
   const rest=plan.blocks.filter(b=>!b.exam),mock=plan.blocks.find(b=>b.exam);
   const noData=m.R.raw<30;
   const liveN=live?Object.keys(live.ans||{}).length:0,liveExpired=live&&live.spec.exam&&Date.now()-live.start>=EXAM_SECS*1000;
@@ -2480,7 +3070,7 @@ function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress,live,
   const steps=[];
   // stop 1: revise or not (always from reviseVerdict)
   if(rv.need&&st==="done")steps.push({state:"next",title:"Left for tomorrow: revise "+rv.target.name,detail:rv.detail});
-  else steps.push(rv.need?{state:skipRev?"done":"now",title:skipRev?"Revision skipped":rv.title,detail:skipRev?rv.target.name+" stays in Suggested revision":rv.detail,
+  else steps.push(rv.need?{state:skipRev?"done":"now",title:skipRev?"Revision skipped":rv.title,detail:skipRev?rv.target.name+" stays in Also worth doing":rv.detail,
       btns:[{label:"Revise "+rv.target.name,run:()=>openRev(rv.target)},{label:"Skip, keep practising",ghost:true,run:()=>setSkipRev(true)}]}:
     {state:"done",title:rv.title,detail:rv.detail});
   // stop 2: the round
@@ -2501,47 +3091,90 @@ function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress,live,
   if(st==="done")steps.push({state:"now",title:"Stop for today",detail:cap(gc.stop.detail),
     btns:rest.length&&extra<2?[{label:extra?"One more 10 minutes":"Study 10 more minutes anyway",ghost:true,run:()=>{addExtraRound();start({title:"Today",mode:"t",blocks:gc.more});}}]:null});
   else steps.push({state:"next",title:"Then stop for today",detail:"after about "+Math.max(5,gc.budget-gc.mins)+" more minutes"});
-  const shownSugg=more?sugg:sugg.slice(0,2);
+  // the rail: where you stand, then what else is worth doing (the revision already in stop 1 is not repeated)
+  const restSugg=sugg.filter(s=>!(rv.need&&rv.target===s));
+  const shownSugg=more?restSugg:restSugg.slice(0,2);
+  const showIntro=st==="first"&&!(prefs.seen&&prefs.seen.intro);
+  const marksPrompt=marksPref(prefs)==="always"&&!(prefs.seen&&prefs.seen.marksPrompt)&&marksReady(m);
+  const unit=fo.from.indexOf("errors")>-1?"error":"open mistake";
   return h("div.today",null,
     h("div.tleft",null,
       h(DayHeader,{state:st,mins:gc.mins,budget:gc.budget,date:m.today}),
-      h(Route,{steps,hot:active}),
+      marksPrompt?h(Banner,{tone:"info",action:{label:"Switch",run:()=>savePrefs({marks:"after",seen:{marksPrompt:1}})},onClose:()=>savePrefs({seen:{marksPrompt:1}})},
+        "Your reading errors are down. Switch reading marks to After I answer?"):null,
+      showIntro?h(IntroCard,{onClose:()=>savePrefs({seen:{intro:1}})}):null,
+      h(Route,{steps}),
       st==="done"?h("div.tomorrow",null,h("b",null,"Tomorrow: "),gc.tomorrow+" review"+(gc.tomorrow===1?"":"s")+" due"+
-        (cm?" · "+cm.id+" "+cm.name+(cm.id==="M0"?" at "+Math.min(120,m.R.raw)+" of 120":" at "+pct(cm.progress)):"")):null,
-      fo.groups.length?h("div.sect",{style:{marginTop:40}},h("h2",null,"Focus areas · from "+fo.from),
-        h(FocusAreas,{B,m,groups:fo.groups,onStart:start,onRevise:openRev,primary:false,unit:fo.from.indexOf("errors")>-1?"error":"open mistake"})):null),
+        (cm?" · "+cm.id+" "+cm.name+(cm.id==="M0"?" at "+Math.min(120,m.R.raw)+" of 120":" at "+pct(cm.progress)):"")):null),
     h("div.tright",null,
-      h("div.stand",null,
-        h(Ring,{value:noData?null:m.pass,color:m.pass>=0.6?"var(--verde)":m.pass>=0.35?"var(--giallo)":"var(--rosso)",
-          label:noData?"No data yet":"Chance to pass a mock now",
-          sub:noData?"Answer "+(120-m.R.raw)+" baseline questions and this shows your real chance":"about "+m.E.toFixed(1)+" errors expected · target 1.8"}),
+      h("section.card.standcard",{"aria-labelledby":"stand-h"},
+        h("span.eyebrow",{id:"stand-h"},"Where you stand"),
+        h("p.standhead",null,noData?"No data yet":"About "+m.E.toFixed(1)+" errors expected · pass is 3 or fewer"),
+        h(Ring,{value:noData?null:m.pass,color:m.pass>=0.6?"var(--verde)":m.pass>=0.35?"var(--giallo)":"var(--rosso)",size:96,
+          label:"Chance to pass a mock",
+          sub:noData?"Answer "+(120-m.R.raw)+" baseline questions and this shows your real chance":"target: 1.8 errors expected"}),
+        avg!==null?h("p.standline",null,"Last "+recentN+" mock"+(recentN===1?"":"s")+": ",h("b.num",null,avg.toFixed(1)+" errors")):null,
+        h("hr"),
         cm?h(MileBar,{x:cm,compact:true}):null,
+        h(Milestones,{miles:m.miles,compact:true,onOpen:openMile}),
+        h("hr"),
         h(PaceCard,{m}),
-        h("button.link",{onClick:goProgress},"All milestones and time ›")),
-      sugg.length?h("div.sect",null,h("h2",null,"Suggested revision"),shownSugg.map(s=>h(Suggestion,{key:s.key,s,openRev,savePrefs,prefs})),
-        sugg.length>2&&!more?h("button.mini",{onClick:()=>setMore(true)},"Show "+(sugg.length-2)+" more"):null):null));
+        h("button.btn.text.alllink",{type:"button",onClick:goProgress},"All milestones and time",h(Icon,{d:ICON["chevron-right"],size:16}))),
+      fo.groups.length||restSugg.length?h("section.card.alsocard",{"aria-labelledby":"also-h"},
+        h("div.cardhead",null,h("span.eyebrow",{id:"also-h"},"Also worth doing"),h("span.opt",null,"optional")),
+        h(FocusAreas,{B,m,groups:fo.groups,onStart:start,onRevise:openRev,compact:true,unit}),
+        shownSugg.map(s=>h(Suggestion,{key:s.key,s,openRev,savePrefs})),
+        restSugg.length>2&&!more?h("button.btn.text",{type:"button",onClick:()=>setMore(true)},"Show "+(restSugg.length-2)+" more"):null):null));
 }
 /* ---- Practice ---- */
+function ChapterRow({B,m,c,start,openRev}){
+  const first=needsFirstRevision(m,c.i);
+  return h("div.chrow2",null,
+    h("div.chtop",null,h("b.chname",null,c.name),
+      B.quota[c.i]>=1.5?h("span.badge",null,"2 per exam"):null,first?h("span.badge.ver",null,"Revise first"):null,
+      h("span.chrate.num",{style:{color:c.raw?tone(c.p):"var(--ink-3)"}},c.raw?pct(c.p)+" wrong":"not tried")),
+    h("div.chbar2",{"aria-hidden":"true"},h("i",{style:{width:Math.min(100,250*c.p)+"%",background:!c.raw?"var(--line-2)":tone(c.p)}})),
+    h("div.chfoot",null,h("span.chmeta",null,c.raw+" answer"+(c.raw===1?"":"s")+" · "+c.n+" questions"),
+      h("button.btn.text",{type:"button",onClick:()=>openRev({kind:first?"first":"chapter",ch:c.i,subs:[],name:c.name})},"Revise"),
+      h("button.btn.text",{type:"button",onClick:()=>start({title:c.name,mode:"p",blocks:[{label:c.name,mode:"p",revise:first?{kind:"first",ch:c.i,subs:[],name:c.name}:null,
+        items:smartDraw(B,m,c.i,20).map(qi=>({qi,mode:"p"}))}]})},"Practise")));
+}
 function Practice({B,m,start,openRev}){
-  const weak=B.chapters.map((c,i)=>({i,name:c.name,n:c.n,p:m.R.pc[i],raw:m.R.rawC[i],cost:B.quota[i]*m.R.pc[i]})).sort((a,b)=>b.cost-a.cost);
-  return h("div",null,
-    h("div.nav-row",{style:{marginTop:0,marginBottom:22}},
-      h("button.btn",{onClick:()=>start({title:"Smart practice",mode:"p",blocks:[{label:"Smart practice",mode:"p",items:smartDraw(B,m,-1,EXAM_N).map(qi=>({qi,mode:"p"}))}]})},"Smart practice · 30"),
-      h("button.btn.ghost",{onClick:()=>start({title:"Mock exam",mode:"x",exam:true,blocks:[{label:"Mock exam",mode:"x",items:examDraw(B).map(qi=>({qi,mode:"x"}))}]})},"Mock exam · 20 min")),
-    h("div.sect",null,h("h2",null,"Chapters, weakest first"),h("div.colgrid.three",null,
-      weak.map(c=>h("div.chrow",{key:c.i},
-        h("div",null,h("span.nm",null,c.name,needsFirstRevision(m,c.i)?h("span.badge.ver",{style:{marginLeft:8}},"Revise first"):null),
-          h("span.sub",null,(c.raw?"about "+pct(c.p)+" wrong · ":"not tried · ")+c.raw+" answers · "+c.n+" questions · "+B.quota[c.i].toFixed(1)+" per exam")),
-        h("div",{style:{display:"flex",gap:6}},
-          h("button.mini",{onClick:()=>openRev({kind:needsFirstRevision(m,c.i)?"first":"chapter",ch:c.i,subs:[],name:c.name})},"Revise"),
-          h("button.mini",{onClick:()=>start({title:c.name,mode:"p",blocks:[{label:c.name,mode:"p",
-            revise:needsFirstRevision(m,c.i)?{kind:"first",ch:c.i,subs:[],name:c.name}:null,
-            items:smartDraw(B,m,c.i,20).map(qi=>({qi,mode:"p"}))}]})},"Practise")),
-        h("div.chbar",null,h("i",{style:{width:Math.min(100,250*c.p)+"%",background:!c.raw?"var(--line-2)":tone(c.p)}})))))),
-    h("p.note",null,"Smart practice draws more from the subtopics that would cost you the most exam errors. A mock draws only questions found in the ministry list: one from every chapter and five more, 20 minutes, result at the end. "+(B.checked?B.checked.length+" of "+B.N+" questions are checked against the ministry list.":"")));
+  const [sort,setSort]=useState("weak");
+  const rows=B.chapters.map((c,i)=>({i,name:c.name,n:c.n,p:m.R.pc[i],raw:m.R.rawC[i],cost:B.quota[i]*m.R.pc[i]}));
+  if(sort==="weak")rows.sort((a,b)=>b.cost-a.cost);else if(sort==="untried")rows.sort((a,b)=>a.raw-b.raw||b.cost-a.cost);
+  const smart=()=>start({title:"Smart practice",mode:"p",blocks:[{label:"Smart practice",mode:"p",items:smartDraw(B,m,-1,EXAM_N).map(qi=>({qi,mode:"p"}))}]});
+  const mockGo=()=>start({title:"Mock exam",mode:"x",exam:true,blocks:[{label:"Mock exam",mode:"x",items:examDraw(B).map(qi=>({qi,mode:"x"}))}]});
+  return h("div.practice",null,
+    h("div.launch",null,
+      h("section.card.launchcard",null,h("h2",null,"Smart practice"),h("p",null,"30 questions, your weak spots more often · about "+Math.max(5,Math.round(30*m.secs/60))+" min"),
+        h("div.nav-row",null,h("button.btn.big",{type:"button","data-primary":"",onClick:smart},"Start smart practice",h("kbd",null,"Enter")))),
+      h("section.card.launchcard",null,h("h2",null,"Mock exam"),h("p",null,"30 questions · 20 minutes, like the real one"),
+        h("div.nav-row",null,h("button.btn.ghost",{type:"button",onClick:mockGo},"Start a mock")))),
+    h("div.secthead",null,h("h2.eyebrow",null,"Chapters · "+{weak:"weakest first",order:"exam order",untried:"not tried first"}[sort]),
+      h(Segmented,{label:"Sort the chapters",options:[["weak","Weakest"],["order","Exam order"],["untried","Not tried"]],value:sort,onChange:setSort})),
+    h("div.chgrid",null,rows.map(c=>h(ChapterRow,{key:c.i,B,m,c,start,openRev}))),
+    h("p.note.foot",null,"Smart practice draws more from the subtopics that would cost you the most exam errors. A mock draws only questions found in the ministry list: one from every chapter and five more, 20 minutes, result at the end. "+(B.checked?B.checked.length+" of "+B.N+" questions are checked against the ministry list.":"")));
 }
 
 /* ---- Mistakes ---- */
+const riskDots=r=>r>0.5?3:r>0.25?2:r>0?1:0;
+function MistakeGroup({g,B,m,by,isOpen,toggle,quizOf,openRev,row}){
+  const nOpen=g.items.filter(it=>!it.closed&&!it.check).length,nCheck=g.items.filter(it=>it.check).length;
+  const op=g.items.filter(it=>!it.closed),mean=op.length?op.reduce((a,it)=>a+it.risk,0)/op.length:0,dots=riskDots(mean);
+  const id="mg-"+String(g.key).replace(/[^a-z0-9]/gi,"-");
+  return h("div",{className:"mgroup2"+(isOpen?" open":"")},
+    h("button.mghead",{type:"button","aria-expanded":String(isOpen),"aria-controls":id,onClick:toggle},
+      h("span.mgchev",null,h(Icon,{d:isOpen?ICON["chevron-down"]:ICON["chevron-right"],size:18})),
+      h("span.mgname",null,h("b",null,g.name),h("span.mgsub",null,nOpen+" open · "+(nCheck?nCheck+" SIDA to check · ":"")+g.items.length+" in all")),
+      h("span.riskmeter",{role:"img","aria-label":"risk "+dots+" of 3"},[0,1,2].map(i=>h("i",{key:i,className:i<dots?"on":""})))),
+    isOpen?h("div.mgbody",{id},
+      h("div.mgacts",null,h("button.btn.text",{type:"button",onClick:()=>quizOf(op.length?op:g.items,g.name)},"Quiz these"),
+        by==="chapter"&&g.key>=0?h("button.btn.text",{type:"button",onClick:()=>openRev({kind:"errors",ch:g.key,subs:[],name:g.name})},"Revise this chapter"):null),
+      Object.keys(g.subs).sort((a,b)=>g.subs[b].reduce((x,it)=>x+it.risk,0)-g.subs[a].reduce((x,it)=>x+it.risk,0)).map(sk=>
+        h("div",{key:sk},by==="chapter"&&g.key>=0?h("div.subhead",null,+sk>=0?B.chapters[g.key].subs[sk]:"Subtopic not known"):null,
+          g.subs[sk].slice().sort((a,b)=>(a.closed-b.closed)||b.risk-a.risk).map(row)))):null);
+}
 function Mistakes({B,m,start,openRev,saveCard,say}){
   const [by,setBy]=useState("chapter");
   const [tag,setTag]=useState(null);
@@ -2565,86 +3198,96 @@ function Mistakes({B,m,start,openRev,saveCard,say}){
   const list=Object.values(groups).map(g=>Object.assign(g,{score:g.w*g.items.reduce((a,it)=>a+(it.closed?0:it.risk),0)})).sort((a,b)=>b.score-a.score);
   const tagCount={};m.M.items.forEach(it=>(it.tags.length?it.tags:["?"]).forEach(t=>{tagCount[t]=(tagCount[t]||0)+1;}));
   const mk=marksPref(m.prefs)!=="off";
+  const due=m.open.filter(it=>it.due<=m.today),nDue=due.length;
+  const fo=useMemo(()=>recentFocus(B,m),[m]);   // eslint-disable-line
+  const filtered=!!tag||!showClosed;
   const row=it=>{const q=it.qi>=0?B.q[it.qi]:null,c=it.cards&&it.cards[0];
     const pick=!q&&c&&c.cand&&c.cand.length;
-    return h("div",{key:(q?q[5]:c.id),className:"mrow"+(it.closed?" closed":"")},
-      (q&&q[3])?h(Fig,{src:bankImg(q[3]),thumb:true}):(c&&c.img?h(Fig,{src:c.img,thumb:true}):null),
-      h("div",null,h("p",{lang:"it"},mk?markText(q?q[1]:c.question,"on",true,"it"):(q?q[1]:c.question),h(En,{qid:q?q[5]:c&&c.qid,marks:mk})),
-        h("span.sub",null,"it is "+(q?vf(q[2]):vf(c.answer))+" · "+it.source+" · wrong "+it.times+"×"+(it.tags.length?" · "+it.tags.join(","):"")+
-          " · "+(it.closed?"closed":it.check?"to check once":it.streak?it.streak+" right since":"open")+(it.closed||it.check?"":" · next "+(it.due<=m.today?"today":fmtDate(it.due)))),
-        h("span.risk",{style:{background:it.closed?"var(--line-2)":it.risk>0.5?"var(--rosso)":it.risk>0.25?"var(--giallo)":"var(--verde)"}}),
-        pick?h("div.picker",null,h("span.sub",null,"Which question in the list is this?"),
-          c.cand.map(k=>{const i=B.byQid[k];return i===undefined?null:h("button.mini",{key:k,onClick:()=>{saveCard(Object.assign({},c,{qid:k,ch:B.q[i][0],sub:B.q[i][4],link:"picked"}));say("Linked");}},
-            (B.q[i][3]?"[fig. "+B.q[i][3]+"] ":"")+B.q[i][1].slice(0,60)+"…");})):null));};
-  return h("div",null,
-    h("div.next",null,
-      h("div.k",null,"Mistakes"),
-      h("h2",null,m.open.filter(it=>it.due<=m.today).length+" due today"),
-      h("p.sub",null,m.open.length+" open · "+m.M.items.length+" ever · "+m.M.items.filter(it=>it.closed).length+" closed"+(m.checks.length?" · "+m.checks.length+" old SIDA ones still to check":"")+" · they come back after 1, 3, 7, 14 days"),
-      h("div.nav-row",null,
-        m.open.filter(it=>it.due<=m.today).length?h("button.btn.big",{onClick:()=>quizOf(m.open.filter(it=>it.due<=m.today),"Mistakes due today")},"Quiz the "+Math.min(30,m.open.filter(it=>it.due<=m.today).length)+" due"):null,
-        h("button",{className:m.open.filter(it=>it.due<=m.today).length?"btn ghost":"btn big",onClick:()=>quizOf(m.open.length?m.open:m.M.items,"Your riskiest mistakes")},"Quiz the riskiest 30"))),
-    (()=>{const fo=recentFocus(B,m);return fo.groups.length?h("div.sect",null,h("h2",null,"Focus areas · from "+fo.from),
-      h(FocusAreas,{B,m,groups:fo.groups,onStart:start,onRevise:openRev,primary:false,unit:fo.from.indexOf("errors")>-1?"error":"open mistake"})):null;})(),
-    h("div.nav-row",{style:{marginTop:0,marginBottom:14}},
-      h("button.chip",{"aria-pressed":String(by==="chapter"),onClick:()=>setBy("chapter")},"By chapter"),
-      h("button.chip",{"aria-pressed":String(by==="tag"),onClick:()=>setBy("tag")},"By how I miss"),
-      h("button.chip",{"aria-pressed":String(!showClosed),onClick:()=>setShowClosed(x=>!x)},"Open only")),
-    h("div.chips",null,["K","C","L","R","D","?"].filter(t=>tagCount[t]).map(t=>h("button.chip",{key:t,"aria-pressed":String(tag===t),title:TAG_DESC[t]||"not tagged",onClick:()=>setTag(tag===t?null:t)},t==="?"?"not tagged":tagLabel(t),h("span.n",null,tagCount[t])))),
-    list.length?h("div.colgrid",null,list.map(g=>{const isOpen=!!open[g.key];const nOpen=g.items.filter(it=>!it.closed&&!it.check).length,nCheck=g.items.filter(it=>it.check).length;
-      return h("div.mgroup",{key:g.key},
-        h("button.mhead2",{"aria-expanded":String(isOpen),onClick:()=>setOpen(o=>Object.assign({},o,{[g.key]:!o[g.key]}))},
-          h("span",null,h("b",null,g.name),h("span.sub",null,nOpen+" open · "+(nCheck?nCheck+" from SIDA to check · ":"")+g.items.length+" in all")),h("span.fbar-t",null,isOpen?"Hide":"Show")),
-        isOpen?h("div",null,
-          h("div.nav-row",{style:{marginTop:6}},h("button.mini",{onClick:()=>quizOf(g.items.filter(it=>!it.closed).length?g.items.filter(it=>!it.closed):g.items,g.name)},"Quiz these"),
-            by==="chapter"&&g.key>=0?h("button.mini",{onClick:()=>openRev({kind:"errors",ch:g.key,subs:[],name:g.name})},"Revise this chapter"):null),
-          Object.keys(g.subs).sort((a,b)=>g.subs[b].reduce((x,it)=>x+it.risk,0)-g.subs[a].reduce((x,it)=>x+it.risk,0)).map(sk=>
-            h("div",{key:sk},by==="chapter"&&g.key>=0?h("div.subhead",null,+sk>=0?B.chapters[g.key].subs[sk]:"Subtopic not known"):null,
-              g.subs[sk].sort((a,b)=>(a.closed-b.closed)||b.risk-a.risk).map(row)))):null);})):
-      h("div.empty",null,h("strong",null,"No mistakes here"),h("p",null,"Errors from practice, mocks and the deck land here.")));
+    const rc=it.closed?"var(--line-2)":it.risk>0.5?"var(--rosso)":it.risk>0.25?"var(--giallo)":"var(--verde)";
+    return h(StatementRow,{key:(q?q[5]:c.id),q,card:q?null:c,marks:mk,cls:it.closed?"closed":"",
+      sub:["it is ",h("b",{key:"b"},q?vf(q[2]):vf(c.answer))," · "+it.source+" · wrong "+it.times+"×"+(it.tags.length?" · "+it.tags.join(","):"")+
+        " · "+(it.closed?"closed":it.check?"to check once":it.streak?it.streak+" right since":"open")+(it.closed||it.check?"":" · next "+(it.due<=m.today?"today":fmtDate(it.due)))],
+      right:h("span.risk2",{role:"img","aria-label":it.closed?"closed":"risk "+(it.risk>0.5?"high":it.risk>0.25?"medium":"low"),style:{background:rc}})},
+      pick?h("div.picker",null,h("span.sub",null,"Which question in the list is this?"),
+        c.cand.map(k=>{const i=B.byQid[k];return i===undefined?null:h("button.mini",{key:k,type:"button",onClick:()=>{saveCard(Object.assign({},c,{qid:k,ch:B.q[i][0],sub:B.q[i][4],link:"picked"}));say("Linked");}},
+          (B.q[i][3]?"[fig. "+B.q[i][3]+"] ":"")+B.q[i][1].slice(0,60)+"…");})):null);};
+  const tags=["K","C","L","R","D","?"].filter(t=>tagCount[t]);
+  return h("div.mistakes",null,
+    h("section.card.mband",null,
+      h("div.mbtext",null,h("h2",null,nDue?nDue+" due today":"Nothing due today"),
+        h("p.mbmeta",null,m.open.length+" open · "+m.M.items.length+" ever · "+m.M.items.filter(it=>it.closed).length+" closed"+(m.checks.length?" · "+m.checks.length+" old SIDA ones to check":"")),
+        h("p.mbmeta",null,"They come back after 1, 3, 7, 14 days.")),
+      h("div.mbacts",null,
+        nDue?h("button.btn.big",{type:"button","data-primary":"",onClick:()=>quizOf(due,"Mistakes due today")},"Quiz the "+Math.min(30,nDue)+" due",h("kbd",null,"Enter")):null,
+        h("button",{type:"button",className:nDue?"btn ghost":"btn big","data-primary":nDue?undefined:"",onClick:()=>quizOf(m.open.length?m.open:m.M.items,"Your riskiest mistakes")},"Quiz the riskiest 30",nDue?null:h("kbd",null,"Enter")))),
+    fo.groups.length?h("section.sect",null,h("h2",null,"Focus areas · from "+fo.from),
+      h(FocusAreas,{B,m,groups:fo.groups,onStart:start,onRevise:openRev,primary:false,unit:fo.from.indexOf("errors")>-1?"error":"open mistake"})):null,
+    h("div.mlayout",null,
+      h("aside.mfilters",{"aria-label":"Filters"},
+        h("span.eyebrow.fhead2",null,"Filters"),
+        h("div.fgroup",null,h("span.flab",null,"Group by"),h(Segmented,{label:"Group by",options:[["chapter","Chapter"],["tag","How I miss"]],value:by,onChange:setBy})),
+        h("label.check",null,h("input",{type:"checkbox",checked:!showClosed,onChange:e=>setShowClosed(!e.target.checked)}),"Open only"),
+        tags.length?h("div.fgroup.ftags",{role:"group","aria-label":"How I miss"},h("span.flab",null,"How I miss"),
+          tags.map(t=>h("button.chip",{key:t,type:"button","aria-pressed":String(tag===t),title:TAG_DESC[t]||"not tagged",onClick:()=>setTag(tag===t?null:t)},
+            t==="?"?"not tagged":t+" · "+TAG_SHORT[t],h("span.n",null,tagCount[t])))):null),
+      h("div.mlist",null,
+        list.length?list.map(g=>h(MistakeGroup,{key:g.key,g,B,m,by,isOpen:!!open[g.key],toggle:()=>setOpen(o=>Object.assign({},o,{[g.key]:!o[g.key]})),quizOf,openRev,row})):
+          filtered?h(EmptyState,{title:"Nothing matches this filter",action:{label:"Clear filters",ghost:true,run:()=>{setTag(null);setShowClosed(true);}}}):
+          h(EmptyState,{title:"No mistakes here",text:"Errors from practice, mocks and the deck land here."}))));
 }
 
 /* ---- Progress (coach part) ---- */
-function CoachProgress({B,m,prefs,savePrefs}){
-  const [budget,setBudget]=useState(prefs.budget||25),[buffer,setBuffer]=useState(prefs.buffer===undefined?7:prefs.buffer),[exam,setExam]=useState(prefs.examDate||"");
-  useEffect(()=>{setBudget(prefs.budget||25);setBuffer(prefs.buffer===undefined?7:prefs.buffer);setExam(prefs.examDate||"");},[prefs.budget,prefs.buffer,prefs.examDate]);
+function MockChart({tests}){
+  const ts=examTests(tests).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.order||0)-(b.order||0)).slice(-12);
+  if(!ts.length)return h("p.note",null,"No mocks yet. The first one comes after the baseline.");
+  const W=420,H=170,PL=26,PR=8,PT=14,PB=30,max=Math.max(6,...ts.map(t=>t.errors))+1,iw=W-PL-PR,ih=H-PT-PB;
+  const y=v=>PT+ih-(v/max)*ih,step=iw/ts.length,bw=Math.min(28,step*.6);
+  const txt=(p,s)=>h("text",Object.assign({style:{fontSize:"var(--fs-min)"},fontFamily:"Archivo,sans-serif"},p),s);
+  return h("svg.mockchart",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Errors per mock, oldest first: "+ts.map(t=>t.errors+(t.aided?" (with English, not counted)":"")).join(", ")+". Pass is 3 or fewer."},
+    h("line",{x1:PL,y1:y(0),x2:W-PR,y2:y(0),stroke:"var(--line-2)"}),
+    h("line",{x1:PL,y1:y(3),x2:W-PR,y2:y(3),stroke:"var(--blu)",strokeWidth:1.5,strokeDasharray:"5 4"}),
+    txt({x:PL-6,y:y(3)+5,textAnchor:"end",fill:"var(--blu)",fontWeight:600},"3"),
+    ts.map((t,i)=>{const cx=PL+step*i+step/2,hh=Math.max(2,(t.errors/max)*ih),col=t.errors<=3?"var(--verde)":"var(--rosso)";
+      return h("g",{key:t.id||i},
+        h("rect",{x:cx-bw/2,y:PT+ih-hh,width:bw,height:hh,rx:2,fill:t.aided?"none":col,stroke:col,strokeWidth:t.aided?1.5:0,strokeDasharray:t.aided?"3 2":undefined}),
+        txt({x:cx,y:PT+ih-hh-5,textAnchor:"middle",fill:"var(--ink-2)",fontWeight:600},t.errors),
+        txt({x:cx,y:H-8,textAnchor:"middle",fill:"var(--ink-3)"},t.date?String(+t.date.slice(8)):String(i+1)));}));
+}
+function CoachProgress({B,m,prefs,openSettings,avg,recentN,ready,openMile}){
+  const cm=currentMile(m.miles);
+  const [sel,setSel]=useState(cm?cm.id:"M5");
+  const sx=m.miles.find(x=>x.id===sel)||m.miles[0];
   const chs=B.chapters.map((c,i)=>({i,name:c.name,p:m.R.pc[i],raw:m.R.rawC[i]})).sort((a,b)=>b.p-a.p);
-  const hiddenN=Object.keys(prefs.hidden||{}).length;
-  return h("div.colgrid",null,
-    h("div.sect",null,h("h2",null,"How you miss"),
-      m.R.raw<30?h("p.note",{style:{margin:0}},"This fills in after about 30 answers."):
-      h("div.grid2",{style:{marginBottom:0}},m.pat.map(x=>h("div.tile",{key:x.label},h("div.k",null,x.label),
-        h("div.v",{style:{fontSize:"var(--fs-stop)"}},x.n?pct(x.w/x.n)+" wrong":"—"),h("div.d",null,x.w+" of "+x.n+" answers · last 60 days"))))),
-    h("div.sect",null,h("h2",null,"Chapters"),
-      h("table",null,h("thead",null,h("tr",null,h("th",null,"Chapter"),h("th",null,"Answers"),h("th",null,"Wrong"))),
-        h("tbody",null,chs.map(c=>h("tr",{key:c.i},h("td",null,c.name),h("td.num",null,c.raw),
-          h("td.num",{style:{color:c.raw?tone(c.p):"var(--ink-3)"}},c.raw?pct(c.p):"—")))))),
-    h("div.sect",null,h("h2",null,"Milestones"),m.miles.map(x=>h(MileBar,{key:x.id,x}))),
-    h("div.sect",null,h("h2",null,"Time"),h(PaceCard,{m,full:true}),
-      h("div.grid2",{style:{marginTop:11}},
-        h("div.tile",null,h("div.k",null,"Spent"),h("div.v",null,fmtHours(m.spentH+m.estH)),h("div.d",null,fmtHours(m.spentH)+" logged here"+(m.estH?" + "+fmtHours(m.estH)+" for "+Math.round(m.estH*3)+" earlier mocks (estimated, 20 min each)":""))),
-        h("div.tile",null,h("div.k",null,"Still needed"),h("div.v",null,m.time.ready?"0 h":fmtHours(0.8*m.time.H)+"–"+fmtHours(1.5*m.time.H)),h("div.d",null,m.studyDays.length+" study days · "+Math.round(m.pace7)+" min a day this week · "+Math.round(m.secs)+" s per answer")))),
-    h("details.sect.full.settings",null,h("summary",null,"Settings"),
-      h("div.chform",null,
-        h("div.krow.full",{role:"group","aria-label":"Text size"},h("span.k",null,"Text size"),
-          h("span",{style:{display:"flex",gap:6,flexWrap:"wrap"}},Object.keys(TEXT_LABEL).map(v=>
-            h("button.chip",{key:v,type:"button","aria-pressed":String((prefs.textSize||"normal")===v),onClick:()=>savePrefs({textSize:v})},TEXT_LABEL[v])))),
-        h("label",null,h("span.k",null,"Daily budget (min)"),h("input",{type:"number",min:5,max:240,value:budget,onChange:e=>setBudget(e.target.value)})),
-        h("label",null,h("span.k",null,"Booking buffer (days)"),h("input",{type:"number",min:0,max:60,value:buffer,onChange:e=>setBuffer(e.target.value)})),
-        h("label",null,h("span.k",null,"Exam date (booked or target)"),h("input",{type:"date",value:exam,onChange:e=>setExam(e.target.value)})),
-        h("label",null,h("span.k",null,"Revision suggestions"),
-          h("button.chip",{"aria-pressed":String(prefs.revise!==false),onClick:()=>savePrefs({revise:prefs.revise===false})},prefs.revise===false?"Off":"On")),
-        h("div.krow.full",{role:"group","aria-label":"Reading marks"},h("span.k",null,"Reading marks"),
-          h("span",{style:{display:"flex",gap:6,flexWrap:"wrap"}},[["after","After I answer"],["always","Always (training wheels)"],["off","Off"]].map(([v,t])=>
-            h("button.chip",{key:v,type:"button","aria-pressed":String(marksPref(prefs)===v),onClick:()=>savePrefs({marks:v})},t))),
-          h("span.note",{style:{display:"block",marginTop:6}},"The exam has no marks.")),
-        h("div.krow",{role:"group","aria-label":"English meaning"},h("span.k",null,"English meaning"),
-          h("span",{style:{display:"flex",gap:6}},[["tap","On tap"],["always","Always"],["off","Off"]].map(([v,t])=>
-            h("button.chip",{key:v,type:"button","aria-pressed":String((prefs.en||"tap")===v),onClick:()=>savePrefs({en:v})},t)))),
-        h("div.full",null,h("div.nav-row",{style:{marginTop:0}},
-          h("button.btn",{onClick:()=>savePrefs({budget:Math.max(5,+budget||25),buffer:Math.max(0,+buffer||0),examDate:exam||null})},"Save"),
-          hiddenN?h("button.mini",{onClick:()=>savePrefs({hidden:null})},"Show "+hiddenN+" hidden suggestion"+(hiddenN>1?"s":"")+" again"):null))),
-      h("p.note",null,"Revision off: no revision step in Today and no “Revise first” badges. Revision cards still open from Practice and Mistakes. English meaning: an EN button under each statement, or always shown. It is the meaning of the Italian, not a hint.")));
+  const half=Math.ceil(chs.length/2),noData=m.R.raw<30;
+  const aidedN=examTests(m.tests).filter(t=>t.aided).length;
+  const table=rows=>h("table.chtable",null,h("thead",null,h("tr",null,h("th",null,"Chapter"),h("th",null,"Answers"),h("th",null,"Wrong"))),
+    h("tbody",null,rows.map(c=>h("tr",{key:c.i},h("td",null,c.name),h("td.num",null,c.raw),
+      h("td.num",null,h("span.wcell",null,h("span",{style:{color:c.raw?tone(c.p):"var(--ink-3)"}},c.raw?pct(c.p):"—"),
+        h("span.minibar",{"aria-hidden":"true"},h("i",{style:{width:c.raw?Math.min(100,250*c.p)+"%":0,background:tone(c.p)}}))))))));
+  return h("div.progress",null,
+    h("section.card.pstand",{"aria-labelledby":"ps-h"},h("span.eyebrow",{id:"ps-h"},"Where you stand"),
+      h(Ring,{value:noData?null:m.pass,color:m.pass>=0.6?"var(--verde)":m.pass>=0.35?"var(--giallo)":"var(--rosso)",size:120,label:"Chance to pass a mock",
+        sub:noData?"Answer "+(120-m.R.raw)+" baseline questions and this shows your real chance":"about "+m.E.toFixed(1)+" errors expected"}),
+      h("p.standline",null,avg===null?"No scored mocks yet":["Last "+recentN+" mock"+(recentN===1?"":"s")+": ",h("b.num",{key:"b"},avg.toFixed(1)+" errors")," · "+(ready?"ready: 3 straight at 2 or fewer":"pass is 3 or fewer · target 2 or fewer")]),
+      h(MockChart,{tests:m.tests}),
+      aidedN?h("p.note",null,"Hollow bars: mocks with English opened. They do not count toward your last 3 or the milestones."):null),
+    h("section.card.pmiles",{"aria-labelledby":"pm-h"},h("span.eyebrow",{id:"pm-h"},"Milestones"),
+      h(Milestones,{miles:m.miles,sel,onSel:setSel}),
+      h(MileBar,{x:sx}),
+      h("button.btn.text",{type:"button",onClick:e=>openMile(sx.id,e.currentTarget)},"What it takes, with your numbers",h(Icon,{d:ICON["chevron-right"],size:16})),
+      h("div.mphone",null,m.miles.map(x=>h(MileBar,{key:x.id,x})))),
+    h("section.card.ppat",{"aria-labelledby":"pp-h"},h("span.eyebrow",{id:"pp-h"},"How you miss"),
+      m.R.raw<30?h("p.note",null,"This fills in after about 30 answers."):
+      m.pat.map(x=>h("div.patrow",{key:x.label},h("span.plab",null,x.label),h("b.prate.num",{style:{color:x.n?tone(x.w/x.n):"var(--ink-3)"}},x.n?pct(x.w/x.n)+" wrong":"—"),
+        h("span.pbar",{"aria-hidden":"true"},h("i",{style:{width:x.n?Math.min(100,250*x.w/x.n)+"%":0,background:x.n?tone(x.w/x.n):"transparent"}})),
+        h("span.pmeta",null,x.w+" of "+x.n+" answers · last 60 days")))),
+    h("section.card.ptime",{"aria-labelledby":"pt-h"},h("span.eyebrow",{id:"pt-h"},"Time"),h(PaceCard,{m,full:true}),
+      h("div.statline",null,
+        h(Stat,{k:"Spent",v:fmtHours(m.spentH+m.estH),d:fmtHours(m.spentH)+" logged here"+(m.estH?" + "+fmtHours(m.estH)+" for "+Math.round(m.estH*3)+" earlier mocks":"")}),
+        h(Stat,{k:"Still needed",v:m.time.ready?"0 h":fmtHours(0.8*m.time.H)+"–"+fmtHours(1.5*m.time.H),d:m.studyDays.length+" study days · "+Math.round(m.pace7)+" min a day this week · "+Math.round(m.secs)+" s per answer"}))),
+    h("section.card.pchap",{"aria-labelledby":"pc-h"},h("span.eyebrow",{id:"pc-h"},"Chapters · weakest first"),
+      h("div.chtables",null,table(chs.slice(0,half)),table(chs.slice(half)))),
+    h("div.psettings",null,h("button.btn.ghost",{type:"button",onClick:openSettings},h(Icon,{d:ICON.gear}),"Settings")));
 }
 
 /* ============ Fix: blocked cards get their answer, figure and sign name here ============ */
