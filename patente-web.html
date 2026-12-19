@@ -271,6 +271,8 @@ input[type=number]{width:5.5em;font-variant-numeric:tabular-nums}
 .next .nav-row{margin-top:14px}
 .next kbd,.answers kbd,.keys kbd{font:600 10.5px var(--ui);border:1px solid currentColor;border-radius:3px;padding:0 4px;opacity:.6;margin-left:7px}
 .focus{display:grid;gap:10px}
+details.othernotes{margin-top:10px;color:var(--ink-2)}
+details.othernotes>summary{cursor:pointer;font-size:13px}
 ol.gsteps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0}
 ol.gsteps li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
 ol.gsteps li:first-child{border-top:0}
@@ -1503,13 +1505,29 @@ function PaceCard({m,full}){
        m.trend==="flat"?"Your expected errors are not falling yet, so the hours are stretched by half. ":"The trend check starts after 6 study days of 10+ minutes. ")+
       "Shown as a range (0.8× to 1.5×). The date adds a "+t.buffer+"-day booking buffer and moves to a weekday.")):null);
 }
+/* rule notes: only the ones about this topic, not every note of the chapter */
+const NOTE_STOP=new Set(["segna","strad","veico","condu","della","delle","degli","quand","sempr","senza","verso","dopo","prima","quest","quell","their","about","there","which","before","sente","never","every","alway"]);
+const stems=t=>[...new Set(String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z]+/).filter(w=>w.length>=4).map(w=>w.slice(0,5)).filter(w=>!NOTE_STOP.has(w)))];
+function notesFor(ch,subNames){   // ch: chapter; subNames: the subtopics in question. Returns {hit, other}
+  const ks=stems(subNames.join(" ")),hit=[],other=[];
+  ((NOTES&&NOTES.rules)||[]).forEach(r=>{
+    const tt=new Set(stems(r.title)),bb=new Set(stems(r.html.replace(/<[^>]+>/g," ")));
+    const t=ks.filter(k=>tt.has(k)).length,b=ks.filter(k=>bb.has(k)).length,inCh=r.ch.indexOf(ch)>-1;
+    if(ks.length&&(t||(inCh&&b>=Math.min(2,ks.length))))hit.push({r,sc:3*t+b});else if(inCh)other.push({r,sc:0});});
+  hit.sort((a,b)=>b.sc-a.sc);
+  return{hit:hit.map(x=>x.r),other:other.map(x=>x.r)};
+}
+// lines that quote an old mock question about a picture are dropped (the picture is not here); the mock code is cut
+const noteHtml=html=>html.replace(/<(p|li)>((?:(?!<\/\1>).)*)<\/\1>/g,(all,tag,inner)=>/raffigurat|figur|\bsign was\b/i.test(inner.replace(/<[^>]+>/g,""))&&/→\s*[A-Z]\d{1,2}\b/.test(inner)?"":all)
+  .replace(/→\s*([A-Z]\d{1,2}):\s*/g,"Past mock: ").replace(/\s*\((?:you missed this[^)]*?)\bin [A-Z]\d{1,2} alone\)/g," (you missed this often)");
 /* the revision card: a chapter or a few subtopics, before practice or after errors */
 function Revision({B,m,target,onTest,onDone,doneLabel,skipLabel,onSkip}){
   const ch=target.ch,chap=B.chapters[ch],R=m.R;
   const opened=useRef(Date.now());
   const subs=(target.subs&&target.subs.length?target.subs:chap.subs.map((_,s)=>s));
   const rated=subs.map(s=>({s,p:subRate(R,ch,s),x:R.sub[subKey(ch,s)],n:(B.bySub[subKey(ch,s)]||[]).length})).sort((a,b)=>b.p-a.p||b.n-a.n);
-  const notes=((NOTES&&NOTES.rules)||[]).filter(r=>r.ch.indexOf(ch)>-1);
+  const nf=notesFor(ch,(target.subs&&target.subs.length?target.subs:[]).map(s=>chap.subs[s]));
+  const notes=target.subs&&target.subs.length?nf.hit:nf.hit.concat(nf.other),otherNotes=target.subs&&target.subs.length?nf.other:[];
   const subSet=new Set(subs);
   const mist=m.M.items.filter(it=>it.ch===ch&&(!target.subs||!target.subs.length||subSet.has(it.sub))).sort((a,b)=>b.risk-a.risk).slice(0,10);
   const main=rated.slice().sort((a,b)=>b.n-a.n).slice(0,5);
@@ -1529,8 +1547,10 @@ function Revision({B,m,target,onTest,onDone,doneLabel,skipLabel,onSkip}){
         h("span",{style:{color:x.x&&x.x.raw?tone(x.p):"var(--ink-3)"}},x.x&&x.x.raw?pct(x.p)+" wrong · "+x.x.raw+" answers":"not tried"))))),
     truths.length?h("div.rsect",null,h("h3",null,"True statements to read once"),
       truths.map(i=>h("div.truth",{key:i},B.q[i][3]?h("img",{src:bankImg(B.q[i][3]),alt:""}):null,h("p",null,B.q[i][1],h(En,{qid:B.q[i][5]}),h("span.sub",null,"VERO · "+chap.subs[B.q[i][4]]))))):null,
-    notes.length?h("div.rsect",null,h("h3",null,"Your rule notes"),
-      notes.map((r,i)=>h("details",{key:i,open:i===0},h("summary",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:r.html}})))):null,
+    notes.length||otherNotes.length?h("div.rsect",null,h("h3",null,"Your rule notes"+(otherNotes.length?" on this topic":"")),
+      notes.length?notes.map((r,i)=>h("details",{key:i,open:i===0},h("summary",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:noteHtml(r.html)}}))):h("p.note",null,"No note of yours on this topic: read the true statements above."),
+      otherNotes.length?h("details.othernotes",null,h("summary",null,"Other notes for "+chap.name+" · "+otherNotes.length),
+        otherNotes.map((r,i)=>h("details",{key:i},h("summary",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:noteHtml(r.html)}})))):null):null,
     mist.length?h("div.rsect",null,h("h3",null,"Your past errors here"),
       mist.map((it,i)=>{const q=it.qi>=0?B.q[it.qi]:null,c=it.cards&&it.cards[0];
         return h("div.qres",{key:i},(q&&q[3])?h("img",{src:bankImg(q[3]),alt:""}):(c&&c.img?h("img",{src:c.img,alt:""}):null),
@@ -1724,7 +1744,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     const end=()=>{const blank=queue.length-nAns;if(!exam||!blank||window.confirm(blank+" not answered. They count as errors. Finish?"))finish();};
     const linked=q?cards.filter(c=>c.qid===q[5]&&c.rule):[];
     const rule=card&&card.rule?card.rule:linked.length?linked[0].rule:null;
-    const notes=q?((NOTES&&NOTES.rules)||[]).filter(r=>r.ch.indexOf(q[0])>-1):[];
+    const notes=q?notesFor(q[0],[B.chapters[q[0]].subs[q[4]]]).hit:[];
     const rel=show&&q&&a.pick!==right?((B.bySub[subKey(q[0],q[4])]||[]).filter(i=>i!==cur.qi&&B.q[i][2]===1&&B.q[i][6]).slice(0,2)):[];
     const blkStart=queue.findIndex(x=>x.bi===cur.bi),blkLen=blk.items.length;
     const last=pos>=queue.length-1;
@@ -1750,7 +1770,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
           h("div.vhead",null,h("strong",null,a.pick===right?"Correct":"Wrong"),h("span.sub",null,(a.pick===right?"":"the answer is "+vf(right)+" · ")+(q?B.chapters[q[0]].name+" · "+B.chapters[q[0]].subs[q[4]]:""))),
           rule?h("p.rule",{dangerouslySetInnerHTML:{__html:rule}}):null,
           rel.length?h("div.related",null,h("div.k",null,"True statements on the same rule"),rel.map(i=>h("p",{key:i},B.q[i][3]?h("img",{src:bankImg(B.q[i][3]),alt:""}):null,h("span",null,B.q[i][1],h(En,{qid:B.q[i][5],init:true}))))):null,
-          !rule&&notes.length&&a.pick!==right?h("details",{className:"rnote"},h("summary",null,"Rule notes for "+B.chapters[q[0]].name),notes.map((r,i)=>h("div",{key:i},h("b",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:r.html}})))):null):h("div.vwait",null,h("div.keys",null,h("kbd",null,"V")," true",h("br"),h("kbd",null,"F")," false",h("br"),h("kbd",null,"E")," English",h("br"),
+          !rule&&notes.length&&a.pick!==right?h("details",{className:"rnote"},h("summary",null,"Your note on "+B.chapters[q[0]].subs[q[4]]),notes.map((r,i)=>h("div",{key:i},h("b",null,r.title),h("div.notehtml",{dangerouslySetInnerHTML:{__html:noteHtml(r.html)}})))):null):h("div.vwait",null,h("div.keys",null,h("kbd",null,"V")," true",h("br"),h("kbd",null,"F")," false",h("br"),h("kbd",null,"E")," English",h("br"),
             exam?[h("kbd",{key:1},"← →")," move",h("br",{key:2})]:[h("kbd",{key:1},"Enter")," next",h("br",{key:2})],h("kbd",null,"Esc")," stop and save"))),
       h("div.qnav",null,
         exam?h("button.btn.ghost",{disabled:pos===0,onClick:()=>go(pos-1)},"‹ Back"):null,
