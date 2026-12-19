@@ -105,3 +105,12 @@ Open decisions: go for step 0; go for step 1; word help only after the answer pl
 - Session: focus mode hides header, tabs and road caption; keys V / F / E (English) / Enter next / Esc stop; arrows in a mock. Chapter badge only after answering.
 - End of session: "Focus next" from that session's errors with one primary "Practise these N".
 - Mistakes: "Quiz the N due" first, then focus areas. Progress: diagnosis first, Settings folded. Deck tab right-aligned.
+
+## Guided next steps (2026-12-19)
+- Problem: after a session Today kept offering more questions with no reason, no "revise or not", no stop signal.
+- Today's top box and the session end screen are now a numbered guide (`Guide`, `guideCtx`, `reviseVerdict`, `endSteps`):
+  1. **Revise or not**: 2+ of today's (or this session's) errors in one chapter → "Revise X first" with Revise / Skip; else an open revision suggestion; else "No revision needed" and why (spread errors, none, switched off). Revised today shows ✓.
+  2. **Next round**: cut to the minutes left of the daily budget (`fitBlocks`), with the baseline count and what it is for.
+  3. **Stop for today** once the budget is reached ("Study 10 more minutes anyway" stays as a ghost button).
+- Enter runs the step marked now. The end screen keeps "practise this session's errors again" folded below.
+- Checked with a Node render of Today and `endSteps` on a copy of the live data (scratch `guidetest.js`); modeltest 34/34. Not checked in a browser: loopback TCP timed out on the PC that day.
