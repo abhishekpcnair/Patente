@@ -107,7 +107,6 @@ main{padding-top:22px}
 .qdots button{appearance:none;width:25px;height:25px;padding:0;font:inherit;font-size:var(--fs-min);cursor:pointer;border:1px solid var(--line-2);background:var(--panel);color:var(--ink-3);border-radius:2px}
 .qdots button.done{background:var(--asphalt);border-color:var(--asphalt);color:#fff}
 .qdots button.cur{outline:2px solid var(--blu);outline-offset:1px}
-.answers button.sel{border-color:var(--blu);background:var(--blu-w);color:var(--blu)}
 .chrow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .chrow .nm{display:block;font-size:var(--fs-title);font-weight:500} .chrow .sub{font-size:var(--fs-meta);color:var(--ink-3)}
 .chbar{grid-column:1/-1;height:4px;background:var(--dash);position:relative} .chbar i{position:absolute;left:0;top:0;bottom:0}
@@ -151,17 +150,6 @@ nav{overflow-x:auto} nav button{white-space:nowrap;flex:none}
 .figtools input[type=text]{font:inherit;font-size:var(--fs-body);flex:1;min-width:150px;padding:6px 9px;border:1px solid var(--line-2);
   background:var(--panel-2);color:var(--ink);border-radius:2px}
 .q{font-family:var(--serif);font-size:var(--fs-q);line-height:1.42;margin:0 0 20px;max-width:62ch}
-.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.answers button{appearance:none;font:inherit;font-weight:600;font-size:var(--fs-ans);letter-spacing:.02em;padding:15px 10px;cursor:pointer;
-  border:1.5px solid var(--line-2);background:var(--panel-2);color:var(--ink);border-radius:2px}
-.answers button:hover:not(:disabled){border-color:var(--ink-3)}
-.answers button:disabled{cursor:default;opacity:.5}
-.answers button.pick-v:not(:disabled):hover{border-color:var(--verde);background:var(--verde-w)}
-.answers button.pick-f:not(:disabled):hover{border-color:var(--rosso);background:var(--rosso-w)}
-.answers button.was,.answers button.was-ok,.answers button.was-no{opacity:1}   /* the picked answer stays readable */
-.answers button.was-ok{border-color:var(--verde);background:var(--verde-w);color:var(--verde)}
-.answers button.was-no{border-color:var(--rosso);background:var(--rosso-w);color:var(--rosso)}
-.answers kbd{font:inherit;font-size:var(--fs-min);font-weight:500;color:var(--ink-3);margin-left:6px}
 .verdict{margin-top:17px;padding-top:15px;border-top:1px solid var(--line)}
 .vhead{display:flex;align-items:baseline;gap:9px;margin-bottom:9px;flex-wrap:wrap}
 .vhead strong{font-size:var(--fs-meta);letter-spacing:.08em;text-transform:uppercase}
@@ -303,8 +291,7 @@ input[type=number]{width:5.5em;font-variant-numeric:tabular-nums}
 .crash{background:var(--rosso-w);border:1px solid var(--rosso);padding:18px;margin:20px 0}
 .crash strong{display:block;color:var(--rosso);margin-bottom:8px}
 .crash pre{white-space:pre-wrap;font-size:var(--fs-meta);color:var(--ink-2);max-height:220px;overflow:auto;margin:0 0 12px}
-@media (max-width:520px){header h1{font-size:var(--fs-head)} .q{font-size:var(--fs-q)} nav button{padding:9px 10px;font-size:var(--fs-min)} .answers kbd{display:none}
-  .answers:not(.small){position:sticky;bottom:0;z-index:2;background:var(--panel);padding:8px 0}}
+@media (max-width:520px){header h1{font-size:var(--fs-head)} .q{font-size:var(--fs-q)} nav button{padding:9px 10px;font-size:var(--fs-min)} .answers kbd{display:none}}
 /* big screens: use the width (phone layout below 1000px is unchanged) */
 .cols{display:grid;gap:0 26px}
 @media (min-width:1000px){
@@ -313,14 +300,8 @@ input[type=number]{width:5.5em;font-variant-numeric:tabular-nums}
   .cols>.cmain{order:-1}
   .colgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}
   .colgrid>.full{grid-column:1/-1}
-  .qcard{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 30px;align-items:start}
-  .qcard>.meta{grid-column:1/-1}
-  .qcard .verdict{margin-top:0;padding-top:0;border-top:0;padding-left:26px;border-left:1px solid var(--line)}
-  .qcard .vwait{padding-left:26px;border-left:1px dashed var(--line);min-height:120px}
-  .qcard .figwrap img{max-height:260px}
   .q{max-width:none}
 }
-@media (max-width:999px){.qcard .vwait{display:none}}
 @media (pointer:coarse),(max-width:520px){.next kbd,.answers kbd,.qnav kbd,.btn kbd,.chip kbd{display:none}}
 /* coach layout (Fable UX pass): do on the left, know on the right; one primary button per screen */
 .today{display:grid;gap:0 28px}
@@ -330,7 +311,7 @@ input[type=number]{width:5.5em;font-variant-numeric:tabular-nums}
 .next .sub{font-size:var(--fs-meta);color:var(--ink-2);margin:0}
 .next .nav-row{margin-top:14px}
 kbd{font:600 var(--fs-min) var(--ui);border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 50%,transparent);border-radius:var(--r-1);padding:0 5px;line-height:1.4}
-.next kbd,.answers kbd,.keys kbd,.btn kbd,.chip kbd{margin-left:7px}
+.next kbd,.answers kbd,.btn kbd,.chip kbd{margin-left:7px}
 .focus{display:grid;gap:10px}
 details.othernotes{margin-top:10px;color:var(--ink-2)}
 details.othernotes>summary{cursor:pointer;font-size:var(--fs-meta)}
@@ -345,8 +326,6 @@ details.othernotes>summary{cursor:pointer;font-size:var(--fs-meta)}
 .stand .link{justify-self:start}
 details.why summary{cursor:pointer;color:var(--ink-3);font-size:var(--fs-meta);margin-top:3px}
 details.why p{margin:4px 0 0}
-.keys{color:var(--ink-3);font-size:var(--fs-meta);line-height:2.1}
-.keys kbd{margin:0 6px 0 0}
 .wrap.focusmode header,.wrap.focusmode .roadcap,.wrap.focusmode nav{display:none}
 .wrap.focusmode .road{height:5px;margin-top:10px}
 .wrap.focusmode main{padding-top:14px}
@@ -357,9 +336,6 @@ details.settings>summary{cursor:pointer;font-size:var(--fs-meta);letter-spacing:
 @media (min-width:1000px){
   .today{grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);align-items:start}
   .focus{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-  .qcard{grid-template-columns:minmax(0,1.25fr) minmax(360px,1fr);grid-template-rows:auto 1fr;min-height:56vh}
-  .qcard .q{font-size:var(--fs-q)}
-  .qcard .answers button{min-height:64px;font-size:var(--fs-ans)}
 }
 @media (min-width:1400px){.wrap{max-width:1440px} .colgrid.three{grid-template-columns:1fr 1fr 1fr}}
 
@@ -439,9 +415,6 @@ nav button .cnt{font-size:var(--fs-min);font-weight:600;background:var(--giallo-
 .backbar b{color:var(--blu)}
 .qbar .x{appearance:none;border:1px solid var(--line-2);background:var(--panel);color:var(--ink-2);width:36px;height:36px;font-size:var(--fs-body);cursor:pointer;border-radius:2px}
 .qbar .clock{font-size:var(--fs-title);font-variant-numeric:tabular-nums}
-.segbar{display:flex;gap:4px;margin:-2px 0 12px}
-.segbar span{height:5px;background:var(--sunk);position:relative;border-radius:1px;overflow:hidden}
-.segbar i{position:absolute;left:0;top:0;bottom:0;background:var(--blu)}
 .qnav{position:sticky;bottom:0;z-index:4;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--ground);border-top:1px solid var(--line);
   padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:14px}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rosso);margin-left:6px;vertical-align:middle}
@@ -534,7 +507,7 @@ li.stop.next:last-child{padding-bottom:0}
 /* statement rows: the verdict, the Debrief, the revision card */
 .srow{display:flex;gap:var(--s-3);align-items:flex-start;padding:var(--s-3) 0;border-top:1px solid var(--line)}
 .srow:first-of-type{border-top:0}
-.srow .thumb{width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--line-2);border-radius:var(--r-2);flex:none}
+.srow .thumb img{width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--line-2);border-radius:var(--r-2)}
 .srow .stxt{flex:1;min-width:0}
 .srow .st{margin:0;font-family:var(--serif);font-size:var(--fs-s);line-height:var(--lh-read);color:var(--ink)}
 .srow .sub{display:block;margin-top:4px;font-family:var(--ui);font-size:var(--fs-meta);color:var(--ink-3)}
@@ -573,6 +546,139 @@ details.notefold .notehtml{font-family:var(--serif);color:var(--ink-2)}
 .derr{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-3);padding:var(--s-4) var(--s-5);margin-bottom:var(--s-5)}
 @media (max-width:1099px){.derr{margin-top:var(--s-6)}}
 .dfold{margin-top:var(--s-5)}
+/* ---- release 2: reading support (question layout and reading marks) ---- */
+/* answer buttons: neutral before the answer; after it an icon and a word, never colour alone (Drill and Fix use them too) */
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
+.answers button{appearance:none;font:inherit;font-weight:700;font-size:var(--fs-ans);letter-spacing:.04em;line-height:1.2;min-height:72px;padding:10px;cursor:pointer;
+  border:1.5px solid var(--line-ctl);background:var(--panel);color:var(--ink);border-radius:var(--r-2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:border-color var(--t-1) linear}
+.answers button:hover:not(:disabled){border-color:var(--ink-2)}
+.answers button:active:not(:disabled){transform:translateY(1px)}
+.answers button:disabled{cursor:default;opacity:.55}
+.answers .alab{display:inline-flex;align-items:center;gap:8px}
+.answers .sub{font-size:var(--fs-min);font-weight:600;letter-spacing:0;color:var(--verde)}
+.answers button.locked:disabled{opacity:1;color:var(--ink-3);border-color:var(--line)}
+.answers button.was,.answers button.was-ok,.answers button.was-no,.answers button.right{opacity:1}   /* the picked answer stays readable */
+.answers button.was-ok{border-color:var(--verde);background:var(--verde-w);color:var(--verde)}
+.answers button.was-no{border-color:var(--rosso);background:var(--rosso-w);color:var(--rosso)}
+.answers button.right{border-style:dashed;border-color:var(--verde)}
+.answers button.sel{border-color:var(--blu);background:var(--blu-w);color:var(--blu)}
+.answers kbd{font:500 var(--fs-min) var(--ui);letter-spacing:0;color:var(--ink-3);margin-left:6px}
+.answers.small button{min-height:0;padding:10px 8px;font-size:var(--fs-body);font-weight:600;letter-spacing:.02em}
+/* the question screen: bar, card (read | learn), hint line */
+.qstage{display:grid;grid-template-rows:auto 1fr auto;gap:var(--s-3)}
+.qstage.exam{display:block} .qstage.exam .qcard{margin-bottom:var(--s-3)} .qstage.exam .hintline{margin-top:var(--s-2)}
+@media (min-width:1000px){.qstage.prac{min-height:calc(100vh - 40px)}}
+.sbar{display:flex;align-items:center;gap:var(--s-3) var(--s-4);min-height:40px;flex-wrap:wrap;font-size:var(--fs-meta);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.sbar .sbx{appearance:none;flex:none;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line-ctl);background:var(--panel);color:var(--ink-2);border-radius:var(--r-2);cursor:pointer}
+.sbar .sbx:hover{color:var(--ink);border-color:var(--ink-2)}
+.sbar .sblabel{flex:1 1 auto;min-width:0}
+.sbar .sblabel b{color:var(--ink);font-weight:600}
+.sbar .lane{flex:0 0 320px}
+@media (pointer:coarse){.sbar .sbx{width:44px;height:44px}}
+@media (max-width:719px){.sbar .lane{flex:1 1 100%}}
+.lane{display:flex;gap:10px;align-items:center;height:10px}
+.lane .lgrp{display:flex;gap:3px;align-items:center;height:10px;min-width:0}
+.lane i{display:block;flex:1 1 0;min-width:4px;height:6px;border-radius:var(--r-1);background:var(--line-ctl)}
+.lane i.cur{height:10px;background:var(--ink)}
+.lane i.ok{background:var(--verde)}
+.lane i.no{background:linear-gradient(90deg,var(--rosso) calc(50% - 1px),transparent 0 calc(50% + 1px),var(--rosso) 0)}
+.lane i.skip{background:var(--line);opacity:.5}
+.lane i.done{background:var(--ink-2)}
+.lane .lgrp.fill{height:6px;background:var(--line-ctl);border-radius:var(--r-1);position:relative;overflow:hidden}
+.lane .lgrp.fill i{position:absolute;left:0;top:0;bottom:0;height:6px;min-width:0;background:var(--ink)}
+.card.qcard{padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);min-height:60vh;border-width:1.5px}
+.card.qcard.ok{border-color:var(--verde)} .card.qcard.no{border-color:var(--rosso)}
+.qread{display:grid;grid-template-rows:auto 1fr auto;padding:var(--s-6);min-width:0}
+.qlearn{background:var(--panel-2);border-left:1px solid var(--line);padding:var(--s-5);min-width:0}
+@media (min-width:1000px){.card.qcard:not(.exam){grid-template-columns:minmax(0,1fr) clamp(300px,30%,400px)}}
+.qhead{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;margin-bottom:var(--s-4)}
+.qhead .eyebrow{color:var(--ink-3)}
+.qstmt{min-width:0;padding-bottom:var(--s-5)}
+.routine{margin:0 0 var(--s-3);font-size:var(--fs-meta);color:var(--ink-2)}
+button.fig{appearance:none;display:block;padding:0;margin:0 0 var(--s-4);border:0;background:none;cursor:zoom-in;border-radius:var(--r-2);max-width:100%}
+button.fig img{display:block;max-width:100%;max-height:200px;object-fit:contain;background:#fff;border:1px solid var(--line-2);border-radius:var(--r-2)}
+:root[data-text="xlarge"] button.fig img{max-height:160px}
+button.thumb{appearance:none;padding:0;border:0;background:none;cursor:zoom-in;flex:none;display:block;border-radius:var(--r-2);line-height:0}
+.figfail{display:flex;gap:var(--s-2);align-items:center;flex-wrap:wrap;border:1px dashed var(--line-2);border-radius:var(--r-2);padding:var(--s-3) var(--s-4);
+  margin:0 0 var(--s-4);font-size:var(--fs-meta);color:var(--ink-2);max-width:360px}
+.figfail.small{padding:4px 8px;margin:0;max-width:120px;flex:none}
+.qtext{margin:0;font-family:var(--serif);font-size:var(--fs-q);line-height:var(--lh-read);font-weight:400;color:var(--ink);max-width:32em;text-wrap:pretty}
+.helprow{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap;margin-top:var(--s-4)}
+.helprow .pill{appearance:none;margin:0;font:600 var(--fs-meta) var(--ui);letter-spacing:.02em;text-transform:none;min-height:32px;padding:4px 14px;border-radius:var(--r-pill);
+  border:1px solid var(--line-ctl);background:var(--panel);color:var(--ink-2);cursor:pointer}
+.helprow .pill:hover:not(:disabled){color:var(--ink);border-color:var(--ink-2)}
+.helprow .pill[aria-pressed="true"],.helprow .pill[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.helprow .pill:disabled{opacity:.55;cursor:default}
+.helprow .skip{margin-left:auto}
+@media (pointer:coarse){.helprow .pill{min-height:44px}}
+.entx.qen{display:block;margin:var(--s-3) 0 0;font-family:var(--ui);font-size:var(--fs-q-en);line-height:var(--lh-read);color:var(--ink-2);
+  border-left:2px solid var(--blu);padding-left:12px;max-width:40em}
+.wordline{margin:var(--s-3) 0 0;font-size:var(--fs-meta);color:var(--ink-2);line-height:1.6}
+.wordline .mk{color:var(--ink)}
+/* reading marks: the spans are there from the first paint and never change the width, so showing them cannot re-break a line */
+.mk{position:relative;background:none;color:inherit;font-weight:inherit;padding:0 .15em;margin:0 -.15em;border-radius:3px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  text-decoration:underline 2px transparent;text-underline-offset:.18em}
+.mk.neg{text-decoration:none;background:linear-gradient(var(--mark-neg),var(--mark-neg)) no-repeat 0 0/0% 100%}
+.mk.neg.on{background-size:100% 100%;color:var(--mark-neg-ink)}
+.mk.abs.on{text-decoration-color:var(--mark-abs)}
+.mk.lim{text-decoration-style:dotted}
+.mk.lim.on{text-decoration-color:var(--ink-2)}
+.w{cursor:pointer;border-radius:3px}
+.w.pick{outline:1.5px solid var(--blu);outline-offset:1px;border-radius:3px}
+.mk.found::after{content:"";position:absolute;left:50%;top:-.35em;width:10px;height:5px;margin-left:-5px;
+  border-left:2px solid var(--verde);border-bottom:2px solid var(--verde);transform:rotate(-45deg)}
+.abar{display:grid;gap:var(--s-2)}
+.locknote{margin:0;min-height:1.5em;font-size:var(--fs-meta);color:var(--ink-3)}
+.pnext{display:none}
+.pnext .btn{width:100%}
+.hintline{margin:0;text-align:center;font-size:var(--fs-min);color:var(--ink-3)}
+.hintline kbd{margin:0 4px 0 0}
+@media (pointer:coarse){.hintline{display:none}}
+/* the verdict in the learn column */
+.verdict.v2{margin:0;padding:0;border:0;scroll-margin-top:56px}
+.vcause,.vfound{margin:0 0 var(--s-3);font-size:var(--fs-body);line-height:1.5;color:var(--ink)}
+.vfound{color:var(--ink-2)}
+.verdict.v2 .rule{font-size:var(--fs-body);line-height:1.55}
+.vnext{margin-top:var(--s-5)}
+.vnext .btn{width:100%}
+html.qfocus{scroll-padding-bottom:88px}   /* not "focus": .focus is the focus-area grid until release 3 */
+/* one column below 1000 px: the verdict comes under the statement, the answers stay in a sticky bar at the bottom */
+@media (max-width:999px){
+  .qstage.prac{min-height:calc(100vh - 30px);min-height:calc(100dvh - 30px)}
+  .card.qcard{display:flex;flex-direction:column;min-height:0;overflow:visible}   /* no scroll box, or the answer bar would not stick */
+  .qread{display:contents}
+  .qhead{order:0;padding:var(--s-5) var(--s-5) 0;margin-bottom:var(--s-3)}
+  .qstmt{order:1;padding:0 var(--s-5) var(--s-4)}
+  .qlearn{order:2;border-left:0;border-top:1px solid var(--line);padding:var(--s-5)}
+  .qlearn:empty{display:none}
+  .abar{order:3;margin-top:auto;position:sticky;bottom:0;z-index:3;background:var(--panel);border-top:1px solid var(--line);padding:var(--s-2) var(--s-5) calc(var(--s-2) + env(safe-area-inset-bottom))}
+  .qcard.exam .abar{position:static}   /* a mock keeps its own sticky .qnav until release 3 */
+  .abar.answered .answers,.abar.answered .locknote{display:none}
+  .abar.answered .pnext{display:block}
+  .vnext{display:none}
+  .answers button{min-height:56px}
+  .abar{border-radius:0 0 var(--r-3) var(--r-3)}
+}
+@media (max-width:719px){
+  .card.qcard,.card.qcard.ok,.card.qcard.no{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+  .qhead,.qstmt{padding-left:0;padding-right:0}
+  .qhead{padding-top:var(--s-2)}
+  .qlearn{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-3);padding:var(--s-4)}
+  .card.qcard.ok .qlearn{border-color:var(--verde)} .card.qcard.no .qlearn{border-color:var(--rosso)}
+  .abar{background:var(--ground);padding-left:0;padding-right:0}
+  button.fig{margin-left:auto;margin-right:auto}
+  button.fig img{max-height:26vh}
+  .locknote{min-height:3em}
+}
+/* the figure, enlarged */
+dialog.lightbox{padding:0;border:0;border-radius:var(--r-3);background:var(--panel);color:var(--ink);box-shadow:var(--shadow-3);max-width:calc(100vw - 32px)}
+dialog.lightbox::backdrop{background:var(--scrim)}
+dialog.lightbox .lbin{position:relative;padding:var(--s-6) var(--s-4) var(--s-4)}
+dialog.lightbox img{display:block;width:min(90vw,640px);max-width:100%;max-height:80vh;object-fit:contain;background:#fff;border-radius:var(--r-2)}
+dialog.lightbox .lbclose{position:absolute;top:4px;right:4px;appearance:none;width:36px;height:36px;display:grid;place-items:center;border:0;background:none;color:var(--ink-2);cursor:pointer;border-radius:var(--r-2)}
+@media (pointer:coarse){dialog.lightbox .lbclose{width:44px;height:44px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
     transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
@@ -995,7 +1101,9 @@ function App(){
       h(Cards,{visible:deckView==="cards",cards,tests,saveCard,deleteCard,say}),
       h(Add,{visible:deckView==="add",cards,tests,saveCard,saveTest,say,onDone:()=>{setRound(r=>r+1);setDeckView("drill");}}))];
 
-  return h("div",{className:"wrap"+(session&&sessOpen&&!rev?" focusmode":"")},
+  const focusMode=!!(session&&sessOpen&&!rev);
+  useEffect(()=>{document.documentElement.classList.toggle("qfocus",focusMode);},[focusMode]);
+  return h("div",{className:"wrap"+(focusMode?" focusmode":"")},
     h("header",null,
       h("div",null,h("span.eyebrow",null,"Patente B · theory exam",h("button.themesw",{onClick:toggleTheme,"aria-label":"Switch light or dark colours",title:"Light or dark colours"},theme==="dark"?"☀ light":"☾ dark"),
           h("button.themesw",{onClick:cycleText,"aria-label":"Text size: "+TEXT_LABEL[textSize]+". Change",title:"Text size: "+TEXT_LABEL[textSize]},"Aa")),h("h1",null,"Revenge Round"),
@@ -1192,6 +1300,62 @@ const fmtDate=iso=>{const[y,m,d]=iso.split("-");return(+d)+" "+MONTHS[(+m)-1];};
 const fmtHours=h=>h<1?Math.round(h*60)+" min":(h<10?h.toFixed(1):Math.round(h))+" h";
 const ABS_RE=/\b(sempre|solo|soltanto|mai|tutti|tutte|esclusivamente|qualunque|qualsiasi|unicamente|in ogni caso|nessuno|nessuna|obbligatoriamente)\b/i;   // "comunque" is false only a third of the time: not a tell
 const NON_RE=/\bnon\b/i;
+/* reading marks (display only; NON_RE and ABS_RE above stay the model's). No lookbehind anywhere: it is a parse error
+   on Safari before 16.4 and would blank the page. The left edge is captured as group 1 and kept as plain text. */
+const MARK_WORDS={
+  neg:["non","né","senza","neanche","nemmeno","neppure"],
+  abs:["in\\s+ogni\\s+caso","sempre","soltanto","solamente","solo","mai","tutti","tutte","ogni","esclusivamente","qualunque","qualsiasi","unicamente","nessuno","nessuna","nessun","obbligatoriamente"],
+  lim:["tranne","salvo","eccetto","purché"]};
+const MARK_SRC="(^|[^\\p{L}])("+[].concat(MARK_WORDS.neg,MARK_WORDS.abs,MARK_WORDS.lim).join("|")+")(?![\\p{L}])";
+const markRe=()=>new RegExp(MARK_SRC,"giu");            // a fresh regex per use: /g keeps lastIndex
+const markKey=w=>w.toLowerCase().replace(/\s+/g," ");
+const MARK_CLASS={};                                    // "non" -> "neg", "in ogni caso" -> "abs", …
+Object.keys(MARK_WORDS).forEach(c=>MARK_WORDS[c].forEach(w=>{MARK_CLASS[w.replace(/\\s\+/g," ")]=c;}));
+const WORDLINE_ONLY=/(^|[^\p{L}])(deve|devono|può|possono|anche|comunque)(?![\p{L}])/giu;   // only with matchAll / replace
+const GLOSS={non:"not","né":"nor",senza:"without",neanche:"not even",nemmeno:"not even",neppure:"not even",
+  sempre:"always",solo:"only",soltanto:"only",solamente:"only",mai:"never",tutti:"all",tutte:"all",ogni:"every",
+  esclusivamente:"exclusively",qualunque:"any",qualsiasi:"any",unicamente:"solely","in ogni caso":"in every case",
+  nessuno:"no one",nessuna:"none",nessun:"no",obbligatoriamente:"compulsorily",
+  tranne:"except",salvo:"except",eccetto:"except","purché":"provided that",
+  deve:"must",devono:"must","può":"may / can",possono:"may / can",anche:"also",comunque:"anyway / in any case"};
+const MARK_EN={neg:["cannot","not","no one","nobody","never","without","neither","nor","no"],
+  abs:["always","only","every","exclusively","solely","none"],lim:["except","unless","provided"]};
+const MARK_SRC_EN="(^|[^\\p{L}])("+[].concat(MARK_EN.neg,MARK_EN.abs,MARK_EN.lim).map(w=>w.replace(/ /g,"\\s+")).join("|")+")(?![\\p{L}])";
+const markReEn=()=>new RegExp(MARK_SRC_EN,"giu");
+const MARK_CLASS_EN={};Object.keys(MARK_EN).forEach(c=>MARK_EN[c].forEach(w=>{MARK_CLASS_EN[w]=c;}));
+// a plain-text statement cut into pieces: {t} plain text, {t,cls,w} a marked word. Joining every t gives the text back.
+function markSplit(text,lang){
+  const out=[],cl=lang==="en"?MARK_CLASS_EN:MARK_CLASS;let last=0;
+  for(const m of String(text).matchAll(lang==="en"?markReEn():markRe())){const s=m.index+m[1].length,w=m[2];
+    if(s>last)out.push({t:text.slice(last,s)});out.push({t:w,cls:cl[markKey(w)]||"abs",w:markKey(w)});last=s+w.length;}
+  if(last<text.length)out.push({t:text.slice(last)});
+  return out;
+}
+// the same pieces with every word numbered, for the Reading block (tap the words you think are traps). A marked
+// word or phrase is one unit; i is the unit's index, so "picked" holds indexes
+const WORD_RE=/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu;
+function markUnits(text){
+  const out=[];let i=0;
+  markSplit(text,"it").forEach(p=>{
+    if(p.cls){out.push(Object.assign({i:i++},p));return;}
+    let last=0;for(const m of p.t.matchAll(WORD_RE)){if(m.index>last)out.push({t:p.t.slice(last,m.index)});out.push({t:m[0],i:i++});last=m.index+m[0].length;}
+    if(last<p.t.length)out.push({t:p.t.slice(last)});});
+  return out;
+}
+// "You found 1 of 2 trap words." for a set of picked unit indexes; null when there is nothing to say
+function foundLine(picked,text){
+  const marked=markUnits(text).filter(u=>u.cls);
+  if(!marked.length)return picked&&picked.size?"No trap words in this one.":null;
+  return"You found "+marked.filter(u=>picked&&picked.has(u.i)).length+" of "+marked.length+" trap word"+(marked.length===1?"":"s")+".";
+}
+// the reading cause of a wrong answer: the statement's negation, or else its absolute word. pct only when the bank backs it
+function readingCause(q,B){
+  if(!q)return null;
+  const ps=markSplit(q[1],"it").filter(p=>p.cls==="neg"||p.cls==="abs");if(!ps.length)return null;
+  const st=w=>{const x=B&&B.wordStats&&B.wordStats[w];return x&&x.n>=30&&x.f/x.n>=0.6?Math.round(100*x.f/x.n):null;};
+  const neg=ps.find(p=>p.cls==="neg"),abs=ps.find(p=>p.cls==="abs"&&st(p.w)!==null)||ps.find(p=>p.cls==="abs"),p=neg||abs;
+  return{word:p.w,cls:p.cls,gloss:GLOSS[p.w]||"",pct:p.cls==="abs"?st(p.w):null};
+}
 const PATTERNS=[["With “non”",q=>NON_RE.test(q[1])],["With sempre, solo, mai, tutti…",q=>ABS_RE.test(q[1])],
   ["True statements",q=>q[2]===1],["False statements",q=>q[2]===0],["With a figure",q=>!!q[3]],["Text only",q=>!q[3]]];
 const TAG_SOURCE=t=>/^EXAM/i.test(t||"")?"real exam":/^SIDA/i.test(t||"")?"SIDA":"mock";
@@ -1209,16 +1373,24 @@ function loadBank(){
 /* English meaning of each statement (bank/en.json, qid -> text); loaded once, only when first shown */
 let EN=null,ENP=null,EN_MODE="tap";
 function loadEn(){return ENP||(ENP=fetch("bank/en.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>(EN=d||{})));}
-function En({qid,init,hot}){
+// marks: the English is marked too (non = not); onOpen: called each time it opens; off: render nothing (a mock with English off);
+// row: the question screen's help row (Mark words, Skip): the EN pill joins it and the English opens under it
+function En({qid,init,hot,marks,onOpen,off,row}){
   const [open,setOpen]=useState(EN_MODE==="always"||!!init),[,tick]=useState(0);
+  const openRef=useRef(open);openRef.current=open;
+  const onOpenRef=useRef(onOpen);onOpenRef.current=onOpen;
+  const toggle=()=>{if(!openRef.current&&onOpenRef.current)onOpenRef.current();openRef.current=!openRef.current;setOpen(openRef.current);};
   useEffect(()=>{if(!EN&&EN_MODE!=="off")loadEn().then(()=>tick(x=>x+1));},[]);
   useEffect(()=>{setOpen(EN_MODE==="always"||!!init);},[qid]);
-  useEffect(()=>{if(!hot)return;const f=()=>setOpen(o=>!o);window.addEventListener("en-toggle",f);return()=>window.removeEventListener("en-toggle",f);},[hot]);
+  useEffect(()=>{if(!hot||off)return;const f=()=>toggle();window.addEventListener("en-toggle",f);return()=>window.removeEventListener("en-toggle",f);},[hot,off]);   // eslint-disable-line
   const t=qid&&EN?EN[qid]:null;
-  if(!qid||EN_MODE==="off"||(EN&&!t))return null;
-  return h("span.en",null,
-    EN_MODE==="always"?null:h("button.enbtn",{type:"button","aria-expanded":String(open),onClick:e=>{e.stopPropagation();setOpen(o=>!o);}},open?"Hide English":"EN"),
-    open&&t?h("span.entx",{lang:"en"},t):null);
+  const none=off||!qid||EN_MODE==="off"||(EN&&!t);
+  const btn=none||EN_MODE==="always"?null:h("button",{key:"en",type:"button",className:row?"pill":"enbtn","aria-expanded":String(open),
+    disabled:!EN,"aria-busy":EN?undefined:"true",onClick:e=>{e.stopPropagation();toggle();}},open?"Hide English":"EN");
+  const txt=!none&&open&&t?(marks?markText(t,"on",true,"en"):t):null;
+  if(row)return h(React.Fragment,null,h("div.helprow",null,btn,row),txt?h("p.entx.qen",{lang:"en"},txt):null);
+  if(none)return null;
+  return h("span.en",null,btn,txt?h("span.entx",{lang:"en"},txt):null);
 }
 const bankImg=n=>n?"bank/img/"+n+".png":null;
 const subKey=(c,s)=>c+":"+s;
@@ -1233,7 +1405,12 @@ function indexBank(bank,notes){
   const words=(notes&&notes.words)||[],trap=bank.chapters.map(()=>[]);
   words.forEach(([it,en])=>{const k=it.toLowerCase().replace(/[^a-zàèéìòù ]/g,"").trim();if(k.length<4)return;
     bank.chapters.forEach((c,ci)=>{let n=0;for(const i of byCh[ci]){if(bank.q[i][1].toLowerCase().indexOf(k)>-1&&++n>=2)break;}if(n>=2)trap[ci].push([it,en]);});});
-  return Object.assign({},bank,{N,byQid,byCh,bySub,checked,quota,trap});
+  // reading marks: for each negation and absolute word, how many checked statements have it and how many of those are false
+  const wordStats={};
+  checked.forEach(i=>{const q=bank.q[i],seen=new Set();
+    markSplit(q[1],"it").forEach(p=>{if((p.cls==="neg"||p.cls==="abs")&&!seen.has(p.w)){seen.add(p.w);
+      const x=wordStats[p.w]||(wordStats[p.w]={n:0,f:0});x.n++;if(q[2]===0)x.f++;}});});
+  return Object.assign({},bank,{N,byQid,byCh,bySub,checked,quota,trap,wordStats});
 }
 
 /* ---- the log: server documents plus batches not sent yet ---- */
@@ -1624,8 +1801,69 @@ const tone=p=>p>0.15?"var(--rosso)":p>0.1?"var(--giallo)":"var(--verde)";
 const vf=a=>a==="V"||a===1?"VERO":"FALSO";
 /* shared pieces of the guide: icons, banner, empty state, statement row, note fold */
 const ICON={check:"M4.5 10.5l3.5 3.5 7.5-8",cross:"M5.5 5.5l9 9M14.5 5.5l-9 9",close:"M6 6l8 8M14 6l-8 8",
-  info:"M10 17.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM10 9.5v4M10 6.5v.01",alert:"M10 3l7.5 13.5h-15zM10 8.5v3.5M10 14.5v.01"};
+  info:"M10 17.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM10 9.5v4M10 6.5v.01",alert:"M10 3l7.5 13.5h-15zM10 8.5v3.5M10 14.5v.01",
+  zoom:"M8.5 14.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM13 13l4.5 4.5M8.5 6v5M6 8.5h5",clock:"M10 17.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM10 6v4l2.5 2.5",
+  "chevron-right":"M8 5l5 5-5 5"};
 const Icon=({d,size=20})=>h("svg.ico",{viewBox:"0 0 20 20",width:size,height:size,fill:"none",stroke:"currentColor",strokeWidth:1.75,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},h("path",{d}));
+const REDUCED=()=>document.documentElement.dataset.motion==="reduced"||!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+let UID=0;
+const useUid=React.useId||function(){const r=useRef(null);if(r.current===null)r.current="u"+(++UID);return r.current;};
+/* reading marks on a plain-text statement (q[1], card.question, EN[qid]); never on rule or note HTML.
+   mode "off" returns the string. Otherwise the <mark> spans are there from the first paint and "shown" only colours them,
+   so nothing reflows. find {picked:Set, toggle(i)}: every word is a tappable span (the Reading block) */
+function markText(text,mode,shown,lang,find){
+  if(mode==="off"||text==null)return text;
+  text=String(text);
+  if(!find)return markSplit(text,lang).map((p,i)=>p.cls?h("mark",{key:i,className:"mk "+p.cls+(shown?" on":"")},p.t):p.t);
+  return markUnits(text).map((u,k)=>{
+    if(u.i===undefined)return u.t;
+    const pk=!!(find.picked&&find.picked.has(u.i));
+    const w=h("span",{key:u.cls?"w":k,className:"w"+(pk?" pick":""),onClick:find.toggle?()=>find.toggle(u.i):undefined},u.t);
+    return u.cls?h("mark",{key:k,className:"mk "+u.cls+(shown?" on":"")+(shown&&pk?" found":"")},w):w;});
+}
+const markLegend=text=>{const ws=[];markSplit(String(text||""),"it").forEach(p=>{if(p.cls&&ws.indexOf(p.w)<0)ws.push(p.w);});return ws.length?"Marked words: "+ws.join(", "):null;};
+const marksPref=pr=>{const v=pr&&pr.marks;return v==="always"||v==="off"?v:"after";};   // older prefs have no "marks"
+/* a figure: a button that opens the lightbox; if it fails to load, a dashed box with Retry */
+function Fig({src,thumb}){
+  const [open,setOpen]=useState(false),[tries,setTries]=useState(0),[fail,setFail]=useState(false);
+  const btn=useRef(null);
+  useEffect(()=>{setFail(false);setTries(0);setOpen(false);},[src]);
+  if(!src)return null;
+  const s=tries&&src.indexOf("data:")!==0?src+"?r="+tries:src;
+  if(fail)return h("div",{className:"figfail"+(thumb?" small":"")},h("span",null,"Figure did not load"),
+    h("button.btn.text",{type:"button",onClick:()=>{setFail(false);setTries(t=>t+1);}},"Retry"));
+  return h(React.Fragment,null,
+    h("button",{ref:btn,type:"button",className:thumb?"thumb":"fig","aria-label":"Enlarge figure",onClick:()=>setOpen(true)},
+      h("img",{src:s,alt:"",onError:()=>setFail(true)})),
+    open?h(Lightbox,{src:s,onClose:()=>{setOpen(false);if(btn.current)btn.current.focus({preventScroll:true});}}):null);
+}
+function Lightbox({src,onClose}){   // a modal <dialog>: top layer, native focus trap and Esc; a click on the backdrop closes it
+  const ref=useRef(null);
+  useEffect(()=>{const d=ref.current;if(d&&d.showModal&&!d.open){try{d.showModal();}catch(e){}}},[]);
+  const close=()=>{const d=ref.current;if(d&&d.open&&d.close)d.close();else onClose();};
+  return h("dialog.lightbox",{ref,"aria-label":"Figure",onClose,onClick:e=>{if(e.target===ref.current)close();}},
+    h("div.lbin",null,h("button.lbclose",{type:"button","aria-label":"Close",onClick:close},h(Icon,{d:ICON.close})),h("img",{src,alt:""})));
+}
+/* a statement with its marks, from a memo so a timer tick does not rebuild the spans; the legend is for screen readers */
+function MarkedText({tag,cls,text,mode,shown,find,lang}){
+  const n=find&&find.picked?find.picked.size:0;
+  const kids=useMemo(()=>markText(text,mode,shown,lang||"it",find),[text,mode,shown,lang,n,find&&find.toggle?1:0]);   // eslint-disable-line
+  const id=useUid(),leg=mode!=="off"&&shown?markLegend(text):null;
+  return h(React.Fragment,null,h(tag||"p",{className:cls,lang:lang||"it","aria-describedby":leg?id:undefined},kids),leg?h("span.sr-only",{id},leg):null);
+}
+/* the word line: the marked words with their English in the order they occur, then deve / può …, then (after the answer)
+   the chapter's trap words found in the statement */
+function WordLine({text,ch,B,after}){
+  const items=[],seen=new Set(),t=String(text||"");
+  markSplit(t,"it").forEach(p=>{if(p.cls&&!seen.has(p.w)){seen.add(p.w);items.push({w:p.w,cls:p.cls,g:GLOSS[p.w]});}});
+  for(const mm of t.matchAll(WORDLINE_ONLY)){const k=markKey(mm[2]);if(!seen.has(k)){seen.add(k);items.push({w:k,g:GLOSS[k]});}}
+  if(after&&B&&B.trap&&B.trap[ch]){const lo=t.toLowerCase();
+    B.trap[ch].forEach(([it,en])=>{const k=String(it).toLowerCase().replace(/[^a-zàèéìòù ]/g,"").trim();
+      if(k.length>=4&&!seen.has(k)&&lo.indexOf(k)>-1){seen.add(k);items.push({w:String(it),g:en});}});}
+  if(!items.length)return null;
+  return h("p.wordline",null,items.map((x,i)=>h(React.Fragment,{key:x.w},i?" · ":null,
+    x.cls?h("mark",{className:"mk "+x.cls+" on",lang:"it"},x.w):h("span",{lang:"it"},x.w),x.g?" = "+x.g:"")));
+}
 function Banner({tone="info",children,action,onClose}){
   return h("div",{className:"banner "+tone},h("span.bicon",null,h(Icon,{d:tone==="info"?ICON.info:tone==="error"?ICON.cross:ICON.alert})),
     h("div.btext",null,children),
@@ -1639,10 +1877,11 @@ function EmptyState({icon,title,text,action,tone}){   // tone: none (dashed), ok
     action?h("div.nav-row",null,h("button",{className:action.ghost?"btn ghost":"btn",onClick:action.run},action.label)):null);
 }
 const Stat=({k,v,d})=>h("div.stat",null,h("span.k",null,k),h("b",null,v),d?h("span.d",null,d):null);
-function StatementRow({q,card,sub,enInit,right,children}){   // a statement with its figure, English and a line under it
-  const img=q&&q[3]?bankImg(q[3]):card&&card.img?card.img:null;
-  return h("div.srow",null,img?h("img.thumb",{src:img,alt:""}):null,
-    h("div.stxt",null,h("p.st",null,q?q[1]:card?card.question:"(this card was deleted)"),h(En,{qid:q?q[5]:card&&card.qid,init:enInit}),
+function StatementRow({q,card,sub,enInit,right,children,marks}){   // a statement with its figure, English and a line under it; marks: show the reading marks
+  const img=q&&q[3]?bankImg(q[3]):card&&card.img?card.img:null,text=q?q[1]:card?card.question:null;
+  return h("div.srow",null,img?h(Fig,{src:img,thumb:true}):null,
+    h("div.stxt",null,text?h(MarkedText,{cls:"st",text,mode:marks?"on":"off",shown:!!marks}):h("p.st",null,"(this card was deleted)"),
+      h(En,{qid:q?q[5]:card&&card.qid,init:enInit,marks:!!marks}),
       sub?h("span.sub",null,sub):null,children),
     right?h("div.sright",null,right):null);
 }
@@ -1680,7 +1919,7 @@ function Route({steps,hot}){
   useEffect(()=>{const was=prevKey.current;prevKey.current=nowKey;setWhy(-1);   // a new active stop takes the focus (mouse users see no ring)
     if(was!==null&&was!==nowKey&&primRef.current&&window.matchMedia&&window.matchMedia("(pointer:fine)").matches)primRef.current.focus({preventScroll:true});},[nowKey]);
   useEffect(()=>{if(!hot||!prim)return;
-    const f=e=>{if(e.key!=="Enter"||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;const t=e.target;
+    const f=e=>{if(e.key!=="Enter"||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||document.querySelector("dialog[open]"))return;const t=e.target;
       if(t&&t!==document.body&&t.tagName!=="SECTION"&&t.tagName!=="MAIN"&&t.tagName!=="DIV")return;e.preventDefault();prim.run();};
     window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f);});
   return h("ol.route2",null,steps.map((s,i)=>{const isNow=s.state==="now";
@@ -1769,6 +2008,7 @@ function Revision({B,m,target,onTest,onDone,doneLabel,skipLabel,onSkip,savePrefs
   const main=rated.slice().sort((a,b)=>b.n-a.n).slice(0,5);
   const truths=main.map(x=>{const pool=(B.bySub[subKey(ch,x.s)]||[]).filter(i=>B.q[i][2]===1&&B.q[i][6]);return pool.length?pool[Math.floor(pool.length/2)]:null;}).filter(i=>i!==null);
   const words=B.trap[ch]||[];
+  const mk=marksPref(m.prefs)!=="off",mt=t=>mk?markText(t,"on",true,"it"):t;
   const spent=()=>Math.min(15*60000,Date.now()-opened.current);
   const testItems=()=>{const out=[],used=new Set();let k=0;
     while(out.length<8&&k<60){const x=rated[k%Math.min(rated.length,4)];const pool=(B.bySub[subKey(ch,x.s)]||[]).filter(i=>B.q[i][6]&&!used.has(i));
@@ -1782,15 +2022,15 @@ function Revision({B,m,target,onTest,onDone,doneLabel,skipLabel,onSkip,savePrefs
       h("ul.rsubs",null,rated.slice(0,10).map(x=>h("li",{key:x.s},h("span",null,chap.subs[x.s]),
         h("span",{style:{color:x.x&&x.x.raw?tone(x.p):"var(--ink-3)"}},x.x&&x.x.raw?pct(x.p)+" wrong · "+x.x.raw+" answers":"not tried"))))),
     truths.length?h("div.rsect",null,h("h3",null,"True statements to read once"),
-      truths.map(i=>h("div.truth",{key:i},B.q[i][3]?h("img",{src:bankImg(B.q[i][3]),alt:""}):null,h("p",null,B.q[i][1],h(En,{qid:B.q[i][5]}),h("span.sub",null,"VERO · "+chap.subs[B.q[i][4]]))))):null,
+      truths.map(i=>h("div.truth",{key:i},B.q[i][3]?h(Fig,{src:bankImg(B.q[i][3]),thumb:true}):null,h("p",{lang:"it"},mt(B.q[i][1]),h(En,{qid:B.q[i][5],marks:mk}),h("span.sub",null,"VERO · "+chap.subs[B.q[i][4]]))))):null,
     notes.length||otherNotes.length?h("div.rsect",null,h("h3",null,"Your rule notes"+(otherNotes.length?" on this topic":"")),
       notes.length?notes.map((r,i)=>h(NoteFold,{key:r.title,note:r,open:i===0,sk:sk1,savePrefs})):h("p.note",null,"No note of yours on this topic: read the true statements above."),
       otherNotes.length?h("details.othernotes",null,h("summary",null,"Other notes for "+chap.name+" · "+otherNotes.length),
         otherNotes.map(r=>h(NoteFold,{key:r.title,note:r}))):null):null,
     mist.length?h("div.rsect",null,h("h3",null,"Your past errors here"),
       mist.map((it,i)=>{const q=it.qi>=0?B.q[it.qi]:null,c=it.cards&&it.cards[0];
-        return h("div.qres",{key:i},(q&&q[3])?h("img",{src:bankImg(q[3]),alt:""}):(c&&c.img?h("img",{src:c.img,alt:""}):null),
-          h("p",null,q?q[1]:c.question,h(En,{qid:q?q[5]:c&&c.qid}),h("span.sub",null,"it is "+(q?vf(q[2]):vf(c.answer))+" · "+it.source+(it.tags.length?" · "+it.tags.join(","):"")),
+        return h("div.qres",{key:i},(q&&q[3])?h(Fig,{src:bankImg(q[3]),thumb:true}):(c&&c.img?h(Fig,{src:c.img,thumb:true}):null),
+          h("p",{lang:"it"},mt(q?q[1]:c.question),h(En,{qid:q?q[5]:c&&c.qid,marks:mk}),h("span.sub",null,"it is "+(q?vf(q[2]):vf(c.answer))+" · "+it.source+(it.tags.length?" · "+it.tags.join(","):"")),
             c&&c.rule?h("span.rule small",{dangerouslySetInnerHTML:{__html:c.rule}}):null));})):null,
     words.length?h("div.rsect",null,h("h3",null,"Trap words in this chapter"),
       h("table.words",null,h("tbody",null,words.slice(0,14).map(([it,en])=>h("tr",{key:it},h("td",null,h("b",null,it)),h("td",null,en)))))):null,
@@ -1826,6 +2066,62 @@ function saveLeftover(B,live,cards){   // an unfinished session: its answers cou
     mode:spec.mode,title:(spec.title||"Session")+" (unfinished)",unfinished:1},events});
 }
 
+/* the question screen's parts (4.1, 4.4, 7.3, 7.4) */
+function SessionBar({label,count,errs,quit,lane}){
+  return h("div.sbar",null,
+    h("button.sbx",{type:"button",onClick:quit,"aria-label":"Stop here and save",title:"Stop here and save"},h(Icon,{d:ICON.close})),
+    h("span.sblabel",null,h("b",null,label)," · "+count,errs?" · "+errs+" wrong":""),
+    lane);
+}
+// one dash per question, a gap between blocks; wrong is a broken dash, so right and wrong differ in shape, not only colour
+function LaneBar({queue,pos,stateOf}){
+  const groups=[];queue.forEach((it,k)=>{const g=groups[groups.length-1];if(g&&g.bi===it.bi)g.ks.push(k);else groups.push({bi:it.bi,ks:[k]});});
+  if(queue.length>45)return h("div.lane",{"aria-hidden":"true"},groups.map(g=>{const st=g.ks[0],n=g.ks.length,f=pos>st+n-1?1:pos<st?0:(pos-st)/n;
+    return h("span.lgrp.fill",{key:g.bi,style:{flex:n+" 1 0"}},h("i",{style:{width:Math.round(100*f)+"%"}}));}));
+  return h("div.lane",{"aria-hidden":"true"},groups.map(g=>h("span.lgrp",{key:g.bi,style:{flex:g.ks.length+" 1 0"}},
+    g.ks.map(k=>h("i",{key:k,className:stateOf(k)})))));
+}
+// VERO / FALSO: neutral before the answer; after it the pick has a tick or a cross, and on a wrong pick the other says "Correct answer"
+function Answers({exam,a,right,show,locked,pick}){
+  const one=(p,label)=>{const pk=!!(a&&a.pick===p);let cls="pick-"+p.toLowerCase(),icon=null,sub=null;
+    if(exam){if(pk)cls+=" sel";}
+    else if(show){if(pk){cls+=p===right?" was-ok":" was-no";icon=p===right?ICON.check:ICON.cross;}
+      else if(a.pick!==right){cls+=" right";sub="Correct answer";}}
+    if(locked)cls+=" locked";
+    return h("button",{type:"button",className:cls,disabled:show||locked,"aria-pressed":exam?String(pk):undefined,onClick:()=>pick(p)},
+      h("span.alab",null,icon?h(Icon,{d:icon,size:16}):null,label,!show&&!locked?h("kbd",null,p):null),
+      sub?h("span.sub",null,sub):null);};
+  return h("div.answers",null,one("V","VERO"),one("F","FALSO"));
+}
+// the reading cause of a wrong answer, in words (4.3)
+const causeLine=c=>c.word==="non"?["This sentence has ",h("b",{key:"b"},"non"),". Read it once without the “non”, decide, then flip your answer."]:
+  c.cls==="neg"?["This sentence turns on ",h("b",{key:"b"},c.word),c.gloss?" ("+c.gloss+").":"."]:
+  ["This sentence has ",h("b",{key:"b"},c.word),c.gloss?" ("+c.gloss+")":"",". One exception is enough to make it false.",
+    c.pct!==null?" In the question list, "+c.pct+"% of statements with “"+c.word+"” are false.":""];
+/* the verdict (4.4): headline, reading cause, where, rule, a true statement, your note, how you missed it, next.
+   A right answer shows the headline, where, the rule and next only */
+function Verdict({vref,B,q,qi,card,right,a,rule,prefs,savePrefs,marks,stopNote,cause,found,tagOrder,setTagQ,last,onNext}){
+  const [relMore,setRelMore]=useState(false);
+  const ok=a.pick===right,sk=q?subKey(q[0],q[4]):"";
+  const notes=q&&!ok&&!rule?notesFor(q[0],[B.chapters[q[0]].subs[q[4]]]).hit.filter(r=>!noteHidden(prefs,sk,r.title)).slice(0,2):[];
+  const tg=q&&prefs.tags?prefs.tags[q[5]]:null;
+  const rel=!ok&&q?(B.bySub[sk]||[]).filter(i=>i!==qi&&B.q[i][2]===1&&B.q[i][6]).slice(0,2):[];
+  return h("div.verdict.v2",{ref:vref},
+    stopNote?h(Banner,{tone:"info"},stopNote):null,
+    h("p",{className:"vhead2 "+(ok?"ok":"no")},h(Icon,{d:ok?ICON.check:ICON.cross,size:24}),ok?"Correct":"Wrong · the answer is "+vf(right)),
+    !ok&&cause?h("p.vcause",null,causeLine(cause)):null,
+    found?h("p.vfound",null,found):null,
+    q?h("p.where",null,h("span.badge",null,B.chapters[q[0]].name),B.chapters[q[0]].subs[q[4]]):card&&card.topic?h("p.where",null,h("span.badge",null,card.topic)):null,
+    rule?h("p.rule",{dangerouslySetInnerHTML:{__html:rule}}):null,
+    rel.length?h("div.vsect",null,h("h3",null,"A true statement on the same rule"),h(StatementRow,{q:B.q[rel[0]],marks}),
+      rel.length>1?(relMore?h(StatementRow,{q:B.q[rel[1]],marks}):h("button.btn.text",{type:"button",onClick:()=>setRelMore(true)},"1 more")):null):null,
+    notes.length?h("div.vsect",null,notes.map(r=>h(NoteFold,{key:r.title,note:r,label:"Your note: ",sk,savePrefs}))):null,
+    !ok&&q?h("div.vsect",null,h("h3",{id:"howmiss"},"How did you miss it?"),h("div.tagchips",{role:"group","aria-labelledby":"howmiss"},
+      tagOrder.map((t,j)=>h("button.chip",{key:t,type:"button","aria-pressed":String(tg===t),title:TAG_DESC[t],onClick:()=>setTagQ(q[5],t)},
+        t+" · "+TAG_SHORT[t],h("kbd",null,j+1))))):null,
+    h("div.vnext",null,h("button.btn.big",{type:"button",onClick:onNext},last?"Finish":["Next",h(Icon,{key:"i",d:ICON["chevron-right"],size:18})],h("kbd",{key:"k"},"Enter"))));
+}
+
 function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,onEnd,onSaved,onNext,onRevise,plan,sugg}){
   const [skipRev,setSkipRev]=useState(false);
   const queue=useMemo(()=>specQueue(spec),[spec]);
@@ -1841,18 +2137,37 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   const run=useRef(R0.run||{});                      // block index -> right answers in a row
   const [stopNote,setStopNote]=useState(null);       // {pos,text}: the early-stop message, for that one question
   const [announce,setAnnounce]=useState("");         // the persistent status line read by screen readers
-  const [relMore,setRelMore]=useState(false);
   const nextAt=useRef(0);                            // Next is ignored until then: 600 ms after a wrong answer, 250 after a right one
+  const pickFrom=useRef(Date.now()+200);             // V / F are ignored for the first 200 ms of a statement
+  const [marksOn,setMarksOn]=useState(false);        // "Mark words" for this question
+  const [picked,setPicked]=useState(()=>new Set());  // Reading block: the words tapped as traps (unit indexes)
+  const enPeeks=useRef((R0.enPeeks||[]).slice()),markPeeks=useRef((R0.markPeeks||[]).slice());   // positions where English / the marks were opened; older saves lack them
+  const [peeks,setPeeks]=useState(0);
+  const [storeFull,setStoreFull]=useState(false);
+  const startPos=useRef(null);
+  const verdictRef=useRef(null);
   const top=useRef(null);
-  const toTop=()=>{if(top.current)requestAnimationFrame(()=>top.current&&top.current.scrollIntoView({block:"start",behavior:"smooth"}));};
+  const toTop=()=>{if(top.current)requestAnimationFrame(()=>top.current&&top.current.scrollIntoView({block:"start",behavior:REDUCED()?"auto":"smooth"}));};
   const tick=()=>{const t=Date.now();active.current+=Math.min(60000,t-lastAct.current);lastAct.current=t;};
-  const go=n=>{clearTimeout(advance.current);setPos(n);setShown(Date.now());setNow(Date.now());setStopNote(null);setRelMore(false);toTop();};
+  const go=n=>{clearTimeout(advance.current);setPos(n);setShown(Date.now());setNow(Date.now());setStopNote(null);setMarksOn(false);setPicked(new Set());pickFrom.current=Date.now()+200;toTop();};
   const cur=queue[pos],blk=cur?spec.blocks[cur.bi]:null;
   const card=cur&&cur.card?cards.find(c=>c.id===cur.card):null;
   const q=cur&&cur.qi!==undefined?B.q[cur.qi]:null;
   const right=q?(q[2]?"V":"F"):card?card.answer:null;
   const a=ans[pos];
   const lockLeft=blk&&blk.lock&&!a?Math.max(0,blk.lock*1000-(now-shown)):0;
+  if(startPos.current===null)startPos.current=pos;
+  // reading support (4.3): never in a mock; a Reading block trains finding the words yourself
+  const readBlk=!exam&&!!(blk&&blk.lock),mp=marksPref(prefs),show=!exam&&!!a;
+  const mMode=exam||mp==="off"?"off":"on";
+  const findMode=readBlk&&mMode==="on";
+  const marksShown=mMode==="on"&&(show||(!readBlk&&(mp==="always"||marksOn)));
+  const canMark=!exam&&mp==="after"&&!readBlk&&!a&&!!(q||card);
+  const cause=show&&a.pick!==right&&q?readingCause(q,B):null;
+  const tagOrder=cause?["L","R","K","C","D"]:TAG_ORDER;   // a reading cause puts Italian and rushed first; nothing is pre-selected
+  const addPeek=r=>{if(r.current.indexOf(pos)<0){r.current=r.current.concat([pos]);setPeeks(x=>x+1);}};
+  const toggleMarks=()=>{if(!marksOn)addPeek(markPeeks);setMarksOn(!marksOn);};
+  const togglePick=useCallback(i=>setPicked(st=>{const n=new Set(st);if(n.has(i))n.delete(i);else n.add(i);return n;}),[]);
   const left=exam?Math.max(0,EXAM_SECS-Math.floor((now-startTs.current)/1000)):0;
   useEffect(()=>{if(!(exam&&!done)&&!lockLeft)return;const t=setInterval(()=>setNow(Date.now()),exam?1000:200);return()=>clearInterval(t);},[exam,done,lockLeft>0]);
   useEffect(()=>{if(exam&&!done&&left<=0)finish();});
@@ -1860,9 +2175,13 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   // keep the session on this device after every step
   useEffect(()=>{if(finishing.current||done)return;
     const ok=liveWrite({spec:Object.assign({},spec,{key:undefined,resume:undefined}),sid:sid.current,start:startTs.current,pos,ans,revDone,
-      active:active.current,revMs:revMs.current,run:run.current,last:Date.now()});
-    if(!ok&&!warned.current){warned.current=true;say("This device's storage is full: a reload now would lose this session",true);}
-  },[pos,ans,revDone]);   // eslint-disable-line
+      active:active.current,revMs:revMs.current,run:run.current,last:Date.now(),enPeeks:enPeeks.current,markPeeks:markPeeks.current});
+    if(!ok&&!warned.current){warned.current=true;setStoreFull(true);}
+  },[pos,ans,revDone,peeks]);   // eslint-disable-line
+  // phone and narrow screens: the verdict is inserted at full height, then the page scrolls to it on the next frame
+  useEffect(()=>{if(!show)return;const id=requestAnimationFrame(()=>{const el=verdictRef.current;
+    if(el&&window.matchMedia&&window.matchMedia("(max-width:999px)").matches)el.scrollIntoView({block:"start",behavior:REDUCED()?"auto":"smooth"});});
+    return()=>cancelAnimationFrame(id);},[show,pos]);
   const needRev=blk&&blk.revise&&!revDone[cur.bi]&&prefs.revise!==false&&!exam&&(queue.findIndex(x=>x.bi===cur.bi)===pos);
 
   function pick(p){
@@ -1905,6 +2224,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     if(name)sess.testId=name;
     const changed=rows.filter(r=>r.a&&r.a.first!==r.a.pick);
     setDone({rows,counted,wrong,name,secs,changed:changed.length,hurt:changed.filter(r=>r.a.first===r.right).length,E0:m.E,
+      enN:exam?0:enPeeks.current.filter(k=>ans[k]).length,markN:exam?0:markPeeks.current.filter(k=>ans[k]).length,   // of the answered ones
       mins:Math.round((active.current+revMs.current)/60000),saving:true});
     toTop();
     const res=queueBatch({day:lday(startTs.current),session:sess,events});
@@ -1933,16 +2253,17 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   }
   // keys: V / F answer, Enter or Space next, E English, Esc stop and save; in a mock the arrows move
   useEffect(()=>{
-    const f=e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+    const f=e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+      if(document.querySelector("dialog[open]"))return;   // Esc in the lightbox closes only the lightbox
       if(done||!cur||needRev)return;const k=e.key.toLowerCase();
-      if(k==="v"){e.preventDefault();pick("V");}
-      else if(k==="f"){e.preventDefault();pick("F");}
+      if(k==="v"||k==="f"){e.preventDefault();if(e.repeat||Date.now()<pickFrom.current)return;pick(k==="v"?"V":"F");}
       else if(k==="e"){e.preventDefault();window.dispatchEvent(new Event("en-toggle"));}
+      else if(k==="m"){if(canMark){e.preventDefault();toggleMarks();}}
       else if(k==="escape"){e.preventDefault();quit();}
       else if(exam&&k==="arrowright"&&pos<queue.length-1){e.preventDefault();go(pos+1);}
       else if(exam&&k==="arrowleft"&&pos>0){e.preventDefault();go(pos-1);}
       else if(!exam&&(k==="enter"||k===" ")&&a&&!(t&&t.tagName==="BUTTON")){e.preventDefault();next();}
-      else if(!exam&&a&&q&&a.pick!==right&&/^[1-5]$/.test(k)){e.preventDefault();setTagQ(q[5],TAG_ORDER[+k-1]);}};
+      else if(!exam&&a&&q&&a.pick!==right&&/^[1-5]$/.test(k)){e.preventDefault();setTagQ(q[5],tagOrder[+k-1]);}};
     window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f);});
   function setTagQ(k,tag){const cur_=prefs.tags&&prefs.tags[k];savePrefs({tags:{[k]:cur_===tag?null:tag}});}
 
@@ -1955,58 +2276,56 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   }else if(!cur){body=h(EmptyState,{title:"Nothing to answer",action:{label:"Back to Today",run:()=>{liveClear();onEnd(null);}}});}
   else if(needRev){
     body=h(Revision,{B,m,savePrefs,target:Object.assign({why:blk.why},blk.revise),doneLabel:"Start practice",skipLabel:"Skip, test me cold",
-      onDone:ms=>{revMs.current+=ms;lastAct.current=Date.now();savePrefs({revised:{["ch:"+blk.revise.ch]:lday()}});setRevDone(x=>Object.assign({},x,{[cur.bi]:true}));setShown(Date.now());setNow(Date.now());toTop();},
-      onSkip:()=>{lastAct.current=Date.now();setRevDone(x=>Object.assign({},x,{[cur.bi]:true}));setShown(Date.now());setNow(Date.now());}});
+      onDone:ms=>{revMs.current+=ms;lastAct.current=Date.now();savePrefs({revised:{["ch:"+blk.revise.ch]:lday()}});setRevDone(x=>Object.assign({},x,{[cur.bi]:true}));setShown(Date.now());setNow(Date.now());pickFrom.current=Date.now()+200;toTop();},
+      onSkip:()=>{lastAct.current=Date.now();setRevDone(x=>Object.assign({},x,{[cur.bi]:true}));setShown(Date.now());setNow(Date.now());pickFrom.current=Date.now()+200;}});
   }else{
-    const show=!exam&&!!a,nAns=Object.keys(ans).length;
-    const cls=p=>exam?(a&&a.pick===p?" sel":""):(show?" was"+(a.pick===p?(p===right?"-ok":"-no"):""):"");
-    const errs=exam?0:Object.keys(ans).filter(k=>{const r=sessionRows(B,[queue[k]],{0:ans[k]},cards)[0];return r.a.pick!==r.right;}).length;
+    const nAns=Object.keys(ans).length;
+    const rightOf=k=>{const it=queue[k];if(it.qi!==undefined)return B.q[it.qi][2]?"V":"F";const c=it.card?cards.find(x=>x.id===it.card):null;return c?c.answer:null;};
+    const errs=exam?0:Object.keys(ans).filter(k=>ans[k].pick!==rightOf(+k)).length;
     const end=()=>{const blank=queue.length-nAns;if(!exam||!blank||window.confirm(blank+" not answered. They count as errors. Finish?"))finish();};
     const linked=q?cards.filter(c=>c.qid===q[5]&&c.rule):[];
     const rule=card&&card.rule?card.rule:linked.length?linked[0].rule:null;
-    const ok=show&&a.pick===right,sk=q?subKey(q[0],q[4]):"";
-    const notes=q&&show&&!ok&&!rule?notesFor(q[0],[B.chapters[q[0]].subs[q[4]]]).hit.filter(r=>!noteHidden(prefs,sk,r.title)).slice(0,2):[];
-    const tg=q&&prefs.tags?prefs.tags[q[5]]:null;
-    const rel=show&&q&&a.pick!==right?((B.bySub[subKey(q[0],q[4])]||[]).filter(i=>i!==cur.qi&&B.q[i][2]===1&&B.q[i][6]).slice(0,2)):[];
+    const ok=show&&a.pick===right;
     const blkStart=queue.findIndex(x=>x.bi===cur.bi),blkLen=blk.items.length;
     const last=pos>=queue.length-1;
-    body=h("div",null,
-      h("div.qbar",null,
-        h("span",null,h("b",null,exam?"Mock exam":blk.label)," · "+(exam?nAns+" of "+queue.length+" answered":(pos-blkStart+1)+" of "+blkLen+(spec.blocks.length>1?" · block "+(cur.bi+1)+" of "+spec.blocks.length:"")+(errs?" · "+errs+" wrong":""))),
-        exam?h("b",{className:"clock"+(left<120?" low":""),"aria-label":"time left "+mmss(left)},mmss(left)):
-          h("button.x",{onClick:quit,"aria-label":"Stop here and save","title":"Stop here and save"},"✕")),
-      exam?h("div.qdots",null,queue.map((_,j)=>h("button",{key:j,className:(ans[j]?"done":"")+(j===pos?" cur":""),"aria-label":"Question "+(j+1)+(ans[j]?" answered":""),onClick:()=>go(j)},j+1))):
-        h("div.segbar",{"aria-hidden":"true"},spec.blocks.map((b,bi)=>{const n=b.items.length,st=queue.findIndex(x=>x.bi===bi),f=pos>st+n-1?1:pos<st?0:(pos-st+(a?1:0))/n;
-          return h("span",{key:bi,style:{flex:n}},h("i",{style:{width:Math.round(100*f)+"%"}}));})),
-      h("div",{className:"card qcard"+(show?(a.pick===right?" ok":" no"):"")},
-        h("div.meta",null,h("span.id",null,MODE_NAME[cur.mode]||""),
-          q&&!q[6]?h("span.badge.ver",{title:"This question was not found in the ministry list used at exams"},"not checked"):null),
-        h("div.qleft",null,
-        q&&q[3]?h("div.figwrap",null,h("img",{src:bankImg(q[3]),alt:"Figure"})):card&&card.img?h("div.figwrap",null,h("img",{src:card.img,alt:"Figure"})):null,
-        h("p.q",null,q?q[1]:card?card.question:"(this card was deleted: skip it)",h(En,{qid:q?q[5]:card&&card.qid,hot:true})),
-        h("div.answers",null,
-          h("button",{className:"pick-v"+cls("V"),disabled:show||lockLeft>0,"aria-pressed":exam?String(!!(a&&a.pick==="V")):undefined,onClick:()=>pick("V")},lockLeft?"VERO · "+Math.ceil(lockLeft/1000):["VERO",h("kbd",{key:"k"},"V")]),
-          h("button",{className:"pick-f"+cls("F"),disabled:show||lockLeft>0,"aria-pressed":exam?String(!!(a&&a.pick==="F")):undefined,onClick:()=>pick("F")},lockLeft?"FALSO · "+Math.ceil(lockLeft/1000):["FALSO",h("kbd",{key:"k"},"F")])),
-        lockLeft?h("p.note",null,"Find the verb, any “non”, and words like sempre, solo, mai before you answer."):null),
-        show?h("div.verdict",null,
-          stopNote&&stopNote.pos===pos?h(Banner,{tone:"info"},stopNote.text):null,
-          h("p",{className:"vhead2 "+(ok?"ok":"no")},h(Icon,{d:ok?ICON.check:ICON.cross,size:24}),ok?"Correct":"Wrong · the answer is "+vf(right)),
-          q?h("p.where",null,h("span.badge",null,B.chapters[q[0]].name),B.chapters[q[0]].subs[q[4]]):card&&card.topic?h("p.where",null,h("span.badge",null,card.topic)):null,
-          rule?h("p.rule",{dangerouslySetInnerHTML:{__html:rule}}):null,
-          !ok&&rel.length?h("div.vsect",null,h("h3",null,"A true statement on the same rule"),h(StatementRow,{q:B.q[rel[0]]}),
-            rel.length>1?(relMore?h(StatementRow,{q:B.q[rel[1]]}):h("button.btn.text",{type:"button",onClick:()=>setRelMore(true)},"1 more")):null):null,
-          notes.length?h("div.vsect",null,notes.map((r,i)=>h(NoteFold,{key:r.title,note:r,label:"Your note: ",sk,savePrefs}))):null,
-          !ok&&q?h("div.vsect",null,h("h3",{id:"howmiss"},"How did you miss it?"),h("div.tagchips",{role:"group","aria-labelledby":"howmiss"},
-            TAG_ORDER.map((t,j)=>h("button.chip",{key:t,type:"button","aria-pressed":String(tg===t),title:TAG_DESC[t],onClick:()=>setTagQ(q[5],t)},
-              t+" · "+TAG_SHORT[t],h("kbd",null,j+1))))):null):h("div.vwait",null,h("div.keys",null,h("kbd",null,"V")," true",h("br"),h("kbd",null,"F")," false",h("br"),h("kbd",null,"E")," English",h("br"),
-            exam?[h("kbd",{key:1},"← →")," move",h("br",{key:2})]:[h("kbd",{key:1},"Enter")," next",h("br",{key:2})],h("kbd",null,"Esc")," stop and save"))),
-      h("div.qnav",null,
-        exam?h("button.btn.ghost",{disabled:pos===0,onClick:()=>go(pos-1)},"‹ Back"):null,
-        exam?(last?null:h("button.btn.ghost",{onClick:()=>go(pos+1)},"Next ›")):
-          last?null:h("button.btn",{className:show?"":"ghost",onClick:next},show?["Next ›",h("kbd",{key:"k"},"Enter")]:"Skip"),
-        exam?h("button.btn",{className:nAns<queue.length?"ghost":"",onClick:end},"Finish"):
-          last?h("button.btn",{onClick:()=>{if(Date.now()>=nextAt.current)finish();}},"Finish"):null,
-        exam?h("button.mini",{style:{marginLeft:"auto"},onClick:quit},"Leave"):null));
+    const text=q?q[1]:card?card.question:null,img=q&&q[3]?bankImg(q[3]):card&&card.img?card.img:null;
+    const find=findMode?{picked,toggle:a?null:togglePick}:null;
+    const laneState=k=>{const r=ans[k]?(ans[k].pick===rightOf(k)?"ok":"no"):k<pos?"skip":"";return(k===pos?"cur ":"")+r;};
+    const hint=exam?[["V","true"],["F","false"],["E","English"],["← →","move"],["Esc","leave"]]:
+      [["V","true"],["F","false"],["E","English"]].concat(mp==="after"&&!readBlk?[["M","mark words"]]:[],[["Enter","next"],["Esc","stop and save"]]);
+    const row=[canMark?h("button.pill",{key:"mk",type:"button","aria-pressed":String(marksOn),onClick:toggleMarks},"Mark words"):null,
+      !exam&&!a?h("button.btn.text.skip",{key:"sk",type:"button",onClick:next},"Skip",h(Icon,{d:ICON["chevron-right"],size:16})):null];
+    body=h("div",{className:"qstage"+(exam?" exam":" prac")},
+      exam?h("div.qbar",null,
+        h("span",null,h("b",null,"Mock exam")," · "+nAns+" of "+queue.length+" answered"),
+        h("b",{className:"clock"+(left<120?" low":""),"aria-label":"time left "+mmss(left)},mmss(left))):
+      h(SessionBar,{label:blk.label,count:(pos-blkStart+1)+" of "+blkLen+(spec.blocks.length>1?" · block "+(cur.bi+1)+" of "+spec.blocks.length:""),errs,quit,
+        lane:h(LaneBar,{queue,pos,stateOf:laneState})}),
+      exam?h("div.qdots",null,queue.map((_,j)=>h("button",{key:j,className:(ans[j]?"done":"")+(j===pos?" cur":""),"aria-label":"Question "+(j+1)+(ans[j]?" answered":""),onClick:()=>go(j)},j+1))):null,
+      h("div",{className:"card qcard"+(exam?" exam":"")+(show?(ok?" ok":" no"):"")},
+        h("div.qread",null,
+          h("div.qhead",null,h("span.eyebrow",null,MODE_NAME[cur.mode]||""),
+            q&&!q[6]?h("span.badge.ver",{title:"This question was not found in the ministry list used at exams"},"not checked"):null),
+          h("div.qstmt",null,
+            storeFull?h(Banner,{tone:"warn"},"This device's storage is full: a reload now would lose this session."):null,
+            resume&&pos===startPos.current&&nAns?h(Banner,{tone:"info"},"Resumed · "+nAns+" of "+queue.length+" answered"):null,
+            readBlk?h("p.routine",null,"Find the verb · Is there a non? · Any sempre, solo, mai, tutti?"):null,
+            h(Fig,{src:img}),
+            text?h(MarkedText,{cls:"qtext",text,mode:mMode,shown:marksShown,find}):h("p.qtext",null,"This card was deleted."),
+            text?h(En,{qid:q?q[5]:card&&card.qid,hot:true,marks:marksShown,onOpen:exam?undefined:()=>addPeek(enPeeks),row}):null,
+            marksShown&&text?h(WordLine,{text,ch:q?q[0]:-1,B,after:show}):null),
+          h("div",{className:"abar"+(show?" answered":"")},
+            readBlk&&!a?h("p.locknote",null,lockLeft?"Read first. The buttons unlock in a moment.":"Tap the words you think are traps, then answer."):null,
+            text?h(Answers,{exam,a,right,show,locked:lockLeft>0,pick}):h("button.btn",{type:"button",onClick:next},"Skip"),
+            show?h("div.pnext",null,h("button.btn.big",{type:"button",onClick:next},last?"Finish":["Next",h(Icon,{key:"i",d:ICON["chevron-right"],size:18})])):null)),
+        exam?null:h("div.qlearn",null,show?h(Verdict,{key:pos,vref:verdictRef,B,q,qi:cur.qi,card,right,a,rule,prefs,savePrefs,marks:mMode==="on",
+          stopNote:stopNote&&stopNote.pos===pos?stopNote.text:null,cause,found:readBlk&&text?foundLine(picked,text):null,tagOrder,setTagQ,last,onNext:next}):null)),
+      h("p.hintline",{"aria-hidden":"true"},hint.map(([k,t],i)=>h(React.Fragment,{key:k},i?" · ":null,h("kbd",null,k),t))),
+      exam?h("div.qnav",null,
+        h("button.btn.ghost",{disabled:pos===0,onClick:()=>go(pos-1)},"‹ Back"),
+        last?null:h("button.btn.ghost",{onClick:()=>go(pos+1)},"Next ›"),
+        h("button.btn",{className:nAns<queue.length?"ghost":"",onClick:end},"Finish"),
+        h("button.mini",{style:{marginLeft:"auto"},onClick:quit},"Leave")):null);
   }
   return h("div",null,h("div",{ref:top,style:{scrollMarginTop:8}}),h("div.sr-only",{role:"status"},announce),body);
 }
@@ -2045,11 +2364,13 @@ function Debrief({B,m,spec,exam,done,prefs,setTag,steps,list,onNext,onRevise}){
       h("div.statline",null,
         h(Stat,{k:"Expected exam errors",v:m.E.toFixed(1),d:Math.abs(dE)>=0.2?done.E0.toFixed(1)+" → "+m.E.toFixed(1):null}),
         h(Stat,{k:"Reviews by tomorrow",v:dueTomorrow}),
-        exam?h(Stat,{k:"Changed answers",v:done.changed,d:done.changed?done.hurt+" went from right to wrong":"you kept every first answer"}):null)),
+        exam?h(Stat,{k:"Changed answers",v:done.changed,d:done.changed?done.hurt+" went from right to wrong":"you kept every first answer"}):null,
+        done.enN&&(prefs.en||"tap")!=="always"?h(Stat,{k:"English opened on",v:done.enN+" of "+done.counted.length}):null,
+        done.markN?h(Stat,{k:"Word marks used on",v:done.markN+" of "+done.counted.length}):null)),
     h("div.droute",null,h(Route,{steps,hot:true})),
     nw?h("div.derr",null,h("h3",null,"Your "+nw+" error"+(nw===1?"":"s")),
       done.wrong.map(r=>{const tg=r.q?tags[r.q[5]]:null;
-        return h(StatementRow,{key:r.k,q:r.q,card:r.card,
+        return h(StatementRow,{key:r.k,q:r.q,card:r.card,marks:marksPref(prefs)!=="off",
           sub:[(r.a?"You said "+vf(r.a.pick):"Not answered")+" · it is ",h("b",{key:"b"},vf(r.right)),
             r.a&&r.a.first!==r.a.pick&&r.a.first===r.right?" · your first answer was right":""]},
           r.q?h("div.tagchips",{role:"group","aria-label":"How did you miss it?"},TAG_ORDER.map(t=>h("button.chip",{key:t,type:"button","aria-pressed":String(tg===t),title:TAG_DESC[t],onClick:()=>setTag(r.q[5],t)},t+" · "+TAG_SHORT[t]))):null);})):
@@ -2243,11 +2564,12 @@ function Mistakes({B,m,start,openRev,saveCard,say}){
   });
   const list=Object.values(groups).map(g=>Object.assign(g,{score:g.w*g.items.reduce((a,it)=>a+(it.closed?0:it.risk),0)})).sort((a,b)=>b.score-a.score);
   const tagCount={};m.M.items.forEach(it=>(it.tags.length?it.tags:["?"]).forEach(t=>{tagCount[t]=(tagCount[t]||0)+1;}));
+  const mk=marksPref(m.prefs)!=="off";
   const row=it=>{const q=it.qi>=0?B.q[it.qi]:null,c=it.cards&&it.cards[0];
     const pick=!q&&c&&c.cand&&c.cand.length;
     return h("div",{key:(q?q[5]:c.id),className:"mrow"+(it.closed?" closed":"")},
-      (q&&q[3])?h("img",{src:bankImg(q[3]),alt:""}):(c&&c.img?h("img",{src:c.img,alt:""}):null),
-      h("div",null,h("p",null,q?q[1]:c.question,h(En,{qid:q?q[5]:c&&c.qid})),
+      (q&&q[3])?h(Fig,{src:bankImg(q[3]),thumb:true}):(c&&c.img?h(Fig,{src:c.img,thumb:true}):null),
+      h("div",null,h("p",{lang:"it"},mk?markText(q?q[1]:c.question,"on",true,"it"):(q?q[1]:c.question),h(En,{qid:q?q[5]:c&&c.qid,marks:mk})),
         h("span.sub",null,"it is "+(q?vf(q[2]):vf(c.answer))+" · "+it.source+" · wrong "+it.times+"×"+(it.tags.length?" · "+it.tags.join(","):"")+
           " · "+(it.closed?"closed":it.check?"to check once":it.streak?it.streak+" right since":"open")+(it.closed||it.check?"":" · next "+(it.due<=m.today?"today":fmtDate(it.due)))),
         h("span.risk",{style:{background:it.closed?"var(--line-2)":it.risk>0.5?"var(--rosso)":it.risk>0.25?"var(--giallo)":"var(--verde)"}}),
@@ -2312,6 +2634,10 @@ function CoachProgress({B,m,prefs,savePrefs}){
         h("label",null,h("span.k",null,"Exam date (booked or target)"),h("input",{type:"date",value:exam,onChange:e=>setExam(e.target.value)})),
         h("label",null,h("span.k",null,"Revision suggestions"),
           h("button.chip",{"aria-pressed":String(prefs.revise!==false),onClick:()=>savePrefs({revise:prefs.revise===false})},prefs.revise===false?"Off":"On")),
+        h("div.krow.full",{role:"group","aria-label":"Reading marks"},h("span.k",null,"Reading marks"),
+          h("span",{style:{display:"flex",gap:6,flexWrap:"wrap"}},[["after","After I answer"],["always","Always (training wheels)"],["off","Off"]].map(([v,t])=>
+            h("button.chip",{key:v,type:"button","aria-pressed":String(marksPref(prefs)===v),onClick:()=>savePrefs({marks:v})},t))),
+          h("span.note",{style:{display:"block",marginTop:6}},"The exam has no marks.")),
         h("div.krow",{role:"group","aria-label":"English meaning"},h("span.k",null,"English meaning"),
           h("span",{style:{display:"flex",gap:6}},[["tap","On tap"],["always","Always"],["off","Off"]].map(([v,t])=>
             h("button.chip",{key:v,type:"button","aria-pressed":String((prefs.en||"tap")===v),onClick:()=>savePrefs({en:v})},t)))),
