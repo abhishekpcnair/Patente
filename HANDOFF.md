@@ -119,3 +119,8 @@ Open decisions: go for step 0; go for step 1; word help only after the answer pl
 - Notes were picked by chapter, so a "divieto di sosta" question showed the whole sign-shape table (delineatori, senso unico).
 - `notesFor(ch, subNames)` keeps notes whose title, or at least 2 body words, match the subtopic; other notes of the chapter fold under "Other notes for <chapter>". In a question only matching notes show ("Your note on <subtopic>").
 - `noteHtml` drops lines that quote an old mock question about a picture (not shown here) and turns "→ E11:" into "Past mock:".
+
+## Redesign (2026-12-19, design by Fable, reviewed by a front-end engineer and an HCI/motion expert)
+- Spec: final SPEC.md with a "Decisions from review" table (kept in the session scratchpad, not in the repo). Built in four releases.
+- **Release 1**: larger type scale on `--fz` (body 17 px, statement 29 px, nothing under 14 px) with a Text size setting (Normal/Large/XL, pref `textSize`, "Aa" button); new tokens; Today as a day header plus a `Route` of three stops; `Debrief` replaces the end screen; verdict order with one true statement, notes as folds with "does not fit", tags on keys 1–5, 600/250 ms Next guard. New prefs `textSize`, `noteHide`, `seen`, `marks`, `enMock` with defaults. `notesFor` matches on the note title only. Check: `node tools/guidecheck.js patente-web.html bank/quiz.json bank/notes.json`.
+- Screenshots: Windows loopback was broken, so headless Chromium runs in WSL against a copy of the data (scratch `runshots.sh`, `shot.js`).
