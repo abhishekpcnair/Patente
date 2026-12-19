@@ -114,3 +114,8 @@ Open decisions: go for step 0; go for step 1; word help only after the answer pl
   3. **Stop for today** once the budget is reached ("Study 10 more minutes anyway" stays as a ghost button).
 - Enter runs the step marked now. The end screen keeps "practise this session's errors again" folded below.
 - Checked with a Node render of Today and `endSteps` on a copy of the live data (scratch `guidetest.js`); modeltest 34/34. Not checked in a browser: loopback TCP timed out on the PC that day.
+
+## Rule notes match the topic (2026-12-19)
+- Notes were picked by chapter, so a "divieto di sosta" question showed the whole sign-shape table (delineatori, senso unico).
+- `notesFor(ch, subNames)` keeps notes whose title, or at least 2 body words, match the subtopic; other notes of the chapter fold under "Other notes for <chapter>". In a question only matching notes show ("Your note on <subtopic>").
+- `noteHtml` drops lines that quote an old mock question about a picture (not shown here) and turns "→ E11:" into "Past mock:".
