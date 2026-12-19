@@ -5,7 +5,7 @@ const js=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')
 const start=js.indexOf('/* ============ Coach:'),end=js.indexOf('/* ============ Coach screens');
 const pre=js.slice(js.indexOf('function shuffle'),js.indexOf('function matchFilter'))+js.slice(js.indexOf('const MONTHS'),js.indexOf('function fmtDay'))+
   'const isChapter=t=>/^CH[-_ ]/i.test(t.id||"");const examTests=ts=>ts.filter(t=>!isChapter(t));';
-const ctx={};new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{examDraw,DOUBLE,indexBank,buildModel,passChance,todayPlan,revisionSuggestions,lday,addDays,EXAM_N});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
+const ctx={};new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{examDraw,DOUBLE,indexBank,buildModel,passChance,todayPlan,revisionSuggestions,lday,addDays,EXAM_N,scoredTests,timeLeft});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
 const B=ctx.indexBank(JSON.parse(fs.readFileSync(bankPath,'utf8')),{words:[]});
 let fails=0;const check=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(info!==undefined?'  ('+info+')':''));if(!ok)fails++;};
 const flat=p=>B.chapters.map(()=>p);
@@ -97,4 +97,32 @@ check('revision off: no suggestions',ctx.revisionSuggestions(B,ctx.buildModel(B,
  const bdoc=sdoc.concat([{day:ctx.lday(now-5*3600e3),sessions:{b1:{id:'b1',activeMs:36e5}},events:bl}]);
  const m2=ctx.buildModel(B,bdoc,[],[],[],prefs),pl=ctx.todayPlan(B,m2),sb=pl.blocks.find(b=>b.id==='sida');
  check('after the baseline: SIDA checks come 8 a session',m2.R.raw>=120&&sb&&sb.items.length>0&&sb.items.length<=8,sb?sb.items.length+' in plan of '+pl.N:'none');}
+// release 3: a mock where English was opened ("aided") is practice: not in the last 3, not in M4 / M5, still a mock for the gap
+{const d=k=>ctx.addDays(ctx.lday(),-k);
+ const five=[1,2,3,4,5].map(i=>({id:'MOCK-'+i,date:d(12-2*i),errors:1,order:i,secs:900}));
+ const aided={id:'MOCK-6',date:d(1),errors:8,order:6,secs:900,aided:true};
+ const plain=Object.assign({},aided,{aided:undefined});delete plain.aided;
+ check('scoredTests leaves out aided mocks',ctx.scoredTests(five.concat([aided])).length===5&&ctx.scoredTests(five.concat([plain])).length===6);
+ const base2=[];B.chapters.forEach((c,ci)=>B.byCh[ci].slice(0,6).forEach(qi=>base2.push(mkEv(qi,1,2))));
+ const ma=ctx.buildModel(B,doc(base2),[],[],five.concat([aided]),prefs),mp=ctx.buildModel(B,doc(base2),[],[],five.concat([plain]),prefs);
+ check('an aided 8-error mock does not undo M4 Mock form',ma.miles[4].done,ma.miles[4].detail);
+ check('the same mock without English does',!mp.miles[4].done,mp.miles[4].detail);
+ check('M5 reads the last 3 scored mocks only',ma.miles[5].detail===ctx.buildModel(B,doc(base2),[],[],five,prefs).miles[5].detail,ma.miles[5].detail);
+ check('an aided mock yesterday still counts as a mock for the gap (no mock planned)',!ctx.todayPlan(B,ma).blocks.some(b=>b.exam));
+ // the road to the exam (shell) is drawn from m.miles: six stops, the labels and the current fill come from it
+ const scr=js.slice(js.indexOf('const MILE_SHORT'),js.indexOf('/* what a milestone takes'));
+ const cm=js.slice(js.indexOf('const currentMile='),js.indexOf(';',js.indexOf('const currentMile='))+1);
+ const el=(tag,props,...kids)=>({tag,props:props||{},kids});
+ const R={};new Function('R','h','Icon','ICON','React','B',pre+js.slice(start,end)+scr+';Object.assign(R,{ExamRoad,mileChecks,MILE_SHORT});')(R,el,{},{check:'c',dot:'d'},{Fragment:'f'},B);
+ const walk=(n,out)=>{if(!n||typeof n!=='object')return out;if(Array.isArray(n)){n.forEach(x=>walk(x,out));return out;}if(n.tag)out.push(n);(n.kids||[]).forEach(k=>walk(k,out));return out;};
+ const mm=ctx.buildModel(B,doc(base),[],[],[],prefs),road=walk(R.ExamRoad({m:mm,onOpen:()=>{}}),[]);
+ const btns=road.filter(n=>n.tag==='button.erbtn'),stops=road.filter(n=>n.tag==='li');
+ check('the road has one stop per milestone in m.miles',btns.length===mm.miles.length&&mm.miles.every((x,i)=>btns[i].props['aria-label'].indexOf(x.id+' '+x.name)===0),btns.map(b=>b.props.title).join(' | '));
+ const ci=mm.miles.findIndex(x=>!x.done),fills=road.filter(n=>n.tag==='span.erseg').map(n=>n.kids[0].props.style.width);
+ check('stops before the current one are full, the current one shows its progress',fills.slice(0,ci).every(w=>w==='100%')&&fills[ci]===Math.round(100*mm.miles[ci].progress)+'%'&&stops[ci].props['aria-current']==='step',fills.join(' '));
+ const mm2=Object.assign({},mm,{miles:mm.miles.map((x,i)=>i<3?Object.assign({},x,{done:true,progress:1}):x)});
+ const cur2=walk(R.ExamRoad({m:mm2,onOpen:()=>{}}),[]).filter(n=>n.tag==='li').findIndex(n=>n.props['aria-current']==='step');
+ check('change m.miles and the road follows',cur2===mm2.miles.findIndex(x=>!x.done)&&cur2!==ci,'current stop '+cur2);
+ check('every milestone has its conditions with your numbers',mm.miles.every(x=>R.mileChecks(B,mm,x.id).length>0&&R.MILE_SHORT[x.id]));
+ check('the M4 conditions read scored mocks only',R.mileChecks(B,ma,'M4')[0].v==='5 of 5'&&R.mileChecks(B,ma,'M4')[2].ok);}
 process.exit(fails?1:0);
