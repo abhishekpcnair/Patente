@@ -271,6 +271,17 @@ input[type=number]{width:5.5em;font-variant-numeric:tabular-nums}
 .next .nav-row{margin-top:14px}
 .next kbd,.answers kbd,.keys kbd{font:600 10.5px var(--ui);border:1px solid currentColor;border-radius:3px;padding:0 4px;opacity:.6;margin-left:7px}
 .focus{display:grid;gap:10px}
+ol.gsteps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0}
+ol.gsteps li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+ol.gsteps li:first-child{border-top:0}
+ol.gsteps .gnum{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--ui);border:2px solid var(--line-2);color:var(--ink-3)}
+ol.gsteps li.now .gnum{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+ol.gsteps li.done .gnum{background:var(--verde-w);border-color:var(--verde);color:var(--verde)}
+ol.gsteps li b{font-size:16px}
+ol.gsteps li.now b{font-size:19px}
+ol.gsteps li.next b,ol.gsteps li.done b{color:var(--ink-2);font-weight:600}
+ol.gsteps li.done .sub,ol.gsteps li.next .sub{color:var(--ink-3)}
+ol.gsteps .nav-row{margin-top:10px}
 .fcard{background:var(--panel);border:1px solid var(--line);padding:13px 15px}
 .fhead{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
 .fhead b{font-size:15px}
@@ -811,7 +822,7 @@ function App(){
   const inCoach=view!=="deck";
   let main;
   const sessEl=!coach&&session?h("section",{key:"s",hidden:!sessOpen||!!rev},h(Session,{key:session.key,B:bank,m,spec:session,resume:session.resume,cards,saveCard,saveTest,savePrefs,prefs,say,
-    onSaved:()=>reloadLog(),onEnd:()=>{setSession(null);setSessOpen(true);setRound(r=>r+1);top();},
+    plan,sugg,onSaved:()=>reloadLog(),onEnd:()=>{setSession(null);setSessOpen(true);setRound(r=>r+1);top();},
     onNext:spec=>{setRev(null);setLive(null);setSessOpen(true);setSession(Object.assign({key:Date.now()},spec));top();},
     onRevise:t=>{setSession(null);setSessOpen(true);openRev(t);}})):null;
   const backBar=session&&(!sessOpen||rev)?h("button.backbar",{onClick:()=>{setRev(null);setSessOpen(true);setView(v=>v==="deck"?"today":v);top();}},
@@ -1559,7 +1570,8 @@ function saveLeftover(B,live,cards){   // an unfinished session: its answers cou
     mode:spec.mode,title:(spec.title||"Session")+" (unfinished)",unfinished:1},events});
 }
 
-function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,onEnd,onSaved,onNext,onRevise}){
+function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,onEnd,onSaved,onNext,onRevise,plan,sugg}){
+  const [skipRev,setSkipRev]=useState(false);
   const queue=useMemo(()=>specQueue(spec),[spec]);
   const exam=!!spec.exam,R0=resume||{};
   const [pos,setPos]=useState(Math.min(R0.pos||0,Math.max(0,queue.length-1)));
@@ -1681,9 +1693,12 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
         h("div.k",null,exam?done.name:spec.title),
         h("div.big",null,done.wrong.length,h("small",null,exam?" errors · "+(pass?"PASS":"FAIL")+" (limit "+EXAM_MAX+")":" wrong of "+done.counted.length)),
         h("div.d",null,exam?mmss(done.secs)+" used of 20:00":done.mins+" min",done.saving?" · saving…":done.sent?" · saved":" · kept on this device")),
-      (()=>{if(!done.wrong.length||!onNext)return null;
-        const gs=focusGroups(B,done.wrong.filter(r=>r.q).map(r=>({qi:B.byQid[r.q[5]],w:1})));
-        return gs.length?h("div.sect",null,h("h2",null,"Focus next"),h(FocusAreas,{B,m,groups:gs,onStart:onNext,onRevise,primary:true,unit:"error"})):null;})(),
+      (()=>{if(!onNext)return null;
+        const list=done.wrong.filter(r=>r.q).map(r=>({qi:B.byQid[r.q[5]],w:1})).filter(x=>x.qi!==undefined);
+        const steps=endSteps(B,m,plan,sugg,list,{skipRev,saving:done.saving,revise:onRevise,skip:()=>setSkipRev(true),next:onNext,back:()=>onEnd(done)});
+        const gs=focusGroups(B,list);
+        return h("div",null,h(Guide,{head:"What to do now",steps,hot:true}),
+          gs.length?h("details.sect.extra",null,h("summary",null,"Optional: practise this session's errors again"),h(FocusAreas,{B,m,groups:gs,onStart:onNext,onRevise,primary:false,unit:"error"})):null);})(),
       h("div.grid2",null,
         h("div.tile",null,h("div.k",null,"Expected exam errors"),h("div.v",null,done.E0.toFixed(1)+" → "+m.E.toFixed(1)),
           h("div.d",null,"pass chance now "+pct(m.pass))),
@@ -1696,7 +1711,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
               (r.a&&r.a.first!==r.a.pick&&r.a.first===r.right?" · your first answer was right":""))),
               r.q?h("div.tagrow",null,["K","C","L","R","D"].map(t=>h("button.chip",{key:t,"aria-pressed":String(tg===t),title:TAG_DESC[t],onClick:()=>setTag(r,t)},t+" · "+TAG_SHORT[t]))):null));})):
         h("div.empty",null,h("strong",null,"No errors")),
-      h("div.qnav",null,h("button",{className:done.wrong.length&&onNext?"btn ghost":"btn",onClick:()=>onEnd(done)},"Back to Today")));
+      onNext?null:h("div.qnav",null,h("button.btn",{onClick:()=>onEnd(done)},"Back to Today")));
   }else if(!cur){body=h("div.empty",null,h("strong",null,"Nothing to answer"),h("div.nav-row",{style:{justifyContent:"center"}},h("button.btn",{onClick:()=>{liveClear();onEnd(null);}},"Back")));}
   else if(needRev){
     body=h(Revision,{B,m,target:Object.assign({why:blk.why},blk.revise),doneLabel:"Start practice",skipLabel:"Skip, test me cold",
@@ -1746,6 +1761,57 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
         exam?h("button.mini",{style:{marginLeft:"auto"},onClick:quit},"Leave"):null));
   }
   return h("div",null,h("div",{ref:top,style:{scrollMarginTop:8}}),body);
+}
+/* ---- coach guide: revise or not, what comes next, when to stop ---- */
+function reviseVerdict(B,m,list,sugg,whose){
+  const pr=m.prefs;
+  if(pr.revise===false)return{need:false,title:"Revision is switched off",detail:"turn it on again in Progress › Settings"};
+  const g=focusGroups(B,list).find(x=>x.n>=2);
+  if(g){const subs=g.subList.slice(0,3).map(s=>B.chapters[g.ch].subs[s]).join(", ");
+    if(revisedRecently(pr,"ch:"+g.ch,m.today,1))return{need:false,title:"Revised "+g.name,detail:"done today · "+subs};
+    return{need:true,target:{kind:"errors",ch:g.ch,subs:g.subList.slice(0,3),name:g.name},title:"Revise "+g.name+" first",
+      detail:g.n+" of "+whose+" are here ("+subs+"). Read the rules and your mistakes, about 5 minutes, before more questions: otherwise the same error comes back."};}
+  const s=(sugg||[]).find(x=>x.kind==="errors");
+  if(s)return{need:true,target:s,title:"Revise "+s.name+" first",detail:s.why+". Read the rules, about 5 minutes, before more questions."};
+  if(!list.length)return{need:false,title:"No revision needed",detail:"no errors to look back at"+(whose.indexOf("session")>-1?" in this session":" today")};
+  return{need:false,title:"No revision needed now",detail:"your "+list.length+" error"+(list.length>1?"s are spread over different chapters":" is a single one")+": the rule and the true statements shown after each answer cover "+(list.length>1?"them":"it")+"."};
+}
+const fitBlocks=(blocks,n)=>{const out=[];let room=n;for(const b of blocks){if(room<=0)break;const it=b.items.slice(0,room);room-=it.length;out.push(Object.assign({},b,{items:it}));}return out;};
+function guideCtx(m,plan){   // today's minutes against the budget; the next round cut to the time that is left
+  const mins=Math.round((m.dayMs[m.today]||0)/60000),budget=plan?plan.budget:25;
+  const all=plan?plan.blocks.filter(b=>!b.exam):[],mock=plan?plan.blocks.find(b=>b.exam):null;
+  const cut=x=>fitBlocks(all,Math.max(10,Math.round(x*60/m.secs)));
+  const rest=cut(Math.max(5,budget-mins)),more=cut(10);
+  const tomorrow=m.open.filter(it=>it.due<=addDays(m.today,1)).length;
+  const base=!m.miles[0].done?"Baseline "+Math.min(120,m.R.raw)+" of 120 answers: it maps every chapter so the plan knows your weak spots. After it, sessions switch to your weak topics and timed mocks.":"";
+  const nq=rest.reduce((a,b)=>a+b.items.length,0);
+  return{mins,budget,done:mins>=budget,rest,more,mock,tomorrow,base,nq,rmins:Math.max(1,Math.round(nq*m.secs/60)),
+    stop:{title:"Stop for today",detail:"come back tomorrow for a new plan"+(tomorrow?", starting with the mistakes due for review":"")+". Short daily sessions stick better than one long one."}};
+}
+function endSteps(B,m,plan,sugg,list,a){   // the end of a session: revise or not, another round or stop
+  const gc=guideCtx(m,plan);
+  const rv=reviseVerdict(B,m,list,list.length?sugg:[],"this session's errors"),revNow=rv.need&&!a.skipRev;
+  const steps=[rv.need?{state:a.skipRev?"done":"now",title:a.skipRev?"Revision skipped":rv.title,detail:a.skipRev?rv.target.name+" stays in Suggested revision on Today":rv.detail,
+      btns:[{label:"Revise "+rv.target.name,run:()=>a.revise(rv.target)},{label:"Skip, keep practising",ghost:true,run:a.skip}]}:
+    {state:"done",title:rv.title,detail:rv.detail}];
+  if(gc.done)steps.push({state:"done",title:"Today's "+gc.budget+" minutes are done",detail:gc.mins+" min of practice today"},
+    {state:revNow?"next":"now",title:gc.stop.title,detail:gc.stop.detail,btns:[{label:"Back to Today",run:a.back}]});
+  else steps.push({state:revNow?"next":"now",title:gc.rest.length?"Next round: "+gc.rest[0].label.toLowerCase():"Back to Today",
+      detail:(gc.rest.length?gc.nq+" questions, about "+gc.rmins+" min · ":"")+gc.mins+" of "+gc.budget+" min done today"+(gc.base?" · "+gc.base:""),
+      btns:gc.rest.length&&!a.saving?[{label:"Start next round",run:()=>a.next({title:"Today",mode:"t",blocks:gc.rest})},{label:"Back to Today",ghost:true,run:a.back}]:[{label:"Back to Today",run:a.back}]},
+    {state:"next",title:"Then stop for today",detail:"after about "+Math.max(5,gc.budget-gc.mins)+" more minutes · "+gc.stop.detail});
+  return steps;
+}
+function Guide({head,steps,hot}){
+  const now=steps.find(s=>s.state==="now"),prim=now&&now.btns&&now.btns[0]&&!now.btns[0].ghost?now.btns[0]:null;
+  useEffect(()=>{if(!hot||!prim)return;
+    const f=e=>{if(e.key!=="Enter"||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&t!==document.body&&t.tagName!=="SECTION"&&t.tagName!=="MAIN"&&t.tagName!=="DIV")return;e.preventDefault();prim.run();};
+    window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f);});
+  return h("div.next.guide",null,h("div.k",null,head),
+    h("ol.gsteps",null,steps.map((s,i)=>h("li",{key:i,className:s.state},
+      h("span.gnum",{"aria-hidden":"true"},s.state==="done"?"✓":i+1),
+      h("div",null,h("b",null,s.title),s.detail?h("p.sub",null,s.detail):null,
+        s.state==="now"&&s.btns&&s.btns.length?h("div.nav-row",null,s.btns.map((b,j)=>h("button",{key:j,className:b.ghost?"btn ghost":"btn big",onClick:b.run},b.label,b===prim?h("kbd",null,"Enter"):null))):null)))));
 }
 /* ---- focus areas: where the errors cluster, weighted by the questions each chapter gives in an exam ---- */
 function focusGroups(B,list){   // list: [{qi,w}]
@@ -1798,31 +1864,34 @@ function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress,live,
   const tomorrow=m.open.filter(it=>it.due<=addDays(m.today,1)).length;
   const fo=useMemo(()=>recentFocus(B,m),[m]);   // eslint-disable-line
   const [more,setMore]=useState(false);
-  const go=live&&!liveExpired?resumeLive:rest.length?()=>startPlan():mock?()=>startPlan("mock"):null;
-  useEffect(()=>{if(!active||!go)return;
-    const f=e=>{if(e.key!=="Enter"||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&t!==document.body&&t.tagName!=="SECTION"&&t.tagName!=="MAIN")return;e.preventDefault();go();};
-    window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f);});
-  const next=live?h("div.next",null,
-      h("div.k",null,live.spec.exam?"Unfinished mock":"Unfinished session"),
-      h("h2",null,liveN+" answered so far"),
-      h("p.sub",null,"started "+fmtDate(lday(live.start))+" at "+new Date(live.start).toTimeString().slice(0,5)+(liveExpired?" · its 20 minutes are over":"")),
-      h("div.nav-row",null,liveExpired?null:h("button.btn.big",{onClick:resumeLive},"Resume",h("kbd",null,"Enter")),
-        h("button.btn.ghost",{onClick:endLive},live.spec.exam?"Keep the answers, drop the mock":"End it and save"))):
-    h("div.next",null,
-      h("div.k",null,doneToday?"Done for today · "+todayMins+" min":"Today · about "+plan.mins+" min"+(todayMins?" · "+todayMins+" min done":"")),
-      h("h2",null,rest.length?(doneToday?"Study more":"First: "+rest[0].label.toLowerCase()):mock?"A timed mock":"Nothing planned"),
-      h("p.sub",null,doneToday?"Tomorrow: "+(tomorrow>Math.floor(plan.N*0.4)?"about "+Math.floor(plan.N*0.4)+" of your "+tomorrow+" due reviews":tomorrow+" review"+(tomorrow===1?"":"s"))+".":
-        rest.length?rest.length+" step"+(rest.length===1?"":"s")+", "+rest.reduce((a,b)=>a+b.items.length,0)+" questions"+(mock?" · a timed mock is due too":""):""),
-      h("div.nav-row",null,
-        rest.length?h("button.btn.big",{onClick:()=>startPlan()},doneToday?"Study more":"Start",h("kbd",null,"Enter")):null,
-        mock?h("button",{className:rest.length?"btn ghost":"btn big",onClick:()=>startPlan("mock")},"Timed mock · 20 min"):null));
+  const [skipRev,setSkipRev]=useState(false);
+  const errsToday=useMemo(()=>{const out=[];for(const e of m.ev)if(!e[1]&&e[4]!=="sd"&&lday(e[5])===m.today){const qi=B.byQid[e[0]];if(qi!==undefined)out.push({qi,w:1});}return out;},[m]);   // eslint-disable-line
+  const gc=guideCtx(m,plan);
+  const rv=reviseVerdict(B,m,errsToday,sugg,"today's errors");
+  const revNow=rv.need&&!skipRev;
+  const steps=[];
+  steps.push(rv.need?{state:skipRev?"done":"now",title:skipRev?"Revision skipped":rv.title,detail:skipRev?rv.target.name+" stays in Suggested revision":rv.detail,
+      btns:[{label:"Revise "+rv.target.name,run:()=>openRev(rv.target)},{label:"Skip, keep practising",ghost:true,run:()=>setSkipRev(true)}]}:
+    {state:"done",title:rv.title,detail:rv.detail});
+  if(live)steps.push({state:revNow?"next":"now",title:live.spec.exam?"Finish your unfinished mock":"Finish your unfinished session",
+    detail:liveN+" answered so far · started "+fmtDate(lday(live.start))+" at "+new Date(live.start).toTimeString().slice(0,5)+(liveExpired?" · its 20 minutes are over":""),
+    btns:[liveExpired?null:{label:"Resume",run:resumeLive},{label:live.spec.exam?"Keep the answers, drop the mock":"End it and save",ghost:true,run:endLive}].filter(Boolean)});
+  else if(gc.done)steps.push({state:"done",title:"Today's "+gc.budget+" minutes are done",detail:gc.mins+" min of practice today"});
+  else if(gc.rest.length||mock)steps.push({state:revNow?"next":"now",
+    title:gc.rest.length?(gc.mins?"Next round: ":"Practise: ")+gc.rest[0].label.toLowerCase()+(gc.rest.length>1?" and "+(gc.rest.length-1)+" more step"+(gc.rest.length>2?"s":""):""):"A timed mock",
+    detail:(gc.rest.length?gc.nq+" questions, about "+gc.rmins+" min":"30 questions in 20 minutes")+(gc.mins?" · "+gc.mins+" of "+gc.budget+" min done today":"")+(gc.base?" · "+gc.base:""),
+    btns:[gc.rest.length?{label:gc.mins?"Start next round":"Start",run:()=>start({title:"Today",mode:"t",blocks:gc.rest})}:null,mock?{label:"Timed mock · 20 min",ghost:!!gc.rest.length,run:()=>startPlan("mock")}:null].filter(Boolean)});
+  steps.push(gc.done&&!live?{state:"now",title:gc.stop.title,detail:gc.stop.detail,
+      btns:rest.length?[{label:"Study 10 more minutes anyway",ghost:true,run:()=>start({title:"Today",mode:"t",blocks:gc.more})}]:null}:
+    {state:"next",title:"Then stop for today",detail:"after about "+Math.max(5,gc.budget-gc.mins)+" more minutes · "+gc.stop.detail});
+  const next=h(Guide,{head:gc.done?"Done for today · "+gc.mins+" min":"What to do now · "+(gc.mins?gc.mins+" of "+gc.budget+" min today":"about "+gc.budget+" min today"),steps,hot:active});
   const shownSugg=more?sugg:sugg.slice(0,2);
   return h("div.today",null,
     h("div.tleft",null,
       next,
       fo.groups.length?h("div.sect",null,h("h2",null,"Focus areas · from "+fo.from),
         h(FocusAreas,{B,m,groups:fo.groups,onStart:start,onRevise:openRev,primary:false,unit:fo.from.indexOf("errors")>-1?"error":"open mistake"})):null,
-      h("div.sect",null,h("h2",null,"Today's steps"),
+      h("div.sect",null,h("h2",null,"Inside the next round"),
         plan.blocks.length?h("ol.route",null,plan.blocks.map(b=>h("li",{key:b.id,className:b.exam?"exam":""},
           h("div.bhead",null,h("b",null,b.label),h("span.bcount",null,b.exam?"30 questions · 20 min":b.items.length+" questions")),
           b.why?h("details.why",null,h("summary",null,"why"),h("p",null,b.why)):null))):
