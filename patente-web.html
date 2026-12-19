@@ -1,7 +1,7 @@
 <title>Patente Revenge Round</title>
-<script>/* theme and text size before the first paint, so a dark or large-text user sees no flash */
-try{var de=document.documentElement,th=localStorage.getItem("patente-theme"),tx=localStorage.getItem("patente-text");
-  if(th)de.setAttribute("data-theme",th);if(tx&&tx!=="normal")de.setAttribute("data-text",tx);}catch(e){}</script>
+<script>/* theme, text size and motion before the first paint, so a dark or large-text user sees no flash */
+try{var de=document.documentElement,th=localStorage.getItem("patente-theme"),tx=localStorage.getItem("patente-text"),mo=localStorage.getItem("patente-motion");
+  if(th)de.setAttribute("data-theme",th);if(tx&&tx!=="normal")de.setAttribute("data-text",tx);if(mo==="reduced")de.setAttribute("data-motion","reduced");}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <style>
@@ -943,11 +943,114 @@ dialog.qsheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%
 .actionbar{bottom:var(--tabbar-h)}
 @media (max-width:999px){.abar{bottom:var(--tabbar-h)}}
 html.qfocus{scroll-padding-bottom:88px}
+/* ---- release 4: motion (6.2 rows 3-27). Every state is complete without it; reduced motion (system or app) turns it off ---- */
+@keyframes fade-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes q-in{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+@keyframes q-in-back{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes vt-out{to{opacity:0}}
+@keyframes sheet-in{from{transform:translateX(100%)}to{transform:none}}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes drop-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+/* 4, 21: view transitions (vt()): main cross-fades on a tab change or a revision; list rows morph on a filter, grouping or sort change */
+main{view-transition-name:main}
+::view-transition-old(root){animation:none;opacity:0}
+::view-transition-new(root){animation:none}
+::view-transition-old(main){animation:120ms cubic-bezier(.4,0,1,1) both vt-out}
+::view-transition-new(main){animation:200ms cubic-bezier(.2,.8,.2,1) 80ms both fade-up}
+::view-transition-group(main){animation-duration:320ms;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+::view-transition-group(.row){animation-duration:320ms;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+html.vtl .vrow{view-transition-name:var(--vtn);view-transition-class:row}   /* row names only while a list change runs */
+/* 4b, 5: a session starts or ends; content replaces the skeleton */
+.enter{animation:fade-up var(--t-2) var(--e-out) both}
+.loaded{animation:fade-in var(--t-2) var(--e-out) both}
+/* 3: tab indicator; the phone bottom bar changes colour only */
+nav.tabs button{transition:color var(--t-1) linear,background-color var(--t-1) linear}
+nav.tabs button::after{content:"";position:absolute;left:var(--s-3);right:var(--s-3);bottom:-12px;height:3px;border-radius:2px;background:var(--rosso);
+  transform:scaleX(0);transition:transform var(--t-2) var(--e-inout)}
+nav.tabs button[aria-selected="true"]::after{transform:scaleX(1)}
+@media (max-width:719px){nav.tabs button::after{left:28%;right:28%;top:0;bottom:auto;transition:none}}
+/* 6: the next statement */
+.qstmt.qin{animation:q-in 180ms var(--e-out) both}
+.qstmt.qin.back{animation-name:q-in-back}
+/* 7, 12, 14: answer buttons; the icon of the pick fades in; the reading-block unlock takes --t-2 */
+.answers button{transition:background-color var(--t-1) linear,border-color var(--t-1) linear,color var(--t-1) linear,opacity var(--t-1) linear}
+.answers.rb button{transition-duration:var(--t-2)}
+.answers button.was-ok .alab svg,.answers button.was-no .alab svg{animation:fade-in var(--t-1) linear both}
+/* 8, 9: the verdict, children 40 ms apart (at most 3 steps); below 1000 px opacity only, no height animation */
+.verdict.v2.vin>*{animation:fade-up var(--t-2) var(--e-out) both}
+.verdict.v2.vin>:nth-child(2){animation-delay:40ms} .verdict.v2.vin>:nth-child(3){animation-delay:80ms} .verdict.v2.vin>:nth-child(n+4){animation-delay:120ms}
+@media (max-width:999px){.verdict.v2.vin>*{animation-name:fade-in}}
+.verdict.v2.vin .vhead2 .ico path{stroke-dasharray:1;animation:draw 240ms var(--e-out) 60ms both}
+/* 10: reading marks (the delay per mark is inline, 30 ms apart, at most 5) */
+.mk{transition:background-size 260ms var(--e-out),text-decoration-color 260ms var(--e-out),color 260ms var(--e-out)}
+/* 11, 22: folds (word line, English, accordions): grid rows 0fr <-> 1fr and opacity */
+.fold{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows var(--t-2) var(--e-out),opacity var(--t-2) var(--e-out)}
+.fold.open{grid-template-rows:1fr;opacity:1}
+.fold>*{overflow:hidden;min-height:0;padding:4px;margin:-4px}   /* 4 px of room for focus rings, net zero */
+.fold.en:not(.open){transition:grid-template-rows var(--t-1) var(--e-in),opacity var(--t-1) var(--e-in)}
+span.fold{display:grid} span.fold>span{display:block}
+.chev{display:inline-grid;place-items:center;line-height:0;transition:transform var(--t-2) var(--e-out)}
+[aria-expanded="true"]>.chev{transform:rotate(90deg)}
+.foldbtn{appearance:none;display:flex;align-items:center;gap:var(--s-2);width:100%;text-align:left;border:0;background:none;font:inherit;cursor:pointer;padding:0}
+.notefold{margin:var(--s-2) 0 0;border:1px solid var(--line);border-radius:var(--r-2);background:var(--panel)}
+.notefold>.foldbtn{padding:10px 12px;font-size:var(--fs-body);font-weight:600;color:var(--ink);line-height:1.4;border-radius:var(--r-2)}
+.notefold>.foldbtn .nlabel{color:var(--ink-3);font-weight:500}
+.notefold .nbody{padding:0 12px 12px}
+.notefold .notehtml{font-family:var(--serif);color:var(--ink-2)}
+.dfold>.foldbtn{font-size:var(--fs-meta);font-weight:600;color:var(--blu)}
+.dfold>.fold{margin-top:var(--s-2)}
+.mghead .chev{color:var(--ink-3)}
+/* 13: lane dash; the current dash changes at once */
+.lane i{transition:background-color var(--t-2) var(--e-out)}
+.lane i.cur:not(.ok):not(.no),.lane i.skip{transition:none}
+/* 15: the mock clock under 2:00 */
+.mockbar .clock{transition:color var(--t-2) linear}
+/* 16, 17: a stop completed and the next one active: disc, tick, spine, cards (all within 340 ms) */
+.disc{transition:background-color 180ms var(--e-out),border-color 180ms var(--e-out),color 180ms var(--e-out)}
+.stop.done::before{background:repeating-linear-gradient(180deg,var(--dash) 0 8px,transparent 8px 16px) center/1px 100% no-repeat,var(--asphalt)}
+.stop::after{content:"";position:absolute;left:12px;top:28px;bottom:0;width:4px;background:var(--verde);transform:scaleY(0);transform-origin:top;
+  transition:transform 200ms var(--e-inout) 60ms}
+.stop.done::after{transform:scaleY(1)}
+.stop:last-child::after{display:none}
+.stop.chg.done .disc .ico path{stroke-dasharray:1;animation:draw 240ms var(--e-out) 60ms both}
+.stop .fold{transition:grid-template-rows 240ms var(--e-inout) 100ms,opacity 240ms var(--e-inout) 100ms}
+.stop .fold.cardf>*{padding-bottom:28px;margin-bottom:-28px}   /* room for the card shadow */
+.stop.now .disc{transition-delay:100ms}
+/* 18, 19: bars and the ring move only when a value changed (useChanged); first render is static */
+.fillx{display:block;position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left;transition:transform var(--t-4) var(--e-out)}
+.chbar2,.pbar,.minibar,.mbar,.daybar,.mseg{position:relative}
+.chbar2 .fillx,.pbar .fillx,.minibar .fillx{height:100%}
+.ring .arc{transition:stroke-dashoffset var(--t-4) var(--e-out)}
+.ring .swap{animation:fade-in var(--t-2) var(--e-out) both}
+/* 20: the Debrief */
+.debrief.din .resultline{animation:fade-up var(--t-2) var(--e-out) both}
+.debrief.din .statline{animation:fade-up var(--t-2) var(--e-out) 80ms both}
+.debrief.din .droute{animation:fade-up var(--t-2) var(--e-out) 160ms both}
+/* 23, 24: settings sheet, lightbox (and the milestone panel and the mock's question sheet) */
+dialog.sheet[open]{animation:sheet-in var(--t-3) var(--e-out) both}
+dialog.qsheet[open]{animation:sheet-up var(--t-3) var(--e-out) both}
+dialog.lightbox[open] img{animation:pop-in var(--t-2) var(--e-out) both}
+dialog.milepanel[open]{animation:drop-in var(--t-2) var(--e-out) both}
+dialog[open]::backdrop{animation:fade-in var(--t-2) var(--e-out) both}
+@media (max-width:719px){dialog.sheet[open],dialog.milepanel[open]{animation-name:sheet-up}}
+/* 25, 26, 27: menu, toast, banner, segmented control */
+.menu{animation:drop-in var(--t-1) var(--e-out) both}
+.toast{animation:toast-in var(--t-2) var(--e-out) both}
+.banner.bin{animation:fade-up var(--t-2) var(--e-out) both}
+.segpill{transition:transform var(--t-2) var(--e-inout)}
+/* 28: the road to the exam keeps the strip's rule (width, 500 ms), only when a value changed */
+.erseg>i{transition:width .5s cubic-bezier(.3,.8,.3,1)} .erpin{transition:left .5s cubic-bezier(.3,.8,.3,1)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
     transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+  ::backdrop{animation:none!important;transition:none!important}
 }
+:root[data-motion="reduced"]::backdrop,:root[data-motion="reduced"] ::backdrop{animation:none!important;transition:none!important}
 :root[data-motion="reduced"] *,:root[data-motion="reduced"] *::before,:root[data-motion="reduced"] *::after{
   animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
   transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
@@ -1306,9 +1409,11 @@ function App(){
   const sugg=useMemo(()=>m?revisionSuggestions(bank,m):[],[m]);   // eslint-disable-line
 
   const top=()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:REDUCED()?"auto":"smooth"}));
+  const scrollTop=sync=>window.scrollTo({top:0,behavior:sync||REDUCED()?"auto":"smooth"});
+  const entRef=useRef(null),loadedRef=useRef(false);   // {v,c}: the tab panel that fades in once (after a session, or when the content replaces the skeleton)
   const start=spec=>{if(session&&!window.confirm("A session is still running. End it and start this one? Its answers are saved."))return;
     if(session){const l=liveRead();if(l)saveLeftover(bank,l,cards).then(()=>reloadLog());}
-    revFrom.current=null;setRev(null);setLive(null);setSessOpen(true);setSession(Object.assign({key:Date.now()},spec));top();};
+    entRef.current=null;revFrom.current=null;setRev(null);setLive(null);setSessOpen(true);setSession(Object.assign({key:Date.now()},spec));top();};
   const startMock=()=>start({title:"Mock exam",mode:"x",exam:true,blocks:[{label:"Mock exam",mode:"x",items:examDraw(bank).map(qi=>({qi,mode:"x"}))}]});
   const startPlan=which=>{if(!plan)return;const rest=plan.blocks.filter(b=>!b.exam);
     if(which==="mock"||!rest.length){startMock();return;}
@@ -1321,10 +1426,12 @@ function App(){
   };
   // a revision remembers where it was opened, and Done / Skip go back there (view and scroll position)
   const viewRef=useRef(view);viewRef.current=view;
-  const openRev=t=>{revFrom.current={view:viewRef.current,y:window.scrollY};setSessOpen(false);setRev(t);top();};
-  const closeRev=()=>{const f=revFrom.current;revFrom.current=null;setRev(null);
-    if(f){setView(f.view);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:f.y})));}else top();};
-  const go=k=>{setSessOpen(false);setRev(null);revFrom.current=null;setView(k);};
+  // tab changes and the revision card run in a view transition (vt); plain: no transition (a revision opened as a session ends)
+  const openRev=(t,plain)=>{revFrom.current={view:viewRef.current,y:window.scrollY};entRef.current=null;
+    if(plain){setSessOpen(false);setRev(t);top();}else vt(()=>{setSessOpen(false);setRev(t);},{after:scrollTop});};
+  const closeRev=()=>{const f=revFrom.current;revFrom.current=null;entRef.current=null;
+    vt(()=>{setRev(null);if(f)setView(f.view);},{after:sync=>{if(f)window.scrollTo({top:f.y});else scrollTop(sync);}});};
+  const go=k=>{entRef.current=null;vt(()=>{setSessOpen(false);setRev(null);revFrom.current=null;setView(k);});};
   const openMile=(id,anchor)=>setMile({id,anchor:anchor||null});
   const mileAct=kind=>{if(kind==="mock")startMock();else if(kind==="mistakes")go("mistakes");
     else{const gc=m&&plan?guideCtx(m,plan):null;if(gc&&gc.rest.length)start({title:"Today",mode:"t",blocks:gc.rest});else startPlan();}};
@@ -1357,23 +1464,29 @@ function App(){
   const logBanner=server&&m&&logErr?h(Banner,{tone:"warn",action:{label:"Try again",run:()=>reloadLog()}},"Your answers did not load. The plan below may be out of date."):null;
 
   let main;
-  const sessEl=!coach&&m&&session?h("section",{key:"s",hidden:!sessOpen||!!rev},h(Session,{key:session.key,B:bank,m,spec:session,resume:session.resume,cards,saveCard,saveTest,savePrefs,prefs,say,
-    plan,sugg,onSaved:()=>reloadLog(),onEnd:()=>{setSession(null);setSessOpen(true);setRound(r=>r+1);top();},
+  // a session starts or ends: the new section fades up (.enter, a keyframe, not a view transition: V right after Enter must not be lost)
+  const sessEl=!coach&&m&&session?h("section",{key:"s",hidden:!sessOpen||!!rev},h("div",{key:session.key,className:"enter",onAnimationEnd:settle("enter")},
+    h(Session,{key:session.key,B:bank,m,spec:session,resume:session.resume,cards,saveCard,saveTest,savePrefs,prefs,say,
+    plan,sugg,onSaved:()=>reloadLog(),onEnd:()=>{entRef.current={v:viewRef.current,c:"enter"};setSession(null);setSessOpen(true);setRound(r=>r+1);top();},
     onNext:spec=>{setRev(null);setLive(null);setSessOpen(true);setSession(Object.assign({key:Date.now()},spec));top();},
-    onRevise:t=>{setSession(null);setSessOpen(true);openRev(t);}})):null;
+    onRevise:t=>{setSession(null);setSessOpen(true);openRev(t,true);}}))):null;
   const backBar=session&&(!sessOpen||rev)?h("button.backbar",{type:"button",onClick:()=>{revFrom.current=null;setRev(null);setSessOpen(true);setView(v=>v==="deck"?"today":v);top();}},
     h("b",null,session.exam?"Mock exam running":"Session in progress")," · back to it",h(Icon,{d:ICON["chevron-right"],size:16})):null;
   if(!coach&&m&&rev)main=h(Revision,{B:bank,m,target:rev,savePrefs,
     onTest:(qs,ms)=>{logRevision(rev,ms);start({title:"Test me · "+rev.name,mode:"v",blocks:[{label:"Test me · "+rev.name,mode:"v",items:qs.map(qi=>({qi,mode:"v"}))}]});},
     onDone:ms=>{logRevision(rev,ms);closeRev();},doneLabel:"Done"});
   else if(session&&sessOpen)main=null;
-  else main=[
-    h("section",{key:"t",id:"panel-today",hidden:view!=="today",role:"tabpanel","aria-labelledby":"tab-today"},skel("today")||h(React.Fragment,null,logBanner,h(Today,{B:bank,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress:()=>go("progress"),
+  else{
+  if(m&&!coach&&!loadedRef.current){loadedRef.current=true;if(!entRef.current)entRef.current={v:view,c:"loaded"};}
+  const ent=k=>({className:entRef.current&&entRef.current.v===k?entRef.current.c:undefined,
+    onAnimationEnd:e=>{if(e.target!==e.currentTarget)return;e.currentTarget.classList.remove("enter","loaded");entRef.current=null;}});
+  main=[
+    h("section",Object.assign({key:"t",id:"panel-today",hidden:view!=="today",role:"tabpanel","aria-labelledby":"tab-today"},ent("today")),skel("today")||h(React.Fragment,null,logBanner,h(Today,{B:bank,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress:()=>go("progress"),
       live:session?null:live,resumeLive,endLive,start,reloadLog,openMile}))),
-    h("section",{key:"p",id:"panel-practice",hidden:view!=="practice",role:"tabpanel","aria-labelledby":"tab-practice"},skel("cards")||h(Practice,{B:bank,m,start,openRev})),
-    h("section",{key:"m",id:"panel-mistakes",hidden:view!=="mistakes",role:"tabpanel","aria-labelledby":"tab-mistakes"},skel("rows")||h(Mistakes,{B:bank,m,start,openRev,saveCard,say})),
-    h("section",{key:"g",id:"panel-progress",hidden:view!=="progress",role:"tabpanel","aria-labelledby":"tab-progress"},skel("cards")||h(CoachProgress,{B:bank,m,prefs,openSettings:()=>setSettingsOpen(true),avg,recentN:recent.length,ready,openMile})),
-    h("section",{key:"d",id:"panel-deck",hidden:view!=="deck",role:"tabpanel","aria-labelledby":"tab-deck"},
+    h("section",Object.assign({key:"p",id:"panel-practice",hidden:view!=="practice",role:"tabpanel","aria-labelledby":"tab-practice"},ent("practice")),skel("cards")||h(Practice,{B:bank,m,start,openRev})),
+    h("section",Object.assign({key:"m",id:"panel-mistakes",hidden:view!=="mistakes",role:"tabpanel","aria-labelledby":"tab-mistakes"},ent("mistakes")),skel("rows")||h(Mistakes,{B:bank,m,start,openRev,saveCard,say})),
+    h("section",Object.assign({key:"g",id:"panel-progress",hidden:view!=="progress",role:"tabpanel","aria-labelledby":"tab-progress"},ent("progress")),skel("cards")||h(CoachProgress,{B:bank,m,prefs,openSettings:()=>setSettingsOpen(true),avg,recentN:recent.length,ready,openMile})),
+    h("section",Object.assign({key:"d",id:"panel-deck",hidden:view!=="deck",role:"tabpanel","aria-labelledby":"tab-deck"},ent("deck")),
       h("div.deckhead",null,h("h2",null,"Deck"),
         h("div.road",{"aria-hidden":"true"},
           h("div.road-half",{style:{width:Math.round(100*(b.closed+b.review*.5+b.rightToday*.5+b.dueToday*.5)/n)+"%"}}),
@@ -1391,7 +1504,7 @@ function App(){
           h("p.note",null,"Your old cards and the tests you logged by hand, from before the coach."),
           h(Progress,{visible:true,cards,tests,b,avg}),
           h("div.sect",null,h("h2",null,"Chapter drill scores (logged by hand)")),
-          h(Chapters,{visible:true,chapters,saveChapter,deleteChapter,say})):null))];
+          h(Chapters,{visible:true,chapters,saveChapter,deleteChapter,say})):null))];}
 
   const focusMode=!!(session&&sessOpen&&!rev);
   useEffect(()=>{document.documentElement.classList.toggle("qfocus",focusMode);},[focusMode]);
@@ -1446,8 +1559,8 @@ function Drill({visible,cards,byId,tests,saveCard,say,round,goFix}){
     saveCard(next);
   }
   function next(){setQi(q=>q+1);setVerdict(null);
-    if(window.innerWidth<=520)requestAnimationFrame(()=>{const el=document.querySelector(".card");if(el)el.scrollIntoView({block:"start",behavior:"smooth"});});}
-  useEffect(()=>{if(showV){const el=document.querySelector(".verdict");if(el)el.scrollIntoView({block:"nearest",behavior:"smooth"});}},[showV]);
+    if(window.innerWidth<=520)requestAnimationFrame(()=>{const el=document.querySelector(".card");if(el)el.scrollIntoView({block:"start",behavior:REDUCED()?"auto":"smooth"});});}
+  useEffect(()=>{if(showV){const el=document.querySelector(".verdict");if(el)el.scrollIntoView({block:"nearest",behavior:REDUCED()?"auto":"smooth"});}},[showV]);
   async function attach(file){
     if(!cur)return;
     const d=await shrink(file);
@@ -1670,10 +1783,11 @@ function En({qid,init,hot,marks,onOpen,off,row}){
   const none=off||!qid||EN_MODE==="off"||(EN&&!t);
   const btn=none||EN_MODE==="always"?null:h("button",{key:"en",type:"button",className:row?"pill":"enbtn","aria-expanded":String(open),
     disabled:!EN,"aria-busy":EN?undefined:"true",onClick:e=>{e.stopPropagation();toggle();}},open?"Hide English":"EN");
-  const txt=!none&&open&&t?(marks?markText(t,"on",true,"en"):t):null;
-  if(row)return h(React.Fragment,null,h("div.helprow",null,btn,row),txt?h("p.entx.qen",{lang:"en"},txt):null);
+  const txt=!none&&t?(marks?markText(t,"on",true,"en"):t):null,shut=!(open&&txt);   // the text stays in a closed fold, so closing can move too
+  const fold=(tag,inner)=>h(tag,{className:"fold en"+(shut?"":" open"),inert:shut?"":undefined,"aria-hidden":shut?"true":undefined},h(tag==="div"?"div":"span",null,inner));
+  if(row)return h(React.Fragment,null,h("div.helprow",null,btn,row),txt?fold("div",h("p.entx.qen",{lang:"en"},txt)):null);
   if(none)return null;
-  return h("span.en",null,btn,txt?h("span.entx",{lang:"en"},txt):null);
+  return h("span.en",null,btn,txt?fold("span",h("span.entx",{lang:"en"},txt)):null);
 }
 const bankImg=n=>n?"bank/img/"+n+".png":null;
 const subKey=(c,s)=>c+":"+s;
@@ -2098,8 +2212,40 @@ const ICON={check:"M4.5 10.5l3.5 3.5 7.5-8",cross:"M5.5 5.5l9 9M14.5 5.5l-9 9",c
   bars:"M3 17.5h14M5.5 15v-4M9 15V6M12.5 15V9M16 15V3.5",
   cards:"M4 6.5h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM6.5 3.5H16a1 1 0 0 1 1 1V14",
   dot:"M10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"};
-const Icon=({d,size=20,fill})=>h("svg.ico",{viewBox:"0 0 20 20",width:size,height:size,fill:fill?"currentColor":"none",stroke:"currentColor",strokeWidth:1.75,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},h("path",{d}));
+const Icon=({d,size=20,fill,pl})=>h("svg.ico",{viewBox:"0 0 20 20",width:size,height:size,fill:fill?"currentColor":"none",stroke:"currentColor",strokeWidth:1.75,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},h("path",{d,pathLength:pl?1:undefined}));
 const REDUCED=()=>document.documentElement.dataset.motion==="reduced"||!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+/* ---- motion (release 4, 6.3) ---- */
+// a View Transition around a state change: tab changes, opening and closing a revision, list changes. Never pick, next, start, onNext, onEnd.
+// The three promises are caught (App toasts unhandled rejections); never call window.confirm inside fn. opt.after runs once the DOM is updated
+// (sync=true inside the transition); opt.list turns on the row names for the morph.
+let VT_LAST=0;
+function vt(fn,opt){
+  const now=Date.now(),fast=now-VT_LAST<400;VT_LAST=now;
+  const after=opt&&opt.after,list=opt&&opt.list,de=document.documentElement;
+  if(!document.startViewTransition||REDUCED()||fast){fn();if(after)requestAnimationFrame(()=>requestAnimationFrame(()=>after(false)));return;}
+  if(list)de.classList.add("vtl");
+  const rm=()=>{if(list)de.classList.remove("vtl");};
+  let t;try{t=document.startViewTransition(()=>{ReactDOM.flushSync(fn);if(after)after(true);});}catch(e){rm();fn();if(after)after(false);return;}
+  t.ready.catch(()=>{});t.updateCallbackDone.catch(()=>{});t.finished.then(rm,rm);
+}
+// values that changed (rows 16-19): paint the value last shown in this page load, then the new one, so the CSS transition runs.
+// First paint of a page load: no previous value, nothing moves. A tab switch changes nothing, so nothing replays. Reduced motion: the value at once.
+const LASTVAL=new Map();
+function useChanged(key,value){
+  const prev=LASTVAL.get(key);
+  const [v,setV]=useState(prev===undefined||REDUCED()?value:prev);
+  useEffect(()=>{LASTVAL.set(key,value);if(v===value)return;if(REDUCED()){setV(value);return;}
+    let id2=0;const id=requestAnimationFrame(()=>{id2=requestAnimationFrame(()=>setV(value));});
+    return()=>{cancelAnimationFrame(id);cancelAnimationFrame(id2);};},[key,value]);   // eslint-disable-line
+  return REDUCED()?value:v;
+}
+// an entrance class is dropped once its keyframes end, so showing a hidden tab panel again does not replay them
+const settle=cls=>e=>{const el=e.currentTarget;
+  if(el.getAnimations&&el.getAnimations({subtree:true}).some(a=>(typeof CSSAnimation==="undefined"||a instanceof CSSAnimation)&&a.playState!=="finished"))return;
+  el.classList.remove(cls);};
+// a bar fill: full width, scaleX(v); it moves only when v changed (row 18)
+function Fill({k,v,bg}){const p=useChanged(k,Math.max(0,Math.min(1,+v||0)));
+  return h("i",{className:"fillx",style:{transform:"scaleX("+p+")",background:bg}});}
 let UID=0;
 const useUid=React.useId||function(){const r=useRef(null);if(r.current===null)r.current="u"+(++UID);return r.current;};
 /* reading marks on a plain-text statement (q[1], card.question, EN[qid]); never on rule or note HTML.
@@ -2108,12 +2254,13 @@ const useUid=React.useId||function(){const r=useRef(null);if(r.current===null)r.
 function markText(text,mode,shown,lang,find){
   if(mode==="off"||text==null)return text;
   text=String(text);
-  if(!find)return markSplit(text,lang).map((p,i)=>p.cls?h("mark",{key:i,className:"mk "+p.cls+(shown?" on":"")},p.t):p.t);
+  let nm=0;const dl=()=>({transitionDelay:30*Math.min(5,nm++)+"ms"});   // the marks colour in 30 ms apart, at most 5 steps
+  if(!find)return markSplit(text,lang).map((p,i)=>p.cls?h("mark",{key:i,className:"mk "+p.cls+(shown?" on":""),style:dl()},p.t):p.t);
   return markUnits(text).map((u,k)=>{
     if(u.i===undefined)return u.t;
     const pk=!!(find.picked&&find.picked.has(u.i));
     const w=h("span",{key:u.cls?"w":k,className:"w"+(pk?" pick":""),onClick:find.toggle?()=>find.toggle(u.i):undefined},u.t);
-    return u.cls?h("mark",{key:k,className:"mk "+u.cls+(shown?" on":"")+(shown&&pk?" found":"")},w):w;});
+    return u.cls?h("mark",{key:k,className:"mk "+u.cls+(shown?" on":"")+(shown&&pk?" found":""),style:dl()},w):w;});
 }
 const markLegend=text=>{const ws=[];markSplit(String(text||""),"it").forEach(p=>{if(p.cls&&ws.indexOf(p.w)<0)ws.push(p.w);});return ws.length?"Marked words: "+ws.join(", "):null;};
 const marksPref=pr=>{const v=pr&&pr.marks;return v==="always"||v==="off"?v:"after";};   // older prefs have no "marks"
@@ -2159,7 +2306,7 @@ function WordLine({text,ch,B,after}){
     x.cls?h("mark",{className:"mk "+x.cls+" on",lang:"it"},x.w):h("span",{lang:"it"},x.w),x.g?" = "+x.g:"")));
 }
 function Banner({tone="info",children,action,onClose}){
-  return h("div",{className:"banner "+tone},h("span.bicon",null,h(Icon,{d:tone==="info"?ICON.info:tone==="error"?ICON.cross:ICON.alert})),
+  return h("div",{className:"banner bin "+tone,onAnimationEnd:settle("bin")},h("span.bicon",null,h(Icon,{d:tone==="info"?ICON.info:tone==="error"?ICON.cross:ICON.alert})),
     h("div.btext",null,children),
     action?h("button.btn.text",{type:"button",onClick:action.run},action.label):null,
     onClose?h("button.bclose",{type:"button","aria-label":"Close",onClick:onClose},h(Icon,{d:ICON.close,size:18})):null);
@@ -2171,9 +2318,9 @@ function EmptyState({icon,title,text,action,tone}){   // tone: none (dashed), ok
     action?h("div.nav-row",null,h("button",{className:action.ghost?"btn ghost":"btn",onClick:action.run},action.label)):null);
 }
 const Stat=({k,v,d})=>h("div.stat",null,h("span.k",null,k),h("b",null,v),d?h("span.d",null,d):null);
-function StatementRow({q,card,sub,enInit,right,children,marks,cls}){   // a statement with its figure, English and a line under it; marks: show the reading marks
+function StatementRow({q,card,sub,enInit,right,children,marks,cls,vtn}){   // a statement with its figure, English and a line under it; marks: show the reading marks; vtn: its view-transition name
   const img=q&&q[3]?bankImg(q[3]):card&&card.img?card.img:null,text=q?q[1]:card?card.question:null;
-  return h("div",{className:"srow"+(cls?" "+cls:"")},img?h(Fig,{src:img,thumb:true}):null,
+  return h("div",{className:"srow"+(cls?" "+cls:"")+(vtn?" vrow":""),style:vtn?{"--vtn":vtn}:undefined},img?h(Fig,{src:img,thumb:true}):null,
     h("div.stxt",null,text?h(MarkedText,{cls:"st",text,mode:marks?"on":"off",shown:!!marks}):h("p.st",null,"(this card was deleted)"),
       h(En,{qid:q?q[5]:card&&card.qid,init:enInit,marks:!!marks}),
       sub?h("span.sub",null,sub):null,children),
@@ -2181,11 +2328,14 @@ function StatementRow({q,card,sub,enInit,right,children,marks,cls}){   // a stat
 }
 const noteSlug=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48);
 const noteHidden=(pr,sk,title)=>!!(pr&&pr.noteHide&&pr.noteHide[sk+"|"+noteSlug(title)]);
+const Chev=()=>h("span.chev",{"aria-hidden":"true"},h(Icon,{d:ICON["chevron-right"],size:16}));
 function NoteFold({note,label,sk,savePrefs,open}){   // the title shows before the note is opened; sk: the subtopic it was shown for
-  return h("details.notefold",{open:open||undefined},
-    h("summary",null,label?h("span.nlabel",null,label):null,note.title),
-    h("div.nbody",null,h("div.notehtml",{dangerouslySetInnerHTML:{__html:noteHtml(note.html)}}),
-      sk&&savePrefs?h("button.btn.text",{type:"button",onClick:()=>savePrefs({noteHide:{[sk+"|"+noteSlug(note.title)]:1}})},"This note does not fit this topic"):null));
+  const [op,setOp]=useState(!!open),id=useUid();
+  return h("div.notefold",null,
+    h("button.foldbtn",{type:"button","aria-expanded":String(op),"aria-controls":id,onClick:()=>setOp(o=>!o)},h(Chev),h("span",null,label?h("span.nlabel",null,label):null,note.title)),
+    h("div",{id,className:"fold"+(op?" open":""),inert:op?undefined:""},h("div",null,
+      h("div.nbody",null,h("div.notehtml",{dangerouslySetInnerHTML:{__html:noteHtml(note.html)}}),
+        sk&&savePrefs?h("button.btn.text",{type:"button",onClick:()=>savePrefs({noteHide:{[sk+"|"+noteSlug(note.title)]:1}})},"This note does not fit this topic"):null))));
 }
 /* extra rounds after the daily budget: at most two a day */
 const EXTRA_KEY="patente-extra-v1";
@@ -2201,47 +2351,56 @@ function DayHeader({state,mins,budget,date}){
   return h("div.dayhead",null,h("span.eyebrow",null,"Today · "+WEEKDAY[d.getDay()]+" "+fmtDate(date)),
     h("h2",null,head),
     h("div.daybar",{role:"progressbar","aria-label":"Minutes studied today","aria-valuemin":0,"aria-valuemax":budget,"aria-valuenow":Math.min(mins,budget)},
-      h("i",{style:{width:Math.round(100*Math.min(1,mins/Math.max(1,budget)))+"%"}})));
+      h(Fill,{k:"bar:day",v:Math.min(1,mins/Math.max(1,budget))})));
 }
 /* the route: revise or not, the next round, stop; one active stop with the only filled button */
-function Route({steps}){   // Enter: the App-level handler clicks the [data-primary] button
+function Route({steps,vkey}){   // Enter: the App-level handler clicks the [data-primary] button; vkey: where the last states shown are kept (rows 16-17)
   const now=steps.find(s=>s.state==="now"),b0=now&&now.btns&&now.btns[0];
   const prim=b0&&!b0.ghost&&!b0.text&&!b0.disabled?b0:null;
-  const [why,setWhy]=useState(-1);
-  const primRef=useRef(null),prevKey=useRef(null);
+  const [why,setWhy]=useState(-1);const lastWhy=useRef(-1);if(why>=0)lastWhy.current=why;
+  const primRef=useRef(null),prevKey=useRef(null),uid=useUid();
   const nowKey=now?steps.indexOf(now)+":"+now.title:"";
-  useEffect(()=>{const was=prevKey.current;prevKey.current=nowKey;setWhy(-1);   // a new active stop takes the focus (mouse users see no ring)
+  useEffect(()=>{const was=prevKey.current;prevKey.current=nowKey;setWhy(-1);   // a new active stop takes the focus at once (mouse users see no ring)
     if(was!==null&&was!==nowKey&&primRef.current&&window.matchMedia&&window.matchMedia("(pointer:fine)").matches)primRef.current.focus({preventScroll:true});},[nowKey]);
-  return h("ol.route2",null,steps.map((s,i)=>{const isNow=s.state==="now";
-    return h("li",{key:i,className:"stop "+s.state,"aria-current":isNow?"step":undefined},
-      h("span.disc",{"aria-hidden":"true"},s.state==="done"?h(Icon,{d:ICON.check,size:16}):i+1),
+  // the stops are painted in their previous states for a frame, then in the new ones: the disc, tick, spine and cards move (all within 340 ms).
+  // The buttons of the new active stop are there and live from the first frame.
+  const painted=useChanged(vkey||"route:"+uid,steps.map(s=>s.state).join(",")).split(",");
+  const prevP=useRef(painted.join(",")),chg=useRef([]);
+  if(prevP.current!==painted.join(",")){const was=prevP.current.split(",");chg.current=painted.map((st,i)=>st==="done"&&st!==was[i]);prevP.current=painted.join(",");}
+  return h("ol.route2",null,steps.map((s,i)=>{const isNow=s.state==="now",pst=painted[i]||s.state,pNow=pst==="now";
+    const wi=isNow&&s.parts?lastWhy.current:-1,wTxt=wi>=0&&s.parts[wi]&&s.parts[wi].why?cap(s.parts[wi].why)+".":"";
+    return h("li",{key:i,className:"stop "+pst+(chg.current[i]?" chg":""),"aria-current":isNow?"step":undefined,
+        onAnimationEnd:e=>{if(e.animationName==="draw")e.currentTarget.classList.remove("chg");}},
+      h("span.disc",{"aria-hidden":"true"},pst==="done"?h(Icon,{d:ICON.check,size:16,pl:1}):i+1),
       h("div.stopbody",null,
         h("b.stoptitle",null,h("span.sr-only",null,s.state==="done"?"Done: ":isNow?"Now: ":"Later: "),s.title),
-        isNow?h("div.stopcard",null,
-          s.detail?h("p.stopdetail",null,s.detail):null,
-          s.note?h("p.stopnote",null,s.note):null,
-          s.parts&&s.parts.length?h("div.parts",null,s.parts.map((p,j)=>h("button.chip",{key:j,type:"button","aria-expanded":String(why===j),
-            onClick:()=>setWhy(w=>w===j?-1:j)},p.label+" ",h("span.n",null,p.n)))):null,
-          s.parts&&why>=0&&s.parts[why]&&s.parts[why].why?h("p.partwhy",null,cap(s.parts[why].why)+"."):null,
-          s.btns&&s.btns.length?h("div.nav-row",null,s.btns.map((b,j)=>h("button",{key:j,type:"button",ref:b===prim?primRef:undefined,
-            className:b.ghost?"btn ghost":b.text?"btn text":"btn big",disabled:!!b.disabled,"data-primary":b===prim?"":undefined,onClick:b.run},
-            b.label,b===prim?h("kbd",{key:"k"},"Enter"):null))):null)
-        :s.detail?h("p.stopdetail",{title:s.detail},s.detail):null));}));
+        isNow||s.detail?h("div",{className:"fold cardf"+(pNow?" open":""),inert:isNow?undefined:"","aria-hidden":isNow?undefined:"true"},h("div",null,
+          h("div.stopcard",null,
+            s.detail?h("p.stopdetail",null,s.detail):null,
+            s.note?h("p.stopnote",null,s.note):null,
+            isNow&&s.parts&&s.parts.length?h("div.parts",null,s.parts.map((p,j)=>h("button.chip",{key:j,type:"button","aria-expanded":String(why===j),
+              onClick:()=>setWhy(w=>w===j?-1:j)},p.label+" ",h("span.n",null,p.n)))):null,
+            isNow&&s.parts&&s.parts.length?h("div",{className:"fold"+(why>=0&&wTxt?" open":"")},h("div",null,h("p.partwhy",null,wTxt))):null,
+            isNow&&s.btns&&s.btns.length?h("div.nav-row",null,s.btns.map((b,j)=>h("button",{key:j,type:"button",ref:b===prim?primRef:undefined,
+              className:b.ghost?"btn ghost":b.text?"btn text":"btn big",disabled:!!b.disabled,"data-primary":b===prim?"":undefined,onClick:b.run},
+              b.label,b===prim?h("kbd",{key:"k"},"Enter"):null))):null))):null,
+        s.detail?h("div",{className:"fold"+(pNow?"":" open"),"aria-hidden":isNow?"true":undefined},h("div",null,h("p.stopdetail",{title:s.detail},s.detail))):null));}));
 }
 const Guide=Route;
 function Ring({value,label,sub,color,size=96}){
   const sw=8,r=(size-sw)/2,c=2*Math.PI*r,big=size>=110;
+  const v=useChanged("ring",value),first=useRef(v),swapped=v!==first.current;   // row 19: static on first render, moves when the value changed
   return h("div.ring",{role:"img","aria-label":label+": "+(value===null?"no data yet":pct(value))},
     h("svg",{viewBox:"0 0 "+size+" "+size,width:size,height:size,"aria-hidden":"true",style:{flex:"none"}},
       h("circle",{cx:size/2,cy:size/2,r,fill:"none",stroke:"var(--sunk)",strokeWidth:sw}),
-      value===null?null:h("circle",{cx:size/2,cy:size/2,r,fill:"none",stroke:color,strokeWidth:sw,strokeDasharray:c,strokeDashoffset:c*(1-Math.max(0.005,value)),transform:"rotate(-90 "+size/2+" "+size/2+")",strokeLinecap:"round"}),
-      h("text",{x:size/2,y:size/2,dy:"0.35em",textAnchor:"middle",style:{fontSize:big?"var(--fs-head)":"var(--fs-stop)"},fontWeight:600,fill:"var(--ink)",fontFamily:"Archivo,sans-serif"},value===null?"—":pct(value))),
+      v===null?null:h("circle",{className:"arc",cx:size/2,cy:size/2,r,fill:"none",stroke:color,strokeWidth:sw,strokeDasharray:c,style:{strokeDashoffset:c*(1-Math.max(0.005,v))},transform:"rotate(-90 "+size/2+" "+size/2+")",strokeLinecap:"round"}),
+      h("text",{key:String(v),className:swapped?"swap":undefined,onAnimationEnd:settle("swap"),x:size/2,y:size/2,dy:"0.35em",textAnchor:"middle",style:{fontSize:big?"var(--fs-head)":"var(--fs-stop)"},fontWeight:600,fill:"var(--ink)",fontFamily:"Archivo,sans-serif"},v===null?"—":pct(v))),
     h("div",{"aria-hidden":"true"},h("div.k",null,label),sub?h("div.d",null,sub):null));
 }
-function MileBar({x,compact}){
+function MileBar({x,compact,k}){
   return h("div",{className:"mile"+(x.done?" done":"")},
     h("div.mhead",null,h("b",null,x.id+" · "+x.name),h("span",null,x.done?[h(Icon,{key:"i",d:ICON.check,size:16})," done"]:pct(x.progress))),
-    h("div.mbar",null,h("i",{style:{width:(x.done?100:100*x.progress)+"%"}})),
+    h("div.mbar",null,h(Fill,{k:"bar:mile:"+(k||"")+x.id,v:x.done?1:x.progress})),
     compact?null:h("div.mgoal",null,x.goal),h("div.mdet",null,x.detail));
 }
 /* the time card: one sentence on Today, the what-if lines and the working on Progress */
@@ -2364,6 +2523,12 @@ function examLine(m){
   if(t.ready)return"Ready to book the exam";
   return m.R.raw>=30?"Exam about "+fmtDate(t.exam):"";
 }
+// a stretch of the road: the fill and the "You are here" pin grow only when the value changed since it was last shown (none on first render)
+function RoadFill({id,v,pin}){
+  const p=useChanged("road:"+id,v),w=Math.round(100*p)+"%";
+  return h(React.Fragment,null,h("i",{style:{width:w}}),
+    pin?h("span",{className:"erpin"+(p>0.5?" r":""),style:{left:w}},h("span.erpintag",null,pin)):null);
+}
 function ExamRoad({m,onOpen}){
   if(!m)return h("div.examroad.wait",null,h("ol.erstops",{"aria-hidden":"true"},["M0","M1","M2","M3","M4","M5"].map((id,i)=>
       h("li",{key:id,className:"erstop later"},h("span.erseg",null),h("span.erbtn",null,h("span.erkm",null,i),h("span.erlab",null,h("b",null,id)," "+MILE_SHORT[id]))))),
@@ -2373,8 +2538,7 @@ function ExamRoad({m,onOpen}){
     h("ol.erstops",null,miles.map((x,i)=>{const st=x.done?"done":i===ci?"now":"later",fill=x.done?1:i===ci?x.progress:0;
       const lab=x.id+" "+x.name+": "+(x.done?"reached":st==="now"?"you are here, "+mileNow(x):"later")+". Show what it takes";
       return h("li",{key:x.id,className:"erstop "+st,"aria-current":st==="now"?"step":undefined},
-        h("span.erseg",{"aria-hidden":"true"},h("i",{style:{width:Math.round(100*fill)+"%"}}),
-          st==="now"?h("span",{className:"erpin"+(fill>0.5?" r":""),style:{left:Math.round(100*fill)+"%"}},h("span.erpintag",null,"You are here · "+mileNow(x))):null),
+        h("span.erseg",{"aria-hidden":"true"},h(RoadFill,{id:x.id,v:fill,style:{width:Math.round(100*fill)+"%"},pin:st==="now"?"You are here · "+mileNow(x):null})),
         h("button.erbtn",{type:"button","aria-label":lab,title:x.id+" "+x.name,onClick:e=>onOpen(x.id,e.currentTarget)},
           h("span.erkm",{"aria-hidden":"true"},x.done?h(Icon,{d:ICON.check,size:14}):i),
           h("span.erlab",{"aria-hidden":"true"},h("b",null,x.id),h("span.lab-name",null," "+MILE_SHORT[x.id]))));})),
@@ -2403,7 +2567,7 @@ function MilePanel({B,m,id,anchor,onClose,onAct}){
       h("ul.mpchecks",null,checks.map((c,i)=>h("li",{key:i,className:c.ok?"ok":""},
         h("span.mpic",null,h(Icon,{d:c.ok?ICON.check:ICON.dot,size:16})),
         h("span.mpt",null,c.t),h("span.mpv",null,c.ok?c.v:[c.v,h("span.sr-only",{key:"s"}," (still needed)")])))),
-      st!=="done"?h("div.mpbar",null,h("div.mbar",null,h("i",{style:{width:Math.round(100*x.progress)+"%"}})),h("span.num",null,pct(x.progress)+" of the way")):null,
+      st!=="done"?h("div.mpbar",null,h("div.mbar",null,h(Fill,{k:"bar:panel:"+x.id,v:x.progress})),h("span.num",null,pct(x.progress)+" of the way")):null,
       act?h("div.nav-row",null,h("button.btn",{type:"button",onClick:()=>{close();onAct(act.kind);}},act.label),h("button.btn.ghost",{type:"button",onClick:close},"Close")):
         st==="later"&&prev&&!prev.done?h("p.note",null,"Work on "+(cur?cur.id+" "+cur.name:prev.id+" "+prev.name)+" first; the plan moves you here after it."):null));
 }
@@ -2416,7 +2580,7 @@ function Milestones({miles,compact,sel,onSel,onOpen}){
   if(compact)return h("div.milerow",null,miles.map((x,i)=>cur&&x.id===cur.id?null:stone(x,i,{onClick:e=>onOpen&&onOpen(x.id,e.currentTarget)})));
   const ci=cur?miles.indexOf(cur):miles.length;
   return h("div.mroad",null,h("ol",null,miles.map((x,i)=>h("li",{key:x.id,className:(x.done?"done":i===ci?"now":"later")},
-    h("span.mseg",{"aria-hidden":"true"},h("i",{style:{width:(x.done?100:i===ci?Math.round(100*x.progress):0)+"%"}})),
+    h("span.mseg",{"aria-hidden":"true"},h(Fill,{k:"bar:mroad:"+x.id,v:x.done?1:i===ci?x.progress:0})),
     stone(x,i,{"aria-pressed":String(sel===x.id),onClick:()=>onSel(x.id)}),
     h("span.mlab",{"aria-hidden":"true"},x.id)))));
 }
@@ -2465,6 +2629,9 @@ function SettingsSheet({prefs,savePrefs,theme,setTheme,onClose}){
   const seg=(k,label,options,value,onChange,hint)=>field(k,label,h(Segmented,{label,options,value,onChange}),hint);
   const pick=k=>v=>save({[k]:v},k);
   const hiddenN=Object.keys(prefs.hidden||{}).length,mk=marksPref(prefs);
+  const [motion,setMotion]=useState(()=>document.documentElement.dataset.motion==="reduced"?"reduced":"system");
+  const pickMotion=v=>{setMotion(v);const de=document.documentElement;if(v==="reduced")de.setAttribute("data-motion","reduced");else de.removeAttribute("data-motion");
+    try{localStorage.setItem("patente-motion",v);}catch(e){}tick("motion");};
   return h("dialog.sheet",{ref,"aria-labelledby":"settings-h",onClose:()=>{flush();onClose();},onClick:e=>{if(e.target===ref.current)close();}},
     h("div.sheetin",null,
       h("div.sheethead",null,h("h2",{id:"settings-h"},"Settings"),
@@ -2487,6 +2654,8 @@ function SettingsSheet({prefs,savePrefs,theme,setTheme,onClose}){
         seg("marks","Reading marks",[["after","After I answer"],["always","Always (training wheels)"],["off","Off"]],mk,pick("marks"),
           mk==="always"?"The exam has no marks. Use this for a week at most.":"The exam has no marks."),
         seg("theme","Colours",[["light","Light"],["dark","Dark"]],theme,v=>{setTheme(v);tick("theme");}),
+        seg("motion","Motion",[["system","System"],["reduced","Reduced"]],motion,pickMotion,
+          motion==="reduced"?"No movement: screens, answers and bars change at once.":"Small movements show what changed. Reduced on your device turns them off here too."),
         hiddenN?field("hidden","Hidden suggestions",h("button.btn.ghost",{type:"button",onClick:()=>save({hidden:null},"hidden")},
           "Show "+hiddenN+" hidden suggestion"+(hiddenN>1?"s":"")+" again")):null)));
 }
@@ -2607,7 +2776,7 @@ function LaneBar({queue,pos,stateOf}){
     g.ks.map(k=>h("i",{key:k,className:stateOf(k)})))));
 }
 // VERO / FALSO: neutral before the answer; after it the pick has a tick or a cross, and on a wrong pick the other says "Correct answer"
-function Answers({exam,a,right,show,locked,pick}){
+function Answers({exam,a,right,show,locked,pick,rb}){
   const one=(p,label)=>{const pk=!!(a&&a.pick===p);let cls="pick-"+p.toLowerCase(),icon=null,sub=null;
     if(exam){if(pk){cls+=" sel";icon=ICON.dot;}}
     else if(show){if(pk){cls+=p===right?" was-ok":" was-no";icon=p===right?ICON.check:ICON.cross;}
@@ -2616,7 +2785,7 @@ function Answers({exam,a,right,show,locked,pick}){
     return h("button",{type:"button",className:cls,disabled:show||locked,"aria-pressed":exam?String(pk):undefined,onClick:()=>pick(p)},
       h("span.alab",null,icon?h(Icon,{d:icon,size:16,fill:icon===ICON.dot}):null,label,exam&&pk?h("span.sr-only",null," (your answer)"):null,!show&&!locked?h("kbd",null,p):null),
       sub?h("span.sub",null,sub):null);};
-  return h("div.answers",null,one("V","VERO"),one("F","FALSO"));
+  return h("div",{className:"answers"+(rb?" rb":"")},one("V","VERO"),one("F","FALSO"));
 }
 // the reading cause of a wrong answer, in words (4.3)
 const causeLine=c=>c.word==="non"?["This sentence has ",h("b",{key:"b"},"non"),". Read it once without the “non”, decide, then flip your answer."]:
@@ -2631,9 +2800,9 @@ function Verdict({vref,B,q,qi,card,right,a,rule,prefs,savePrefs,marks,stopNote,c
   const notes=q&&!ok&&!rule?notesFor(q[0],[B.chapters[q[0]].subs[q[4]]]).hit.filter(r=>!noteHidden(prefs,sk,r.title)).slice(0,2):[];
   const tg=q&&prefs.tags?prefs.tags[q[5]]:null;
   const rel=!ok&&q?(B.bySub[sk]||[]).filter(i=>i!==qi&&B.q[i][2]===1&&B.q[i][6]).slice(0,2):[];
-  return h("div.verdict.v2",{ref:vref},
+  return h("div.verdict.v2.vin",{ref:vref,onAnimationEnd:settle("vin")},
     stopNote?h(Banner,{tone:"info"},stopNote):null,
-    h("p",{className:"vhead2 "+(ok?"ok":"no")},h(Icon,{d:ok?ICON.check:ICON.cross,size:24}),ok?"Correct":"Wrong · the answer is "+vf(right)),
+    h("p",{className:"vhead2 "+(ok?"ok":"no")},h(Icon,{d:ok?ICON.check:ICON.cross,size:24,pl:1}),ok?"Correct":"Wrong · the answer is "+vf(right)),
     !ok&&cause?h("p.vcause",null,causeLine(cause)):null,
     found?h("p.vfound",null,found):null,
     q?h("p.where",null,h("span.badge",null,B.chapters[q[0]].name),B.chapters[q[0]].subs[q[4]]):card&&card.topic?h("p.where",null,h("span.badge",null,card.topic)):null,
@@ -2722,6 +2891,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   const a=ans[pos];
   const lockLeft=blk&&blk.lock&&!a?Math.max(0,blk.lock*1000-(now-shown)):0;
   if(startPos.current===null)startPos.current=pos;
+  const dir=useRef({pos,back:false,first:true});if(dir.current.pos!==pos)dir.current={pos,back:pos<dir.current.pos,first:false};   // row 6: not on the first statement (the section fades up); a mock going back slides the other way
   // reading support (4.3): never in a mock; a Reading block trains finding the words yourself
   const readBlk=!exam&&!!(blk&&blk.lock),mp=marksPref(prefs),show=!exam&&!!a;
   const mMode=exam||mp==="off"?"off":"on";
@@ -2883,21 +3053,21 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
         h("div.qread",null,
           h("div.qhead",null,h("span.eyebrow",null,exam?"Question "+(pos+1):MODE_NAME[cur.mode]||""),
             q&&!q[6]?h("span.badge.ver",{title:"This question was not found in the ministry list used at exams"},"not checked"):null),
-          h("div.qstmt",null,
+          h("div",{key:"q"+pos,className:"qstmt"+(dir.current.first?"":" qin"+(dir.current.back?" back":"")),onAnimationEnd:settle("qin")},
             storeFull?h(Banner,{tone:"warn"},"This device's storage is full: a reload now would lose this session."):null,
             resume&&pos===startPos.current&&nAns?h(Banner,{tone:"info"},"Resumed · "+nAns+" of "+queue.length+" answered"):null,
             readBlk?h("p.routine",null,"Find the verb · Is there a non? · Any sempre, solo, mai, tutti?"):null,
             h(Fig,{src:img}),
             text?h(MarkedText,{cls:"qtext",text,mode:mMode,shown:marksShown,find}):h("p.qtext",null,"This card was deleted."),
             text?h(En,{qid:q?q[5]:card&&card.qid,hot:true,marks:marksShown,off:enOff,onOpen:()=>addPeek(enPeeks),row}):null,
-            marksShown&&text?h(WordLine,{text,ch:q?q[0]:-1,B,after:show}):null),
+            text&&mMode==="on"?h("div",{className:"fold"+(marksShown?" open":""),"aria-hidden":marksShown?undefined:"true"},h("div",null,h(WordLine,{text,ch:q?q[0]:-1,B,after:show}))):null),
           h("div",{className:"abar"+(show?" answered":"")},
             exam?h("div.mockstrip",null,
               h("button.iconbtn",{type:"button","aria-label":"Previous question",disabled:pos===0,onClick:()=>go(pos-1)},h(Icon,{d:ICON["chevron-left"]})),
               h("button.mstrip",{type:"button","aria-haspopup":"dialog",onClick:()=>setSheet(true)},h("b.num",null,(pos+1)+" / "+queue.length)," · "+nAns+" answered"),
               h("button.iconbtn",{type:"button","aria-label":"Next question",disabled:last,onClick:()=>go(pos+1)},h(Icon,{d:ICON["chevron-right"]}))):null,
             readBlk&&!a?h("p.locknote",null,lockLeft?"Read first. The buttons unlock in a moment.":"Tap the words you think are traps, then answer."):null,
-            text?h(Answers,{exam,a,right,show,locked:lockLeft>0,pick}):h("button.btn",{type:"button",onClick:next},"Skip"),
+            text?h(Answers,{key:"a"+pos,exam,a,right,show,locked:lockLeft>0,pick,rb:readBlk&&!a}):h("button.btn",{type:"button",onClick:next},"Skip"),
             show?h("div.pnext",null,h("button.btn.big",{type:"button",onClick:next},last?"Finish":["Next",h(Icon,{key:"i",d:ICON["chevron-right"],size:18})])):null)),
         exam?h("div.qlearn.mockrail",null,h(MockRail,rail)):h("div.qlearn",null,show?h(Verdict,{key:pos,vref:verdictRef,B,q,qi:cur.qi,card,right,a,rule,prefs,savePrefs,marks:mMode==="on",
           stopNote:stopNote&&stopNote.pos===pos?stopNote.text:null,cause,found:readBlk&&text?foundLine(picked,text):null,tagOrder,setTagQ,last,onNext:next}):null)),
@@ -2928,7 +3098,8 @@ function Debrief({B,m,spec,exam,done,prefs,setTag,steps,list,onNext,onRevise}){
   const dE=done.E0-m.E;
   const gs=focusGroups(B,list||[]);
   const tags=prefs.tags||{};
-  return h("div.debrief",null,
+  const [fo,setFo]=useState(false),foId=useUid();
+  return h("div.debrief.din",{onAnimationEnd:settle("din")},
     h("div.dres",null,
       !done.saving&&!done.sent?h(Banner,{tone:done.stored===false?"error":"warn"},done.stored===false?
         "Not sent, and this device's storage is full: keep this page open until the connection is back.":
@@ -2956,8 +3127,8 @@ function Debrief({B,m,spec,exam,done,prefs,setTag,steps,list,onNext,onRevise}){
             r.a&&r.a.first!==r.a.pick&&r.a.first===r.right?" · your first answer was right":""]},
           r.q?h("div.tagchips",{role:"group","aria-label":"How did you miss it?"},TAG_ORDER.map(t=>h("button.chip",{key:t,type:"button","aria-pressed":String(tg===t),title:TAG_DESC[t],onClick:()=>setTag(r.q[5],t)},t+" · "+TAG_SHORT[t]))):null);})):
       h("div.derr0",null,h(EmptyState,{tone:"ok",title:"No errors in this round"})),
-    gs.length&&onNext?h("details.dfold",null,h("summary",null,"Optional: practise this session's errors again"),
-      h(FocusAreas,{B,m,groups:gs,onStart:onNext,onRevise,primary:false,unit:"error"})):null);
+    gs.length&&onNext?h("div.dfold",null,h("button.foldbtn",{type:"button","aria-expanded":String(fo),"aria-controls":foId,onClick:()=>setFo(x=>!x)},h(Chev),"Optional: practise this session's errors again"),
+      h("div",{id:foId,className:"fold"+(fo?" open":""),inert:fo?undefined:""},h("div",null,h(FocusAreas,{B,m,groups:gs,onStart:onNext,onRevise,primary:false,unit:"error"})))):null);
 }
 /* ---- coach guide: revise or not, what comes next, when to stop ---- */
 function reviseVerdict(B,m,list,sugg,whose){
@@ -3103,7 +3274,7 @@ function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress,live,
       marksPrompt?h(Banner,{tone:"info",action:{label:"Switch",run:()=>savePrefs({marks:"after",seen:{marksPrompt:1}})},onClose:()=>savePrefs({seen:{marksPrompt:1}})},
         "Your reading errors are down. Switch reading marks to After I answer?"):null,
       showIntro?h(IntroCard,{onClose:()=>savePrefs({seen:{intro:1}})}):null,
-      h(Route,{steps}),
+      h(Route,{steps,vkey:"route:"+m.today}),
       st==="done"?h("div.tomorrow",null,h("b",null,"Tomorrow: "),gc.tomorrow+" review"+(gc.tomorrow===1?"":"s")+" due"+
         (cm?" · "+cm.id+" "+cm.name+(cm.id==="M0"?" at "+Math.min(120,m.R.raw)+" of 120":" at "+pct(cm.progress)):"")):null),
     h("div.tright",null,
@@ -3129,11 +3300,11 @@ function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress,live,
 /* ---- Practice ---- */
 function ChapterRow({B,m,c,start,openRev}){
   const first=needsFirstRevision(m,c.i);
-  return h("div.chrow2",null,
+  return h("div.chrow2.vrow",{style:{"--vtn":"ch-"+c.i}},
     h("div.chtop",null,h("b.chname",null,c.name),
       B.quota[c.i]>=1.5?h("span.badge",null,"2 per exam"):null,first?h("span.badge.ver",null,"Revise first"):null,
       h("span.chrate.num",{style:{color:c.raw?tone(c.p):"var(--ink-3)"}},c.raw?pct(c.p)+" wrong":"not tried")),
-    h("div.chbar2",{"aria-hidden":"true"},h("i",{style:{width:Math.min(100,250*c.p)+"%",background:!c.raw?"var(--line-2)":tone(c.p)}})),
+    h("div.chbar2",{"aria-hidden":"true"},h(Fill,{k:"bar:ch:"+c.i,v:Math.min(1,2.5*c.p),bg:!c.raw?"var(--line-2)":tone(c.p)})),
     h("div.chfoot",null,h("span.chmeta",null,c.raw+" answer"+(c.raw===1?"":"s")+" · "+c.n+" questions"),
       h("button.btn.text",{type:"button",onClick:()=>openRev({kind:first?"first":"chapter",ch:c.i,subs:[],name:c.name})},"Revise"),
       h("button.btn.text",{type:"button",onClick:()=>start({title:c.name,mode:"p",blocks:[{label:c.name,mode:"p",revise:first?{kind:"first",ch:c.i,subs:[],name:c.name}:null,
@@ -3152,28 +3323,30 @@ function Practice({B,m,start,openRev}){
       h("section.card.launchcard",null,h("h2",null,"Mock exam"),h("p",null,"30 questions · 20 minutes, like the real one"),
         h("div.nav-row",null,h("button.btn.ghost",{type:"button",onClick:mockGo},"Start a mock")))),
     h("div.secthead",null,h("h2.eyebrow",null,"Chapters · "+{weak:"weakest first",order:"exam order",untried:"not tried first"}[sort]),
-      h(Segmented,{label:"Sort the chapters",options:[["weak","Weakest"],["order","Exam order"],["untried","Not tried"]],value:sort,onChange:setSort})),
+      h(Segmented,{label:"Sort the chapters",options:[["weak","Weakest"],["order","Exam order"],["untried","Not tried"]],value:sort,onChange:v=>vt(()=>setSort(v),{list:1})})),
     h("div.chgrid",null,rows.map(c=>h(ChapterRow,{key:c.i,B,m,c,start,openRev}))),
     h("p.note.foot",null,"Smart practice draws more from the subtopics that would cost you the most exam errors. A mock draws only questions found in the ministry list: one from every chapter and five more, 20 minutes, result at the end. "+(B.checked?B.checked.length+" of "+B.N+" questions are checked against the ministry list.":"")));
 }
 
 /* ---- Mistakes ---- */
 const riskDots=r=>r>0.5?3:r>0.25?2:r>0?1:0;
+const vtSafe=t=>String(t).toLowerCase().replace(/[^a-z0-9-]/g,"-");
 function MistakeGroup({g,B,m,by,isOpen,toggle,quizOf,openRev,row}){
+  const ever=useRef(false);if(isOpen)ever.current=true;
   const nOpen=g.items.filter(it=>!it.closed&&!it.check).length,nCheck=g.items.filter(it=>it.check).length;
   const op=g.items.filter(it=>!it.closed),mean=op.length?op.reduce((a,it)=>a+it.risk,0)/op.length:0,dots=riskDots(mean);
   const id="mg-"+String(g.key).replace(/[^a-z0-9]/gi,"-");
-  return h("div",{className:"mgroup2"+(isOpen?" open":"")},
+  return h("div",{className:"mgroup2 vrow"+(isOpen?" open":""),style:{"--vtn":"mg-"+vtSafe(by+"-"+g.key)}},
     h("button.mghead",{type:"button","aria-expanded":String(isOpen),"aria-controls":id,onClick:toggle},
-      h("span.mgchev",null,h(Icon,{d:isOpen?ICON["chevron-down"]:ICON["chevron-right"],size:18})),
+      h("span.mgchev.chev",{"aria-hidden":"true"},h(Icon,{d:ICON["chevron-right"],size:18})),
       h("span.mgname",null,h("b",null,g.name),h("span.mgsub",null,nOpen+" open · "+(nCheck?nCheck+" SIDA to check · ":"")+g.items.length+" in all")),
       h("span.riskmeter",{role:"img","aria-label":"risk "+dots+" of 3"},[0,1,2].map(i=>h("i",{key:i,className:i<dots?"on":""})))),
-    isOpen?h("div.mgbody",{id},
+    h("div",{id,className:"fold"+(isOpen?" open":""),inert:isOpen?undefined:""},h("div",null,ever.current?h("div.mgbody",null,
       h("div.mgacts",null,h("button.btn.text",{type:"button",onClick:()=>quizOf(op.length?op:g.items,g.name)},"Quiz these"),
         by==="chapter"&&g.key>=0?h("button.btn.text",{type:"button",onClick:()=>openRev({kind:"errors",ch:g.key,subs:[],name:g.name})},"Revise this chapter"):null),
       Object.keys(g.subs).sort((a,b)=>g.subs[b].reduce((x,it)=>x+it.risk,0)-g.subs[a].reduce((x,it)=>x+it.risk,0)).map(sk=>
         h("div",{key:sk},by==="chapter"&&g.key>=0?h("div.subhead",null,+sk>=0?B.chapters[g.key].subs[sk]:"Subtopic not known"):null,
-          g.subs[sk].slice().sort((a,b)=>(a.closed-b.closed)||b.risk-a.risk).map(row)))):null);
+          g.subs[sk].slice().sort((a,b)=>(a.closed-b.closed)||b.risk-a.risk).map(it=>row(it,g.key,isOpen))))):null)));
 }
 function Mistakes({B,m,start,openRev,saveCard,say}){
   const [by,setBy]=useState("chapter");
@@ -3201,10 +3374,13 @@ function Mistakes({B,m,start,openRev,saveCard,say}){
   const due=m.open.filter(it=>it.due<=m.today),nDue=due.length;
   const fo=useMemo(()=>recentFocus(B,m),[m]);   // eslint-disable-line
   const filtered=!!tag||!showClosed;
-  const row=it=>{const q=it.qi>=0?B.q[it.qi]:null,c=it.cards&&it.cards[0];
+  const vtSeen=new Set();
+  const vtName=(gk,id)=>{if(vtSeen.size>=40)return null;const n=vtSafe("row-"+gk+"-"+id);if(vtSeen.has(n))return null;vtSeen.add(n);return n;};
+  const lv=fn=>vt(fn,{list:1});
+  const row=(it,gk,open)=>{const q=it.qi>=0?B.q[it.qi]:null,c=it.cards&&it.cards[0];
     const pick=!q&&c&&c.cand&&c.cand.length;
     const rc=it.closed?"var(--line-2)":it.risk>0.5?"var(--rosso)":it.risk>0.25?"var(--giallo)":"var(--verde)";
-    return h(StatementRow,{key:(q?q[5]:c.id),q,card:q?null:c,marks:mk,cls:it.closed?"closed":"",
+    return h(StatementRow,{key:(q?q[5]:c.id),q,card:q?null:c,marks:mk,cls:it.closed?"closed":"",vtn:open?vtName(gk,q?q[5]:c.id):null,
       sub:["it is ",h("b",{key:"b"},q?vf(q[2]):vf(c.answer))," · "+it.source+" · wrong "+it.times+"×"+(it.tags.length?" · "+it.tags.join(","):"")+
         " · "+(it.closed?"closed":it.check?"to check once":it.streak?it.streak+" right since":"open")+(it.closed||it.check?"":" · next "+(it.due<=m.today?"today":fmtDate(it.due)))],
       right:h("span.risk2",{role:"img","aria-label":it.closed?"closed":"risk "+(it.risk>0.5?"high":it.risk>0.25?"medium":"low"),style:{background:rc}})},
@@ -3225,14 +3401,14 @@ function Mistakes({B,m,start,openRev,saveCard,say}){
     h("div.mlayout",null,
       h("aside.mfilters",{"aria-label":"Filters"},
         h("span.eyebrow.fhead2",null,"Filters"),
-        h("div.fgroup",null,h("span.flab",null,"Group by"),h(Segmented,{label:"Group by",options:[["chapter","Chapter"],["tag","How I miss"]],value:by,onChange:setBy})),
-        h("label.check",null,h("input",{type:"checkbox",checked:!showClosed,onChange:e=>setShowClosed(!e.target.checked)}),"Open only"),
+        h("div.fgroup",null,h("span.flab",null,"Group by"),h(Segmented,{label:"Group by",options:[["chapter","Chapter"],["tag","How I miss"]],value:by,onChange:v=>lv(()=>setBy(v))})),
+        h("label.check",null,h("input",{type:"checkbox",checked:!showClosed,onChange:e=>{const v=!e.target.checked;lv(()=>setShowClosed(v));}}),"Open only"),
         tags.length?h("div.fgroup.ftags",{role:"group","aria-label":"How I miss"},h("span.flab",null,"How I miss"),
-          tags.map(t=>h("button.chip",{key:t,type:"button","aria-pressed":String(tag===t),title:TAG_DESC[t]||"not tagged",onClick:()=>setTag(tag===t?null:t)},
+          tags.map(t=>h("button.chip",{key:t,type:"button","aria-pressed":String(tag===t),title:TAG_DESC[t]||"not tagged",onClick:()=>lv(()=>setTag(tag===t?null:t))},
             t==="?"?"not tagged":t+" · "+TAG_SHORT[t],h("span.n",null,tagCount[t])))):null),
       h("div.mlist",null,
         list.length?list.map(g=>h(MistakeGroup,{key:g.key,g,B,m,by,isOpen:!!open[g.key],toggle:()=>setOpen(o=>Object.assign({},o,{[g.key]:!o[g.key]})),quizOf,openRev,row})):
-          filtered?h(EmptyState,{title:"Nothing matches this filter",action:{label:"Clear filters",ghost:true,run:()=>{setTag(null);setShowClosed(true);}}}):
+          filtered?h(EmptyState,{title:"Nothing matches this filter",action:{label:"Clear filters",ghost:true,run:()=>lv(()=>{setTag(null);setShowClosed(true);})}}):
           h(EmptyState,{title:"No mistakes here",text:"Errors from practice, mocks and the deck land here."}))));
 }
 
@@ -3263,7 +3439,7 @@ function CoachProgress({B,m,prefs,openSettings,avg,recentN,ready,openMile}){
   const table=rows=>h("table.chtable",null,h("thead",null,h("tr",null,h("th",null,"Chapter"),h("th",null,"Answers"),h("th",null,"Wrong"))),
     h("tbody",null,rows.map(c=>h("tr",{key:c.i},h("td",null,c.name),h("td.num",null,c.raw),
       h("td.num",null,h("span.wcell",null,h("span",{style:{color:c.raw?tone(c.p):"var(--ink-3)"}},c.raw?pct(c.p):"—"),
-        h("span.minibar",{"aria-hidden":"true"},h("i",{style:{width:c.raw?Math.min(100,250*c.p)+"%":0,background:tone(c.p)}}))))))));
+        h("span.minibar",{"aria-hidden":"true"},h(Fill,{k:"bar:chmini:"+c.i,v:c.raw?Math.min(1,2.5*c.p):0,bg:tone(c.p)}))))))));
   return h("div.progress",null,
     h("section.card.pstand",{"aria-labelledby":"ps-h"},h("span.eyebrow",{id:"ps-h"},"Where you stand"),
       h(Ring,{value:noData?null:m.pass,color:m.pass>=0.6?"var(--verde)":m.pass>=0.35?"var(--giallo)":"var(--rosso)",size:120,label:"Chance to pass a mock",
@@ -3273,13 +3449,13 @@ function CoachProgress({B,m,prefs,openSettings,avg,recentN,ready,openMile}){
       aidedN?h("p.note",null,"Hollow bars: mocks with English opened. They do not count toward your last 3 or the milestones."):null),
     h("section.card.pmiles",{"aria-labelledby":"pm-h"},h("span.eyebrow",{id:"pm-h"},"Milestones"),
       h(Milestones,{miles:m.miles,sel,onSel:setSel}),
-      h(MileBar,{x:sx}),
+      h(MileBar,{x:sx,k:"sel:"}),
       h("button.btn.text",{type:"button",onClick:e=>openMile(sx.id,e.currentTarget)},"What it takes, with your numbers",h(Icon,{d:ICON["chevron-right"],size:16})),
-      h("div.mphone",null,m.miles.map(x=>h(MileBar,{key:x.id,x})))),
+      h("div.mphone",null,m.miles.map(x=>h(MileBar,{key:x.id,x,k:"ph:"})))),
     h("section.card.ppat",{"aria-labelledby":"pp-h"},h("span.eyebrow",{id:"pp-h"},"How you miss"),
       m.R.raw<30?h("p.note",null,"This fills in after about 30 answers."):
       m.pat.map(x=>h("div.patrow",{key:x.label},h("span.plab",null,x.label),h("b.prate.num",{style:{color:x.n?tone(x.w/x.n):"var(--ink-3)"}},x.n?pct(x.w/x.n)+" wrong":"—"),
-        h("span.pbar",{"aria-hidden":"true"},h("i",{style:{width:x.n?Math.min(100,250*x.w/x.n)+"%":0,background:x.n?tone(x.w/x.n):"transparent"}})),
+        h("span.pbar",{"aria-hidden":"true"},h(Fill,{k:"bar:pat:"+x.label,v:x.n?Math.min(1,2.5*x.w/x.n):0,bg:x.n?tone(x.w/x.n):"transparent"})),
         h("span.pmeta",null,x.w+" of "+x.n+" answers · last 60 days")))),
     h("section.card.ptime",{"aria-labelledby":"pt-h"},h("span.eyebrow",{id:"pt-h"},"Time"),h(PaceCard,{m,full:true}),
       h("div.statline",null,
@@ -3479,7 +3655,7 @@ function Chapters({visible,chapters,saveChapter,deleteChapter,say}){
                            :h("button",{onClick:()=>setConfirmDel(a.id),title:"delete this result"},"×"))))))
     ]:h("div.empty",null,h("strong",null,"No chapter results yet"),h("p",null,"Log the score of each chapter test above. Only the number matters here — the wrong questions themselves go in through Add.")),
     untouched.length?h("div.sect",{style:{marginTop:24}},h("h2",null,"Not yet drilled"),
-      h("div.untouched",null,untouched.map(c=>h("button",{key:c,onClick:()=>{setCh(c);window.scrollTo({top:0,behavior:"smooth"});}},(SIGN_CHAPTERS.has(c)?"▲ ":"")+c))),
+      h("div.untouched",null,untouched.map(c=>h("button",{key:c,onClick:()=>{setCh(c);window.scrollTo({top:0,behavior:REDUCED()?"auto":"smooth"});}},(SIGN_CHAPTERS.has(c)?"▲ ":"")+c))),
       h("p.note",null,"▲ = signs chapters. Click one to select it in the form.")):null);
 }
 
