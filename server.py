@@ -242,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
                 with LOCK:
                     return self._json(200, list(STATE[k].values()))
         if p == "/health":     return self._json(200, {"ok": True, "version": STATE["version"]})
-        if p in ("/bank/quiz.json", "/bank/notes.json", "/bank/en.json", "/bank/gloss.json"):   # revalidated: a rebuilt bank shows up at once
+        if p in ("/bank/quiz.json", "/bank/notes.json", "/bank/en.json", "/bank/gloss.json", "/bank/why.json"):   # revalidated: a rebuilt bank shows up at once
             return self._file(os.path.join(HERE, "bank", p.rsplit("/", 1)[1]), "application/json; charset=utf-8", revalidate=True)
         m = re.fullmatch(r"/bank/img/(\d{1,5})\.png", p)
         if m:
