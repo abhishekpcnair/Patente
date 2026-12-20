@@ -1,5 +1,5 @@
 {
- "version": 503,
+ "version": 505,
  "cards": {
   "E12-2": {
    "answer": "V",
@@ -1486,9 +1486,11 @@
    "question": "Durante la marcia per file parallele, percorrendo la corsia di sinistra, bisogna mantenere in funzione l'indicatore di direzione sinistro",
    "rule": "",
    "figure": "",
-   "correctDays": [],
+   "correctDays": [
+    "2026-12-20"
+   ],
    "wrong": 2,
-   "seen": 3,
+   "seen": 4,
    "last": "2026-12-20",
    "link": "exact",
    "qid": "5c76743fa1",
@@ -1665,9 +1667,11 @@
    "question": "Quando si vuole cambiare corsia l'uso dell'indicatore di direzione è facoltativo se ci sono le strisce discontinue (tratteggiate)",
    "rule": "Real exam error. The indicator is <b>always obligatory</b> for a lane change. <b>facoltativo</b> = optional. Broken lines only say that you may cross them.",
    "figure": "",
-   "correctDays": [],
+   "correctDays": [
+    "2026-12-20"
+   ],
    "wrong": 2,
-   "seen": 2,
+   "seen": 3,
    "link": "exact",
    "qid": "8cdcd1c32b",
    "ch": 12,
@@ -19537,6 +19541,15 @@
      "mode": "t",
      "title": "Today",
      "n": 42
+    },
+    "s-mxvnasnsi2pe": {
+     "id": "s-mxvnasnsi2pe",
+     "start": 1797759013528,
+     "end": 1797759140557,
+     "activeMs": 127029,
+     "mode": "r",
+     "title": "Focus · Norme di circolazione",
+     "n": 8
     }
    },
    "events": [
@@ -19989,6 +20002,78 @@
      "s",
      1797755307190,
      "s-mxvk20xdjspx"
+    ],
+    [
+     "8cdcd1c32b",
+     1,
+     11541,
+     0,
+     "r",
+     1797759025069,
+     "s-mxvnasnsi2pe"
+    ],
+    [
+     "2ad9ac5f7d",
+     1,
+     5880,
+     0,
+     "s",
+     1797759031741,
+     "s-mxvnasnsi2pe"
+    ],
+    [
+     "5c76743fa1",
+     1,
+     9960,
+     0,
+     "r",
+     1797759042550,
+     "s-mxvnasnsi2pe"
+    ],
+    [
+     "aaf8b1f375",
+     1,
+     17065,
+     0,
+     "s",
+     1797759060390,
+     "s-mxvnasnsi2pe"
+    ],
+    [
+     "46116b0218",
+     1,
+     26985,
+     0,
+     "r",
+     1797759093294,
+     "s-mxvnasnsi2pe"
+    ],
+    [
+     "8bb80c08b9",
+     1,
+     8080,
+     0,
+     "s",
+     1797759102373,
+     "s-mxvnasnsi2pe"
+    ],
+    [
+     "b5fec32a9d",
+     1,
+     9509,
+     0,
+     "r",
+     1797759113013,
+     "s-mxvnasnsi2pe"
+    ],
+    [
+     "79d99b93ff",
+     1,
+     25967,
+     0,
+     "s",
+     1797759139773,
+     "s-mxvnasnsi2pe"
     ]
    ]
   }
@@ -20017,5 +20102,5 @@
    }
   }
  },
- "logVersion": 68
+ "logVersion": 69
 }
