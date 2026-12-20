@@ -540,7 +540,7 @@ button.thumb{appearance:none;padding:0;border:0;background:none;cursor:zoom-in;f
 .helprow .pill{appearance:none;margin:0;font:600 var(--fs-meta) var(--ui);letter-spacing:.02em;text-transform:none;min-height:32px;padding:4px 14px;border-radius:var(--r-pill);
   border:1px solid var(--line-ctl);background:var(--panel);color:var(--ink-2);cursor:pointer}
 .helprow .pill:hover:not(:disabled){color:var(--ink);border-color:var(--ink-2)}
-.helprow .pill[aria-pressed="true"],.helprow .pill[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.helprow .pill[aria-pressed="true"],.helprow .pill[aria-expanded="true"],.helprow .pill[aria-pressed="true"]:hover:not(:disabled),.helprow .pill[aria-expanded="true"]:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:var(--panel)}
 .helprow .pill:disabled{opacity:.55;cursor:default}
 .helprow .skip{margin-left:auto}
 @media (pointer:coarse){.helprow .pill{min-height:44px}}
@@ -559,6 +559,26 @@ button.thumb{appearance:none;padding:0;border:0;background:none;cursor:zoom-in;f
 .mk.lim.on{text-decoration-color:var(--ink-2)}
 .w{cursor:pointer;border-radius:3px}
 .w.pick{outline:1.5px solid var(--blu);outline-offset:1px;border-radius:3px}
+.wmode .w{text-decoration:underline dotted var(--ink-3) 1.5px;text-underline-offset:.22em}
+.wmode .w.pick{outline:none;background:var(--giallo-w);box-shadow:0 0 0 2px var(--giallo-w);text-decoration:none}
+.mywords{margin:var(--s-2) 0 0;font-size:var(--fs-meta);color:var(--ink-2)}
+.mywords.on{padding:var(--s-2) var(--s-3);border-radius:var(--r-2,8px);background:var(--sunk)}
+.mwhint{margin:0 0 4px;color:var(--ink-3)}
+.mwlist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.mwlist li{display:inline-flex;align-items:center;gap:2px}
+.mwlist b{color:var(--ink)}
+.mwx{appearance:none;border:0;background:none;color:var(--ink-3);cursor:pointer;padding:4px;display:inline-flex;border-radius:50%}
+.mwx:hover{color:var(--ink);background:var(--line)}
+.wordshead{display:flex;gap:var(--s-3);align-items:center;justify-content:space-between;flex-wrap:wrap}
+.wchips{list-style:none;margin:var(--s-2) 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.wchips .chip span{color:var(--ink-2)}
+.wchips .chip[aria-pressed="true"] span{color:inherit;opacity:.85}
+.wdetail{margin-top:var(--s-3);display:grid;gap:var(--s-3)}
+.wdhead{display:flex;gap:var(--s-3);align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.wdhead h3{margin:0}
+.wdacts{display:flex;gap:var(--s-2);flex-wrap:wrap}
+.wdedit{display:flex;gap:var(--s-2);flex-wrap:wrap}
+.wdedit input{flex:1;min-width:12em;font:inherit;padding:8px 10px;border:1px solid var(--line-2);border-radius:6px;background:var(--panel);color:var(--ink)}
 .mk.found::after{content:"";position:absolute;left:50%;top:-.35em;width:10px;height:5px;margin-left:-5px;
   border-left:2px solid var(--verde);border-bottom:2px solid var(--verde);transform:rotate(-45deg)}
 .abar{display:grid;gap:var(--s-2)}
@@ -1274,7 +1294,7 @@ class Boundary extends React.Component{
 
 /* ============ App ============ */
 const PREFS_DEFAULT={id:"me",revise:true,en:"tap",budget:25,buffer:7,examDate:null,hidden:{},revised:{},tags:{},
-  textSize:"normal",noteHide:{},seen:{},marks:"after",enMock:false};   // maps must stay objects here, or mergePrefs turns a null into null
+  textSize:"normal",noteHide:{},seen:{},marks:"after",enMock:false,words:{}};   // maps must stay objects here, or mergePrefs turns a null into null
 const TEXT_LABEL={normal:"Normal",large:"Large",xlarge:"Extra large"},TEXT_NEXT={normal:"large",large:"xlarge",xlarge:"normal"};
 function mergePrefs(cur,patch){   // same rules as the server: maps merge key by key, null removes
   const out=Object.assign({},cur);
@@ -1484,7 +1504,7 @@ function App(){
     h("section",Object.assign({key:"t",id:"panel-today",hidden:view!=="today",role:"tabpanel","aria-labelledby":"tab-today"},ent("today")),skel("today")||h(React.Fragment,null,logBanner,h(Today,{B:bank,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress:()=>go("progress"),
       live:session?null:live,resumeLive,endLive,start,reloadLog,openMile}))),
     h("section",Object.assign({key:"p",id:"panel-practice",hidden:view!=="practice",role:"tabpanel","aria-labelledby":"tab-practice"},ent("practice")),skel("cards")||h(Practice,{B:bank,m,start,openRev})),
-    h("section",Object.assign({key:"m",id:"panel-mistakes",hidden:view!=="mistakes",role:"tabpanel","aria-labelledby":"tab-mistakes"},ent("mistakes")),skel("rows")||h(Mistakes,{B:bank,m,start,openRev,saveCard,say})),
+    h("section",Object.assign({key:"m",id:"panel-mistakes",hidden:view!=="mistakes",role:"tabpanel","aria-labelledby":"tab-mistakes"},ent("mistakes")),skel("rows")||h(Mistakes,{B:bank,m,start,openRev,saveCard,say,prefs,savePrefs})),
     h("section",Object.assign({key:"g",id:"panel-progress",hidden:view!=="progress",role:"tabpanel","aria-labelledby":"tab-progress"},ent("progress")),skel("cards")||h(CoachProgress,{B:bank,m,prefs,openSettings:()=>setSettingsOpen(true),avg,recentN:recent.length,ready,openMile})),
     h("section",Object.assign({key:"d",id:"panel-deck",hidden:view!=="deck",role:"tabpanel","aria-labelledby":"tab-deck"},ent("deck")),
       h("div.deckhead",null,h("h2",null,"Deck"),
@@ -1788,6 +1808,28 @@ function En({qid,init,hot,marks,onOpen,off,row}){
   if(row)return h(React.Fragment,null,h("div.helprow",null,btn,row),txt?fold("div",h("p.entx.qen",{lang:"en"},txt)):null);
   if(none)return null;
   return h("span.en",null,btn,txt?fold("span",h("span.entx",{lang:"en"},txt)):null);
+}
+/* words you did not understand: prefs.words {word:{n,q:[qid…],d,own}}; meanings from bank/gloss.json (one per word form), loaded on first use */
+let GL=null,GLP=null;
+function loadGloss(){return GLP||(GLP=fetch("bank/gloss.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>(GL=d||{})));}
+const wkey=t=>String(t||"").toLowerCase().replace(/’/g,"'").replace(/\s+/g," ").trim();
+function glossOf(w,words){   // your own meaning first, then the trap-word list, then the glossary; "l'auto" joins "the" and "car"
+  const e=words&&words[w];if(e&&e.own)return e.own;if(GLOSS[w])return GLOSS[w];if(!GL)return"";if(GL[w])return GL[w];
+  const ps=w.split(/['\s]+/).filter(Boolean);return ps.length>1?ps.map(x=>GLOSS[x]||GL[x]||x).join(" "):"";}
+function useGloss(){const [,t]=useState(0);useEffect(()=>{if(!GL)loadGloss().then(()=>t(x=>x+1));},[]);}
+const wordsIn=(text,words)=>{if(!text||!words)return[];const out=[],seen=new Set();
+  markUnits(String(text)).forEach(u=>{if(u.i===undefined)return;const k=wkey(u.w||u.t);if(words[k]&&!seen.has(k)){seen.add(k);out.push(k);}});return out;};
+const wordRe=w=>new RegExp("(^|[^\\p{L}])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/'/g,"['’]")+"(?![\\p{L}])","iu");
+/* the line under a statement: in word mode the words you tapped, with their meaning and a remove button;
+   otherwise the words from your list that are in this statement, as a reminder */
+function MyWords({text,words,active,remove}){
+  useGloss();
+  const ks=wordsIn(text,words);
+  if(!active&&!ks.length)return null;
+  return h("div",{className:"mywords"+(active?" on":"")},
+    active?h("p.mwhint",null,ks.length?"Saved to Your words. Tap a word again to remove it.":"Tap each word you don't understand. It is saved with its meaning."):null,
+    ks.length?h("ul.mwlist",null,ks.map(k=>h("li",{key:k},h("b",{lang:"it"},k),h("span",null," = "+(glossOf(k,words)||"no meaning yet")),
+      active&&remove?h("button.mwx",{type:"button","aria-label":"Remove "+k,onClick:()=>remove(k)},h(Icon,{d:ICON.close,size:14})):null))):null);
 }
 const bankImg=n=>n?"bank/img/"+n+".png":null;
 const subKey=(c,s)=>c+":"+s;
@@ -2288,7 +2330,7 @@ function Lightbox({src,onClose}){   // a modal <dialog>: top layer, native focus
 /* a statement with its marks, from a memo so a timer tick does not rebuild the spans; the legend is for screen readers */
 function MarkedText({tag,cls,text,mode,shown,find,lang}){
   const n=find&&find.picked?find.picked.size:0;
-  const kids=useMemo(()=>markText(text,mode,shown,lang||"it",find),[text,mode,shown,lang,n,find&&find.toggle?1:0]);   // eslint-disable-line
+  const kids=useMemo(()=>markText(text,mode,shown,lang||"it",find),[text,mode,shown,lang,n,find&&find.toggle?1:0,find&&find.v]);   // eslint-disable-line
   const id=useUid(),leg=mode!=="off"&&shown?markLegend(text):null;
   return h(React.Fragment,null,h(tag||"p",{className:cls,lang:lang||"it","aria-describedby":leg?id:undefined},kids),leg?h("span.sr-only",{id},leg):null);
 }
@@ -2873,6 +2915,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   const pickFrom=useRef(Date.now()+200);             // V / F are ignored for the first 200 ms of a statement
   const [marksOn,setMarksOn]=useState(false);        // "Mark words" for this question
   const [picked,setPicked]=useState(()=>new Set());  // Reading block: the words tapped as traps (unit indexes)
+  const [wmode,setWmode]=useState(false);             // "Words I don't know": tap words to save them; stays on until switched off
   const enPeeks=useRef((R0.enPeeks||[]).slice()),markPeeks=useRef((R0.markPeeks||[]).slice());   // positions where English / the marks were opened; older saves lack them
   const [peeks,setPeeks]=useState(0);
   const [storeFull,setStoreFull]=useState(false);
@@ -2902,6 +2945,13 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   const tagOrder=cause?["L","R","K","C","D"]:TAG_ORDER;   // a reading cause puts Italian and rushed first; nothing is pre-selected
   const addPeek=r=>{if(r.current.indexOf(pos)<0){r.current=r.current.concat([pos]);setPeeks(x=>x+1);}};
   const toggleMarks=()=>{if(!marksOn)addPeek(markPeeks);setMarksOn(!marksOn);};
+  const words=(prefs&&prefs.words)||{};
+  const canWords=!exam&&!!(q||card);
+  function toggleWord(text,i,qid){const u=markUnits(text).find(x=>x.i===i);if(!u)return;const k=wkey(u.w||u.t);if(!k)return;
+    const e=words[k];
+    if(e){savePrefs({words:{[k]:null}});setAnnounce("Removed "+k+" from your words");return;}
+    savePrefs({words:{[k]:{n:1,q:qid?[qid]:[],d:lday()}}});setAnnounce("Saved "+k+" to your words");}
+  function removeWord(k){savePrefs({words:{[k]:null}});setAnnounce("Removed "+k+" from your words");}
   const togglePick=useCallback(i=>setPicked(st=>{const n=new Set(st);if(n.has(i))n.delete(i);else n.add(i);return n;}),[]);
   const left=exam?Math.max(0,EXAM_SECS-Math.floor((now-startTs.current)/1000)):0;
   useEffect(()=>{if(!(exam&&!done)&&!lockLeft)return;const t=setInterval(()=>setNow(Date.now()),exam?1000:200);return()=>clearInterval(t);},[exam,done,lockLeft>0]);
@@ -3002,6 +3052,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
       if(k==="v"||k==="f"){e.preventDefault();if(e.repeat||Date.now()<pickFrom.current)return;pick(k==="v"?"V":"F");}
       else if(k==="e"){e.preventDefault();window.dispatchEvent(new Event("en-toggle"));}
       else if(k==="m"){if(canMark){e.preventDefault();toggleMarks();}}
+      else if(k==="w"){if(canWords){e.preventDefault();setWmode(x=>!x);}}
       else if(k==="escape"){e.preventDefault();if(exam&&confirm)setConfirm(null);else quit();}
       else if(exam&&k==="arrowright"&&pos<queue.length-1){e.preventDefault();go(pos+1);}
       else if(exam&&k==="arrowleft"&&pos>0){e.preventDefault();go(pos-1);}
@@ -3032,12 +3083,15 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     const blkStart=queue.findIndex(x=>x.bi===cur.bi),blkLen=blk.items.length;
     const last=pos>=queue.length-1;
     const text=q?q[1]:card?card.question:null,img=q&&q[3]?bankImg(q[3]):card&&card.img?card.img:null;
-    const find=findMode?{picked,toggle:a?null:togglePick}:null;
+    const qidNow=q?q[5]:card&&card.qid||null;
+    const wPicked=wmode&&text?new Set(markUnits(text).filter(u=>u.i!==undefined&&words[wkey(u.w||u.t)]).map(u=>u.i)):null;
+    const find=wmode&&text?{picked:wPicked,toggle:i=>toggleWord(text,i,qidNow),v:Object.keys(words).length+":"+[...wPicked].join(",")}:findMode?{picked,toggle:a?null:togglePick}:null;
     const laneState=k=>{const r=ans[k]?(ans[k].pick===rightOf(k)?"ok":"no"):k<pos?"skip":"";return(k===pos?"cur ":"")+r;};
     const enOff=exam&&!prefs.enMock;   // a mock has no English unless the setting is on
     const hint=exam?[["V","true"],["F","false"]].concat(enOff?[]:[["E","English"]],[["Enter","next"],["← →","move"],["Esc","leave"]]):
-      [["V","true"],["F","false"],["E","English"]].concat(mp==="after"&&!readBlk?[["M","mark words"]]:[],[["Enter","next"],["Esc","stop and save"]]);
+      [["V","true"],["F","false"],["E","English"]].concat(mp==="after"&&!readBlk?[["M","mark words"]]:[],canWords?[["W","unknown words"]]:[],[["Enter","next"],["Esc","stop and save"]]);
     const row=[canMark?h("button.pill",{key:"mk",type:"button","aria-pressed":String(marksOn),onClick:toggleMarks},"Mark words"):null,
+      canWords?h("button.pill",{key:"wd",type:"button","aria-pressed":String(wmode),onClick:()=>setWmode(x=>!x)},"Words I don't know"):null,
       !exam&&!a?h("button.btn.text.skip",{key:"sk",type:"button",onClick:next},"Skip",h(Icon,{d:ICON["chevron-right"],size:16})):null];
     const rail=exam?{n:queue.length,ans,pos,go:goRef,nAns,confirm,last,
       back:()=>go(pos-1),next:()=>go(pos+1),finish:askFinish,leave:()=>{if(!nAns)leaveMock();else askConfirm("leave");},
@@ -3053,12 +3107,13 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
         h("div.qread",null,
           h("div.qhead",null,h("span.eyebrow",null,exam?"Question "+(pos+1):MODE_NAME[cur.mode]||""),
             q&&!q[6]?h("span.badge.ver",{title:"This question was not found in the ministry list used at exams"},"not checked"):null),
-          h("div",{key:"q"+pos,className:"qstmt"+(dir.current.first?"":" qin"+(dir.current.back?" back":"")),onAnimationEnd:settle("qin")},
+          h("div",{key:"q"+pos,className:"qstmt"+(wmode&&text?" wmode":"")+(dir.current.first?"":" qin"+(dir.current.back?" back":"")),onAnimationEnd:settle("qin")},
             storeFull?h(Banner,{tone:"warn"},"This device's storage is full: a reload now would lose this session."):null,
             resume&&pos===startPos.current&&nAns?h(Banner,{tone:"info"},"Resumed · "+nAns+" of "+queue.length+" answered"):null,
             readBlk?h("p.routine",null,"Find the verb · Is there a non? · Any sempre, solo, mai, tutti?"):null,
             h(Fig,{src:img}),
-            text?h(MarkedText,{cls:"qtext",text,mode:mMode,shown:marksShown,find}):h("p.qtext",null,"This card was deleted."),
+            text?h(MarkedText,{cls:"qtext",text,mode:wmode&&mMode==="off"?"on":mMode,shown:marksShown,find}):h("p.qtext",null,"This card was deleted."),
+            text&&!exam?h(MyWords,{text,words,active:wmode,remove:removeWord}):null,
             text?h(En,{qid:q?q[5]:card&&card.qid,hot:true,marks:marksShown,off:enOff,onOpen:()=>addPeek(enPeeks),row}):null,
             text&&mMode==="on"?h("div",{className:"fold"+(marksShown?" open":""),"aria-hidden":marksShown?undefined:"true"},h("div",null,h(WordLine,{text,ch:q?q[0]:-1,B,after:show}))):null),
           h("div",{className:"abar"+(show?" answered":"")},
@@ -3348,7 +3403,7 @@ function MistakeGroup({g,B,m,by,isOpen,toggle,quizOf,openRev,row}){
         h("div",{key:sk},by==="chapter"&&g.key>=0?h("div.subhead",null,+sk>=0?B.chapters[g.key].subs[sk]:"Subtopic not known"):null,
           g.subs[sk].slice().sort((a,b)=>(a.closed-b.closed)||b.risk-a.risk).map(it=>row(it,g.key,isOpen))))):null)));
 }
-function Mistakes({B,m,start,openRev,saveCard,say}){
+function Mistakes({B,m,start,openRev,saveCard,say,prefs,savePrefs}){
   const [by,setBy]=useState("chapter");
   const [tag,setTag]=useState(null);
   const [showClosed,setShowClosed]=useState(true);
@@ -3398,6 +3453,7 @@ function Mistakes({B,m,start,openRev,saveCard,say}){
         h("button",{type:"button",className:nDue?"btn ghost":"btn big","data-primary":nDue?undefined:"",onClick:()=>quizOf(m.open.length?m.open:m.M.items,"Your riskiest mistakes")},"Quiz the riskiest 30",nDue?null:h("kbd",null,"Enter")))),
     fo.groups.length?h("section.sect",null,h("h2",null,"Focus areas · from "+fo.from),
       h(FocusAreas,{B,m,groups:fo.groups,onStart:start,onRevise:openRev,primary:false,unit:fo.from.indexOf("errors")>-1?"error":"open mistake"})):null,
+    h(WordsSection,{B,m,prefs,savePrefs,start,say}),
     h("div.mlayout",null,
       h("aside.mfilters",{"aria-label":"Filters"},
         h("span.eyebrow.fhead2",null,"Filters"),
@@ -3410,6 +3466,44 @@ function Mistakes({B,m,start,openRev,saveCard,say}){
         list.length?list.map(g=>h(MistakeGroup,{key:g.key,g,B,m,by,isOpen:!!open[g.key],toggle:()=>setOpen(o=>Object.assign({},o,{[g.key]:!o[g.key]})),quizOf,openRev,row})):
           filtered?h(EmptyState,{title:"Nothing matches this filter",action:{label:"Clear filters",ghost:true,run:()=>lv(()=>{setTag(null);setShowClosed(true);})}}):
           h(EmptyState,{title:"No mistakes here",text:"Errors from practice, mocks and the deck land here."}))));
+}
+
+/* ---- Your words: the words you marked as not understood, with their meaning and the statements they came from ---- */
+function WordsSection({B,m,prefs,savePrefs,start,say}){
+  useGloss();
+  const words=(prefs&&prefs.words)||{};
+  const [open,setOpen]=useState(false),[sel,setSel]=useState(null),[edit,setEdit]=useState(null),[val,setVal]=useState("");
+  const keys=Object.keys(words).sort((a,b)=>(words[b].d||"").localeCompare(words[a].d||"")||a.localeCompare(b));
+  if(!keys.length)return h("section.sect.words",null,h("h2",null,"Your words"),
+    h("p.note",null,"While answering, press W or tap “Words I don't know”, then tap any word you don't understand. It is saved here with its meaning."));
+  const exOf=k=>{const e=words[k],out=[];(e.q||[]).forEach(id=>{const i=B.byQid[id];if(i!==undefined&&out.indexOf(i)<0)out.push(i);});
+    if(out.length<3){const re=wordRe(k);for(let i=0;i<B.q.length&&out.length<3;i++)if(out.indexOf(i)<0&&re.test(B.q[i][1]))out.push(i);}
+    return out;};
+  const practise=()=>{const used=new Set(),its=[];
+    keys.forEach(k=>{const re=wordRe(k);let n=0;
+      (words[k].q||[]).forEach(id=>{const i=B.byQid[id];if(i!==undefined&&!used.has(i)){used.add(i);its.push({qi:i,mode:"p"});n++;}});
+      for(let i=0;i<B.q.length&&n<3;i++)if(!used.has(i)&&re.test(B.q[i][1])){used.add(i);its.push({qi:i,mode:"p"});n++;}});
+    const list=its.slice(0,30);
+    if(!list.length){say("No questions with these words",true);return;}
+    start({title:"Your words",mode:"p",blocks:[{label:"Your words",mode:"p",items:list}]});};
+  const shown=open?keys:keys.slice(0,12);
+  const saveOwn=k=>{const v=val.trim();savePrefs({words:{[k]:Object.assign({},words[k],{own:v||undefined})}});setEdit(null);};
+  return h("section.sect.words",null,
+    h("div.wordshead",null,h("h2",null,"Your words · "+keys.length),
+      h("button.btn.ghost",{type:"button",onClick:practise},"Practise questions with these words")),
+    h("p.note",null,"Words you marked while answering. Tap one to see where it was used."),
+    h("ul.wchips",null,shown.map(k=>h("li",{key:k},h("button.chip",{type:"button","aria-pressed":String(sel===k),onClick:()=>{setSel(sel===k?null:k);setEdit(null);}},
+      h("b",{lang:"it"},k),h("span",null," "+(glossOf(k,words)||"…")))))),
+    keys.length>12?h("button.btn.text",{type:"button",onClick:()=>setOpen(o=>!o)},open?"Show fewer":"Show all "+keys.length):null,
+    sel&&words[sel]?h("div.card.wdetail",null,
+      h("div.wdhead",null,h("h3",null,h("span",{lang:"it"},sel)," = ",glossOf(sel,words)||"no meaning yet"),
+        h("div.wdacts",null,
+          h("button.btn.text",{type:"button",onClick:()=>{setEdit(sel);setVal(words[sel].own||"");}},"Write my own meaning"),
+          h("button.btn.text",{type:"button",onClick:()=>{savePrefs({words:{[sel]:null}});setSel(null);say("Removed "+sel);}},"I know it now"))),
+      edit===sel?h("form.wdedit",{onSubmit:e=>{e.preventDefault();saveOwn(sel);}},
+        h("input",{type:"text",value:val,autoFocus:true,"aria-label":"Your meaning for "+sel,placeholder:GL&&GL[sel]||"",onChange:e=>setVal(e.target.value)}),
+        h("button.btn",{type:"submit"},"Save"),h("button.btn.text",{type:"button",onClick:()=>setEdit(null)},"Cancel")):null,
+      exOf(sel).map(i=>h(StatementRow,{key:i,q:B.q[i],sub:["it is ",h("b",{key:"b"},vf(B.q[i][2]))]}))):null);
 }
 
 /* ---- Progress (coach part) ---- */
