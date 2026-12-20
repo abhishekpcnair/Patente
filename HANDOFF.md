@@ -139,3 +139,4 @@ Open decisions: go for step 0; go for step 1; word help only after the answer pl
 - Picture questions (3,983) got a second pass using a description of each of the 413 pictures made by looking at the image (scratch `figdesc.json`, not shipped).
 - Shown as "Why:" at the top of the verdict after a wrong answer (a "Why?" button after a right one) and under each wrong statement in the debrief.
 - "This reason looks wrong" saves `prefs.whyFlag[qid]=day`; review those flags and fix `bank/why.json`. Reasons are unverified by a person: some are thin or generic.
+- 2026-12-20: reasons for the 458 questions answered wrong so far were checked against the pictures (opened) and rules; 91 rewritten (change lists in scratch `why/chk/changes*.txt`).
