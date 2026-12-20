@@ -593,6 +593,10 @@ button.thumb{appearance:none;padding:0;border:0;background:none;cursor:zoom-in;f
 .vcause,.vfound{margin:0 0 var(--s-3);font-size:var(--fs-body);line-height:1.5;color:var(--ink)}
 .vfound{color:var(--ink-2)}
 .verdict.v2 .rule{font-size:var(--fs-body);line-height:1.55}
+.why{display:grid;gap:2px;justify-items:start;padding:var(--s-2) var(--s-3);border-left:3px solid var(--blu);background:var(--blu-w);border-radius:0 var(--r-2) var(--r-2) 0}
+.whytx{margin:0;font-size:var(--fs-body);line-height:1.5;color:var(--ink);max-width:64ch}
+.whyflag{font-size:var(--fs-min);color:var(--ink-3);padding:0;min-height:0}
+.srow .why{margin-top:6px}
 .vnext{margin-top:var(--s-5)}
 .vnext .btn{width:100%}
 /* one column below 1000 px: the verdict comes under the statement, the answers stay in a sticky bar at the bottom */
@@ -1294,7 +1298,7 @@ class Boundary extends React.Component{
 
 /* ============ App ============ */
 const PREFS_DEFAULT={id:"me",revise:true,en:"tap",budget:25,buffer:7,examDate:null,hidden:{},revised:{},tags:{},
-  textSize:"normal",noteHide:{},seen:{},marks:"after",enMock:false,words:{}};   // maps must stay objects here, or mergePrefs turns a null into null
+  textSize:"normal",noteHide:{},seen:{},marks:"after",enMock:false,words:{},whyFlag:{}};   // maps must stay objects here, or mergePrefs turns a null into null
 const TEXT_LABEL={normal:"Normal",large:"Large",xlarge:"Extra large"},TEXT_NEXT={normal:"large",large:"xlarge",xlarge:"normal"};
 function mergePrefs(cur,patch){   // same rules as the server: maps merge key by key, null removes
   const out=Object.assign({},cur);
@@ -1830,6 +1834,19 @@ function MyWords({text,words,active,remove}){
     active?h("p.mwhint",null,ks.length?"Saved to Your words. Tap a word again to remove it.":"Tap each word you don't understand. It is saved with its meaning."):null,
     ks.length?h("ul.mwlist",null,ks.map(k=>h("li",{key:k},h("b",{lang:"it"},k),h("span",null," = "+(glossOf(k,words)||"no meaning yet")),
       active&&remove?h("button.mwx",{type:"button","aria-label":"Remove "+k,onClick:()=>remove(k)},h(Icon,{d:ICON.close,size:14})):null))):null);
+}
+/* why an answer is what it is: bank/why.json, qid -> one or two sentences, written for this app from the official answer */
+let WHY=null,WHYP=null;
+function loadWhy(){return WHYP||(WHYP=fetch("bank/why.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>(WHY=d||{})));}
+function WhyLine({qid,prefs,savePrefs,fold}){   // fold: a "Why?" button first (after a right answer)
+  const [,t]=useState(0),[op,setOp]=useState(!fold);
+  useEffect(()=>{if(!WHY)loadWhy().then(()=>t(x=>x+1));},[]);
+  useEffect(()=>{setOp(!fold);},[qid,fold]);
+  const txt=qid&&WHY?WHY[qid]:null;if(!txt)return null;
+  if(!op)return h("button.btn.text.whybtn",{type:"button",onClick:()=>setOp(true)},"Why?");
+  const flagged=!!(prefs&&prefs.whyFlag&&prefs.whyFlag[qid]);
+  return h("div.why",null,h("p.whytx",null,h("b",null,"Why: "),txt),
+    savePrefs?h("button.btn.text.whyflag",{type:"button",disabled:flagged,onClick:()=>savePrefs({whyFlag:{[qid]:lday()}})},flagged?"Flagged, thanks: it will be checked":"This reason looks wrong"):null);
 }
 const bankImg=n=>n?"bank/img/"+n+".png":null;
 const subKey=(c,s)=>c+":"+s;
@@ -2845,6 +2862,7 @@ function Verdict({vref,B,q,qi,card,right,a,rule,prefs,savePrefs,marks,stopNote,c
   return h("div.verdict.v2.vin",{ref:vref,onAnimationEnd:settle("vin")},
     stopNote?h(Banner,{tone:"info"},stopNote):null,
     h("p",{className:"vhead2 "+(ok?"ok":"no")},h(Icon,{d:ok?ICON.check:ICON.cross,size:24,pl:1}),ok?"Correct":"Wrong · the answer is "+vf(right)),
+    q?h(WhyLine,{qid:q[5],prefs,savePrefs,fold:ok}):null,
     !ok&&cause?h("p.vcause",null,causeLine(cause)):null,
     found?h("p.vfound",null,found):null,
     q?h("p.where",null,h("span.badge",null,B.chapters[q[0]].name),B.chapters[q[0]].subs[q[4]]):card&&card.topic?h("p.where",null,h("span.badge",null,card.topic)):null,
@@ -3180,6 +3198,7 @@ function Debrief({B,m,spec,exam,done,prefs,setTag,steps,list,onNext,onRevise}){
         return h(StatementRow,{key:r.k,q:r.q,card:r.card,marks:marksPref(prefs)!=="off",
           sub:[(r.a?"You said "+vf(r.a.pick):"Not answered")+" · it is ",h("b",{key:"b"},vf(r.right)),
             r.a&&r.a.first!==r.a.pick&&r.a.first===r.right?" · your first answer was right":""]},
+          r.q?h(WhyLine,{qid:r.q[5]}):null,
           r.q?h("div.tagchips",{role:"group","aria-label":"How did you miss it?"},TAG_ORDER.map(t=>h("button.chip",{key:t,type:"button","aria-pressed":String(tg===t),title:TAG_DESC[t],onClick:()=>setTag(r.q[5],t)},t+" · "+TAG_SHORT[t]))):null);})):
       h("div.derr0",null,h(EmptyState,{tone:"ok",title:"No errors in this round"})),
     gs.length&&onNext?h("div.dfold",null,h("button.foldbtn",{type:"button","aria-expanded":String(fo),"aria-controls":foId,onClick:()=>setFo(x=>!x)},h(Chev),"Optional: practise this session's errors again"),

@@ -133,3 +133,9 @@ Open decisions: go for step 0; go for step 1; word help only after the answer pl
 - Meanings: `bank/gloss.json`, one English gloss per word form in the bank (5,012), served by `server.py`; your own meaning (`own`) wins.
 - Saved words show under any later statement that contains them; Mistakes › "Your words" lists them with examples, "Write my own meaning", "I know it now" and "Practise questions with these words" (up to 30).
 - Also fixed: a pressed help pill lost its text under the mouse.
+
+## Why the answer is what it is (2026-12-20)
+- `bank/why.json`: qid -> one short English reason (max ~30 words) for all 7,130 statements, written for this app from the official answer; served by `server.py`.
+- Picture questions (3,983) got a second pass using a description of each of the 413 pictures made by looking at the image (scratch `figdesc.json`, not shipped).
+- Shown as "Why:" at the top of the verdict after a wrong answer (a "Why?" button after a right one) and under each wrong statement in the debrief.
+- "This reason looks wrong" saves `prefs.whyFlag[qid]=day`; review those flags and fix `bank/why.json`. Reasons are unverified by a person: some are thin or generic.
