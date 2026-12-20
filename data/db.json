@@ -1,5 +1,5 @@
 {
- "version": 471,
+ "version": 477,
  "cards": {
   "E12-2": {
    "answer": "V",
@@ -19495,7 +19495,8 @@
    "revised": {
     "ch:2": "2026-12-19",
     "sub:2:30": "2026-12-19"
-   }
+   },
+   "textSize": "normal"
   }
  },
  "logVersion": 65
