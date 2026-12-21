@@ -63,6 +63,13 @@ Open, needs the owner:
   chapter practice draws them first. Right once (or the last 3 answers on its subtopic right) closes it.
 - Weak chapters are ranked by chapter (`chGain`), raised by days without answers, then the weakest subtopic inside.
   Ranking by subtopic hid chapters cut into many small rules.
+- Study plan from the full SIDA data (owner's call 21/12/2026): errors are rules not known, not reading. SIDA: 21% wrong with
+  or without "non"/absolutes, no true/false bias; old SIDA mistakes 43% wrong again in the app vs 17%. So M1 Reading is
+  proved by SIDA (trap sentences no worse than 1.3x plain over 300+ answers; answer changes only fail it once 2 mocks show
+  it) and the reading set is gone while M1 holds. Before any test the app says what to do first (`mockBefore`,
+  `chapterBefore`): finish the baseline; a 20-question subject test on a costly chapter (20%+ wrong) with under 10 own
+  answers this week; revise the weak rules (5+ answers, 2+ wrong, 25%+ and 1.25x average) unless the chapter was revised
+  in the last 3 days. Chapter practice and the weak blocks of Today open that revision first.
 - Notes are thin on insurance (RCA, Fondo vittime, massimali, bonus-malus) and crossing figures.
 
 ## Official sources
