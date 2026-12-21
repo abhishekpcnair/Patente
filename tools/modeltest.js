@@ -5,7 +5,7 @@ const js=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')
 const start=js.indexOf('/* ============ Coach:'),end=js.indexOf('/* ============ Coach screens');
 const pre=js.slice(js.indexOf('function shuffle'),js.indexOf('function matchFilter'))+js.slice(js.indexOf('const MONTHS'),js.indexOf('function fmtDay'))+
   'const isChapter=t=>/^CH[-_ ]/i.test(t.id||"");const examTests=ts=>ts.filter(t=>!isChapter(t));';
-const ctx={};new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{examDraw,DOUBLE,indexBank,buildModel,passChance,todayPlan,revisionSuggestions,lday,addDays,EXAM_N,scoredTests,timeLeft});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
+const ctx={};new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{smartDraw,weakSubs,examDraw,DOUBLE,indexBank,buildModel,passChance,todayPlan,revisionSuggestions,lday,addDays,EXAM_N,scoredTests,timeLeft});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
 const B=ctx.indexBank(JSON.parse(fs.readFileSync(bankPath,'utf8')),{words:[]});
 let fails=0;const check=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(info!==undefined?'  ('+info+')':''));if(!ok)fails++;};
 const flat=p=>B.chapters.map(()=>p);
@@ -85,18 +85,23 @@ check('revision off: no suggestions',ctx.revisionSuggestions(B,ctx.buildModel(B,
  const m0=ctx.buildModel(B,sdoc,[],[],[],prefs);
  check('SIDA mistakes are checks, not open reviews',m0.checks.length===20&&m0.open.length===0,m0.checks.length+' checks, '+m0.open.length+' open');
  check('SIDA answers do not count for the baseline',m0.R.raw===0&&m0.miles[0].progress===0);
- check('baseline first: no SIDA check block before 120 fresh answers',!ctx.todayPlan(B,m0).blocks.some(b=>b.id==='sida'));
+ check('first session: no SIDA check block',!ctx.todayPlan(B,m0).blocks.some(b=>b.id==='sida'));
  const fr=[];const q0=qs[0],q1=qs[1];
  fr.push([B.q[q0][5],1,5000,0,'p',now-3*3600e3,'f1']);fr.push([B.q[q1][5],0,5000,0,'p',now-3*3600e3+1,'f1']);
  const fdoc=sdoc.concat([{day:ctx.lday(now-3*3600e3),sessions:{f1:{id:'f1',activeMs:6e5}},events:fr}]);
  const m1=ctx.buildModel(B,fdoc,[],[],[],prefs);const it0=m1.M.byQi[q0],it1=m1.M.byQi[q1];
  check('right once in the coach closes a SIDA mistake',it0.closed&&!it0.check);
  check('wrong again makes it a normal mistake',!it1.closed&&!it1.check&&m1.open.indexOf(it1)>-1);
- // after a baseline of 120 fresh answers, at most 8 checks in the plan
+ // SIDA answers never fade: chapter 2 was half wrong there, so it starts out weaker than the others
+ check('SIDA sets the starting point, 100 days later',m0.R.pc[2]>1.2*m0.R.pc[1],m0.R.pc[2].toFixed(3)+' vs '+m0.R.pc[1].toFixed(3));
+ check('own answers take over from SIDA',(()=>{const own=B.byCh[2].slice(40,70).map((qi,k)=>[B.q[qi][5],1,5000,0,'p',now-2*3600e3+k,'o1']);const mo=ctx.buildModel(B,sdoc.concat([{day:ctx.lday(now-2*3600e3),sessions:{o1:{id:'o1',activeMs:6e5}},events:own}]),[],[],[],prefs);return mo.R.pc[2]<m0.R.pc[2]/2;})());
+ check('every chapter can come up in smart practice',(()=>{const seen=new Set();for(let i=0;i<60;i++)ctx.smartDraw(B,m0,-1,30).forEach(qi=>seen.add(B.q[qi][0]));return seen.size===B.chapters.length;})());
+ check('chapter practice brings back SIDA mistakes',ctx.smartDraw(B,m0,2,30).some(qi=>m0.checks.some(it=>it.qi===qi)));
+ // after a baseline of 120 fresh answers, at most 10 checks in the plan
  const bl=[];let k=0;B.chapters.forEach((c,ci)=>B.byCh[ci].filter(i=>B.q[i][6]&&qs.indexOf(i)<0).slice(0,5).forEach(qi=>bl.push([B.q[qi][5],1,20000,0,'p',now-5*3600e3+(k++),'b1'])));
  const bdoc=sdoc.concat([{day:ctx.lday(now-5*3600e3),sessions:{b1:{id:'b1',activeMs:36e5}},events:bl}]);
  const m2=ctx.buildModel(B,bdoc,[],[],[],prefs),pl=ctx.todayPlan(B,m2),sb=pl.blocks.find(b=>b.id==='sida');
- check('after the baseline: SIDA checks come 8 a session',m2.R.raw>=120&&sb&&sb.items.length>0&&sb.items.length<=8,sb?sb.items.length+' in plan of '+pl.N:'none');}
+ check('after the baseline: SIDA checks come 10 a session',m2.R.raw>=120&&sb&&sb.items.length>0&&sb.items.length<=10,sb?sb.items.length+' in plan of '+pl.N:'none');}
 // release 3: a mock where English was opened ("aided") is practice: not in the last 3, not in M4 / M5, still a mock for the gap
 {const d=k=>ctx.addDays(ctx.lday(),-k);
  const five=[1,2,3,4,5].map(i=>({id:'MOCK-'+i,date:d(12-2*i),errors:1,order:i,secs:900}));

@@ -52,13 +52,17 @@ Open, needs the owner:
 - Per-chapter count: settled from the MIT "scheda di sintesi" (with circolare 19281): 1 question per chapter, 2 for
   Segnali di precedenza, Distanza di sicurezza, Norme di circolazione, Norme varie e autostrade (ingombro, carico,
   autostrade), Alcool/droga/primo soccorso. `DOUBLE` in the page; mocks and `E` follow it.
-- SIDA history imported 18/12/2026 with `tools/import_sida.py` (61 mocks, 1,693 answers matched one question,
-  402 wrong; 89 ambiguous figure statements and 31 typos skipped). Sessions `SIDA-<sheet>`, mode `sd`, dated from the
-  12 saved tests (1-10 Sep 2026), the rest 5 Sep. Mistakes shows them as "SIDA"; mocks (M1/M4) ignore them.
-  Re-running is safe: the server skips a session id it has.
-- Fresh start with SIDA as a hint (owner's call, 18/12/2026): SIDA answers shape the decayed rates but never the answer
-  counts (baseline M0, coverage M2, "not tried"). A mistake known only from SIDA is a "check": not due, 8 a session
-  after the baseline; right once (or the last 3 answers on its subtopic right) closes it, wrong makes it a normal mistake.
+- SIDA history: `tools/import_sida.py`. 18/12/2026: 61 mocks (`SIDA-<sheet>`). 21/12/2026: the topic and school sheets
+  that were missed (`SIDA-T-*`, `SIDA-S-*`) and the mock answers skipped before (`SIDA-M-*`), matched by figure number.
+  Total 7,216 answers, 1,510 wrong; Segnali di pericolo 1,003 and 197. Mode `sd`. Not in: A*12, A*13, H*6 (SIDA deleted
+  the answers), about 100 answers on questions outside the official list or on an unclear figure.
+  Dates of these are approximate (May-June 2026). Re-running is safe: the server skips a session id it has.
+- SIDA sets the starting point (owner's call 18/12, reworked 21/12/2026): it gives each chapter and rule its starting
+  rate, does not fade, and gives way to the owner's own answers. It never counts as answers (M0, M2, "not tried").
+  A mistake known only from SIDA is a "check": not due, 10 a session from 20 own answers, at most 2 per chapter per round;
+  chapter practice draws them first. Right once (or the last 3 answers on its subtopic right) closes it.
+- Weak chapters are ranked by chapter (`chGain`), raised by days without answers, then the weakest subtopic inside.
+  Ranking by subtopic hid chapters cut into many small rules.
 - Notes are thin on insurance (RCA, Fondo vittime, massimali, bonus-malus) and crossing figures.
 
 ## Official sources
