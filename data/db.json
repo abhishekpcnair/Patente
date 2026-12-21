@@ -19588,6 +19588,16 @@
      "mode": "rev",
      "title": "Revision · Segnali di pericolo",
      "n": 0
+    },
+    "s-mxw03dhjw2d0": {
+     "id": "s-mxw03dhjw2d0",
+     "start": 1797780502279,
+     "end": 1797781061446,
+     "activeMs": 81555,
+     "mode": "v",
+     "title": "Test me · Segnali di pericolo (unfinished)",
+     "unfinished": 1,
+     "n": 3
     }
    },
    "events": [
@@ -20571,6 +20581,33 @@
      "s",
      1797780424418,
      "s-mxvndxqg5awf"
+    ],
+    [
+     "35bdce16cd",
+     1,
+     5268,
+     0,
+     "v",
+     1797780507547,
+     "s-mxw03dhjw2d0"
+    ],
+    [
+     "1daaef8dcb",
+     0,
+     15776,
+     0,
+     "v",
+     1797780523834,
+     "s-mxw03dhjw2d0"
+    ],
+    [
+     "b078c01938",
+     0,
+     60000,
+     0,
+     "v",
+     1797781061444,
+     "s-mxw03dhjw2d0"
     ]
    ]
   }
@@ -20609,5 +20646,5 @@
    }
   }
  },
- "logVersion": 71
+ "logVersion": 72
 }
