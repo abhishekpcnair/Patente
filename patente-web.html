@@ -1920,17 +1920,26 @@ function flatten(docs,outbox){
 
 /* ---- estimates ---- */
 function chapterRates(B,ev,now){   // decayed error rates per chapter and subtopic; ev: estimation events only
-  const C=B.chapters.length,Nc=new Array(C).fill(0),Wc=new Array(C).fill(0),rawC=new Array(C).fill(0),sub={};
+  const C=B.chapters.length,Nc=new Array(C).fill(0),Wc=new Array(C).fill(0),rawC=new Array(C).fill(0),lastC=new Array(C).fill(0),sub={};
   let N=0,W=0,raw=0;
+  // SIDA imports set the starting point (which chapters and rules are weak for you) and do not fade; your own answers here take over from it.
+  // They never count as answers.
+  const Sn=new Array(C).fill(0),Sw=new Array(C).fill(0),ss={};let SN=0,SW=0;
   for(const e of ev){const qi=B.byQid[e[0]];if(qi===undefined||e[5]>now)continue;const q=B.q[qi];
-    const w=Math.pow(0.5,(now-e[5])/864e5/HALF_DAYS),bad=e[1]?0:1,fresh=e[4]!=="sd"?1:0;   // SIDA imports are a hint: they shape the rates, never the answer counts
+    const w=Math.pow(0.5,(now-e[5])/864e5/HALF_DAYS),bad=e[1]?0:1,fresh=1;
+    if(e[4]==="sd"){const k=subKey(q[0],q[4]),x=ss[k]||(ss[k]={n:0,w:0});x.n++;x.w+=bad;Sn[q[0]]++;Sw[q[0]]+=bad;SN++;SW+=bad;continue;}
+    if(e[5]>lastC[q[0]])lastC[q[0]]=e[5];
     Nc[q[0]]+=w;Wc[q[0]]+=w*bad;rawC[q[0]]+=fresh;N+=w;W+=w*bad;raw+=fresh;
     const k=subKey(q[0],q[4]),s=sub[k]||(sub[k]={N:0,W:0,raw:0,bad:0});s.N+=w;s.W+=w*bad;s.raw+=fresh;s.bad+=bad*fresh;}
-  const pg=(W+BASE_RATE*30)/(N+30);   // your overall rate moves only once there are dozens of answers
-  const pc=Nc.map((n,c)=>(Wc[c]+K_CH*pg)/(n+K_CH));
-  for(const k in sub){const c=+k.split(":")[0],s=sub[k];s.p=(s.W+K_SUB*pc[c])/(s.N+K_SUB);}
+  const sg=(SW+BASE_RATE*30)/(SN+30);   // your overall SIDA rate
+  const pg=(W+sg*30)/(N+30);   // your overall rate moves only once there are dozens of answers
+  const relC=Sn.map((n,c)=>(Sw[c]+10*sg)/(n+10)/sg);   // how much worse than your average each chapter was on SIDA
+  const pc=Nc.map((n,c)=>(Wc[c]+K_CH*Math.min(0.6,pg*relC[c]))/(n+K_CH));
+  for(const k in ss)if(!sub[k])sub[k]={N:0,W:0,raw:0,bad:0};
+  for(const k in sub){const c=+k.split(":")[0],s=sub[k],x=ss[k]||{n:0,w:0},rc=sg*relC[c],rel=(x.w+6*rc)/(x.n+6)/rc;
+    s.sn=x.n;s.sw=x.w;s.p=(s.W+K_SUB*Math.min(0.7,pc[c]*rel))/(s.N+K_SUB);}
   const E=pc.reduce((a,p,c)=>a+B.quota[c]*p,0);
-  return{pg,pc,Nc,rawC,sub,E,raw};
+  return{pg,pc,Nc,rawC,lastC,sidaN:Sn,sidaW:Sw,sub,E,raw};
 }
 function passChance(B,pc){   // chance of 3 errors or fewer: one question per chapter, five more at the size-weighted rate
   const ps=pc.slice(),avg=pc.reduce((a,p,c)=>a+p*B.chapters[c].n,0)/B.N;
@@ -2111,6 +2120,9 @@ function pickFrom(B,pool,n,avoid,prefer){   // prefer: questions never answered;
   const fresh=a.filter(i=>!prefer.has(B.q[i][5])),old=a.filter(i=>prefer.has(B.q[i][5]));
   return fresh.concat(old).slice(0,n);
 }
+function answeredSet(B,m){   // questions to draw last: answered before, except SIDA mistakes not yet re-tested, which come first with the new ones
+  const s=new Set(m.ev.map(e=>e[0]));m.checks.forEach(it=>{if(it.qi>=0)s.delete(B.q[it.qi][5]);});return s;
+}
 function siblings(B,qi,n,avoid,answered){   // questions on the same rule, at least one with the other answer
   const q=B.q[qi],pool=(B.bySub[subKey(q[0],q[4])]||[]).filter(i=>i!==qi&&B.q[i][6]&&!avoid.has(B.q[i][5]));
   const other=shuffle(pool.filter(i=>B.q[i][2]!==q[2])),same=shuffle(pool.filter(i=>B.q[i][2]===q[2]));
@@ -2119,23 +2131,25 @@ function siblings(B,qi,n,avoid,answered){   // questions on the same rule, at le
 }
 function subGain(B,R,c,s){const x=R.sub[subKey(c,s)],n=(B.bySub[subKey(c,s)]||[]).length;
   return B.quota[c]*(n/B.chapters[c].n)*(subRate(R,c,s)-0.05)+0.25/Math.sqrt((x?x.raw:0)+1);}
-function weakSubs(B,m,count,skip){
-  const R=m.R,all=[];
-  for(const k in B.bySub){const[c,s]=k.split(":").map(Number);if(skip&&skip.has(k))continue;all.push({c,s,k,g:subGain(B,R,c,s)});}
-  all.sort((a,b)=>b.g-a.g);
-  const out=[],chs=new Set();
-  for(const x of all){if(out.length>=count)break;if(chs.has(x.c)&&all.length>count*3)continue;out.push(x);chs.add(x.c);}
-  return out;
+// what a chapter costs in the exam, raised the longer you have not answered in it. Ranked by chapter, not by subtopic:
+// a chapter cut into 38 small rules (Segnali di pericolo) would otherwise never come first
+const chWait=(m,c)=>{const t=m.R.lastC[c];return 1+Math.min(7,t?(m.now-t)/864e5:7)/7;};
+const chGain=(B,m,c)=>(B.quota[c]*Math.max(0.01,m.R.pc[c]-0.05)+0.1/Math.sqrt(m.R.rawC[c]+1))*chWait(m,c);
+function weakSubs(B,m,count){   // the costliest chapters, each with its weakest subtopic
+  const best={};
+  for(const k in B.bySub){const[c,s]=k.split(":").map(Number),g=subGain(B,m.R,c,s);if(!best[c]||g>best[c].g)best[c]={c,s,k,g};}
+  return Object.values(best).sort((a,b)=>chGain(B,m,b.c)-chGain(B,m,a.c)).slice(0,count);
 }
 function smartDraw(B,m,ci,n){   // Practice: ci<0 any chapter, weak ones more often; else that chapter, weakest subtopics first
-  const avoid=recentlyAnswered(m,1),known=new Set(m.ev.map(e=>e[0])),out=[];
+  const avoid=recentlyAnswered(m,1),known=answeredSet(B,m),out=[];
   if(ci>=0){
     const subs=B.chapters[ci].subs.map((_,s)=>({s,g:subGain(B,m.R,ci,s)})).sort((a,b)=>b.g-a.g);
     let k=0;while(out.length<n&&k<n*4){const s=subs[k%subs.length].s;const got=pickFrom(B,(B.bySub[subKey(ci,s)]||[]),1,new Set([...avoid,...out.map(i=>B.q[i][5])]),known);if(got.length)out.push(got[0]);k++;}
     return shuffle(out);
   }
-  const subs=weakSubs(B,m,12);
-  let k=0;while(out.length<n&&k<n*4){const x=subs[Math.floor(Math.pow(Math.random(),1.6)*subs.length)];
+  const chs=B.chapters.map((_,c)=>({c,g:chGain(B,m,c)})),sum=chs.reduce((a,x)=>a+x.g,0);   // every chapter can come up, the costly ones more often
+  let k=0;while(out.length<n&&k<n*4){let r=Math.random()*sum,ci2=0;for(;ci2<chs.length-1;ci2++){r-=chs[ci2].g;if(r<=0)break;}
+    const subs=B.chapters[ci2].subs.map((_,s)=>({s,g:subGain(B,m.R,ci2,s)})).sort((a,b)=>b.g-a.g),x={k:subKey(ci2,subs[Math.floor(Math.pow(Math.random(),1.6)*subs.length)].s)};
     const got=pickFrom(B,(B.bySub[x.k]||[]).filter(i=>B.q[i][6]),1,new Set([...avoid,...out.map(i=>B.q[i][5])]),known);if(got.length)out.push(got[0]);k++;}
   return shuffle(out);
 }
@@ -2175,7 +2189,7 @@ const needsFirstRevision=(m,ch)=>m.prefs.revise!==false&&m.R.rawC[ch]<5&&!(m.pre
 /* ---- today's plan ---- */
 function todayPlan(B,m){
   const pr=m.prefs,budget=+pr.budget||25,N=Math.max(10,Math.round(budget*60/m.secs));
-  const avoid=recentlyAnswered(m,1),known=new Set(m.ev.map(e=>e[0])),used=new Set();
+  const avoid=recentlyAnswered(m,1),known=answeredSet(B,m),used=new Set();
   const take=list=>{const out=[];for(const i of list){const k=B.q[i][5];if(used.has(k))continue;used.add(k);out.push(i);}return out;};
   const blocks=[];
   // 1. reviews due, highest risk first, each with related questions
@@ -2188,12 +2202,15 @@ function todayPlan(B,m){
   if(items.length)blocks.push({id:"rev",label:"Review your mistakes",mode:"r",items,
     why:due.length+" mistake"+(due.length>1?"s":"")+" due"+(due.length>items.filter(x=>x.mode!=="s").length?", the riskiest first":"")+" · each with related questions so you learn the rule, not the sentence"});
   const left=()=>N-blocks.reduce((a,b)=>a+b.items.length,0);
-  // 1b. old SIDA mistakes: after the baseline, 8 a session, each asked once (right closes it, wrong makes it a normal mistake)
-  if(m.checks.length&&m.R.raw>=120){const R=m.R,ck=m.checks.filter(it=>it.qi>=0&&!used.has(B.q[it.qi][5]))
-      .map(it=>({it,v:B.quota[it.ch]*R.pc[it.ch]*(0.7+0.6*Math.random())})).sort((a,b)=>b.v-a.v).slice(0,Math.min(8,Math.max(0,left()-6)));
-    const its=ck.map(x=>{used.add(B.q[x.it.qi][5]);return{qi:x.it.qi,mode:"r"};});
+  // 1b. old SIDA mistakes from your second session on, 10 a session: the chapters that cost most and waited longest, 2 per chapter,
+  // the ones missed more than once first (right closes it, wrong makes it a normal mistake)
+  if(m.checks.length&&m.R.raw>=20){const by={};
+    shuffle(m.checks.filter(it=>it.qi>=0&&B.q[it.qi][6]&&!used.has(B.q[it.qi][5])&&!avoid.has(B.q[it.qi][5]))).sort((a,b)=>b.times-a.times).forEach(it=>{(by[it.ch]||(by[it.ch]=[])).push(it);});
+    const chs=Object.keys(by).map(Number).sort((a,b)=>chGain(B,m,b)-chGain(B,m,a)),cap=Math.min(10,Math.max(0,left()-6)),its=[];
+    for(let r=0;its.length<cap&&chs.some(c=>by[c].length);r++)for(const c of chs){if(its.length>=cap)break;
+      for(const it of by[c].splice(0,2)){if(its.length>=cap)break;used.add(B.q[it.qi][5]);its.push({qi:it.qi,mode:"r"});}}
     if(its.length)blocks.push({id:"sida",label:"Check old SIDA mistakes",mode:"r",items:its,
-      why:m.checks.length+" errors from your SIDA mocks in September, not yet re-tested · right once closes one, wrong puts it in your reviews · the chapters that cost most in the exam first"});}
+      why:m.checks.length+" questions you got wrong on SIDA, not yet re-tested · right once closes one, wrong puts it in your reviews · the chapters that cost most and waited longest first"});}
   const ex=examTests(m.tests),lastMock=ex.length?ex.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).pop():null;
   // timed mocks: weekly after the baseline, twice a week after coverage, every other day for the final form
   const cm=currentMile(m.miles),gap=lastMock&&lastMock.date?daysBetween(lastMock.date,m.today):99;
@@ -2220,7 +2237,7 @@ function todayPlan(B,m){
       const sx=m.R.sub[x.k],r=subRate(m.R,x.c,x.s);
       if(qs.length)blocks.push({id:"w"+j,label:ch.subs[x.s]+" · "+ch.name,mode:"w",ch:x.c,sub:x.s,stopAfter:6,items:qs.map(qi=>({qi,mode:"w"})),
         revise:needsFirstRevision(m,x.c)?{kind:"first",ch:x.c,subs:[],name:ch.name}:null,
-        why:(sx&&sx.raw?sx.bad+" of "+sx.raw+" wrong here, ":"new to you, ")+"about "+pct(r)+" wrong · worth about "+(B.quota[x.c]*(B.bySub[x.k]||[]).length/ch.n*r).toFixed(2)+" exam errors · stops early after 6 right in a row"});
+        why:(sx&&sx.raw?sx.bad+" of "+sx.raw+" wrong here, ":sx&&sx.sn?sx.sw+" of "+sx.sn+" wrong on SIDA, ":"new to you, ")+"about "+pct(r)+" wrong · worth about "+(B.quota[x.c]*(B.bySub[x.k]||[]).length/ch.n*r).toFixed(2)+" exam errors · stops early after 6 right in a row"});
     });
     // 3. reading set while M1 is open
     if(!m.miles[1].done&&left()>4){
@@ -3379,6 +3396,7 @@ function ChapterRow({B,m,c,start,openRev}){
       B.quota[c.i]>=1.5?h("span.badge",null,"2 per exam"):null,first?h("span.badge.ver",null,"Revise first"):null,
       h("span.chrate.num",{style:{color:c.raw?tone(c.p):"var(--ink-3)"}},c.raw?pct(c.p)+" wrong":"not tried")),
     h("div.chbar2",{"aria-hidden":"true"},h(Fill,{k:"bar:ch:"+c.i,v:Math.min(1,2.5*c.p),bg:!c.raw?"var(--line-2)":tone(c.p)})),
+    m.R.sidaN[c.i]?h("div.chmeta",{style:{marginTop:8}},"On SIDA: "+m.R.sidaW[c.i]+" of "+m.R.sidaN[c.i]+" wrong"):null,
     h("div.chfoot",null,h("span.chmeta",null,c.raw+" answer"+(c.raw===1?"":"s")+" · "+c.n+" questions"),
       h("button.btn.text",{type:"button",onClick:()=>openRev({kind:first?"first":"chapter",ch:c.i,subs:[],name:c.name})},"Revise"),
       h("button.btn.text",{type:"button",onClick:()=>start({title:c.name,mode:"p",blocks:[{label:c.name,mode:"p",revise:first?{kind:"first",ch:c.i,subs:[],name:c.name}:null,
@@ -3399,7 +3417,7 @@ function Practice({B,m,start,openRev}){
     h("div.secthead",null,h("h2.eyebrow",null,"Chapters · "+{weak:"weakest first",order:"exam order",untried:"not tried first"}[sort]),
       h(Segmented,{label:"Sort the chapters",options:[["weak","Weakest"],["order","Exam order"],["untried","Not tried"]],value:sort,onChange:v=>vt(()=>setSort(v),{list:1})})),
     h("div.chgrid",null,rows.map(c=>h(ChapterRow,{key:c.i,B,m,c,start,openRev}))),
-    h("p.note.foot",null,"Smart practice draws more from the subtopics that would cost you the most exam errors. A mock draws only questions found in the ministry list: one from every chapter and five more, 20 minutes, result at the end. "+(B.checked?B.checked.length+" of "+B.N+" questions are checked against the ministry list.":"")));
+    h("p.note.foot",null,"Smart practice draws from every chapter, more from the ones that would cost you the most exam errors. A mock draws only questions found in the ministry list: one from every chapter and five more, 20 minutes, result at the end. "+(B.checked?B.checked.length+" of "+B.N+" questions are checked against the ministry list.":"")));
 }
 
 /* ---- Mistakes ---- */
