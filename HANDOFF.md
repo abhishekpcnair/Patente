@@ -70,6 +70,11 @@ Open, needs the owner:
   `chapterBefore`): finish the baseline; a 20-question subject test on a costly chapter (20%+ wrong) with under 10 own
   answers this week; revise the weak rules (5+ answers, 2+ wrong, 25%+ and 1.25x average) unless the chapter was revised
   in the last 3 days. Chapter practice and the weak blocks of Today open that revision first.
+- SIDA sources are weighted (owner, 22/12/2026: topic sheets were taken early, while learning): topic sheets 0.4, school
+  sheets 0.8, mocks 1 in the starting rates. Topic sheets were 18% wrong, September mocks 23%; late chapters much worse in
+  mocks (Limiti 31 vs 18, Norme di circolazione 25 vs 12, Alcool 31 vs 15). A SIDA mistake answered right in a later SIDA
+  mock is closed (1,018 -> 898 to check). A chapter with under 60 weighted SIDA answers and under 10 own is "too little to
+  judge" and gets a subject test before a mock.
 - Notes are thin on insurance (RCA, Fondo vittime, massimali, bonus-malus) and crossing figures.
 
 ## Official sources

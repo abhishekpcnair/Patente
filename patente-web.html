@@ -1924,27 +1924,32 @@ function flatten(docs,outbox){
 }
 
 /* ---- estimates ---- */
+const sidaWeight=sid=>/^SIDA-T-/.test(sid||"")?0.4:/^SIDA-S-/.test(sid||"")?0.8:1;
+// a chapter is still unknown when SIDA gave little (topic sheets count less) and you have few answers of your own here
+const thinCh=(R,c)=>R.sidaEff[c]<60&&R.rawC[c]<10;
 function chapterRates(B,ev,now){   // decayed error rates per chapter and subtopic; ev: estimation events only
   const C=B.chapters.length,Nc=new Array(C).fill(0),Wc=new Array(C).fill(0),rawC=new Array(C).fill(0),lastC=new Array(C).fill(0),sub={};
   let N=0,W=0,raw=0;
   // SIDA imports set the starting point (which chapters and rules are weak for you) and do not fade; your own answers here take over from it.
   // They never count as answers.
-  const Sn=new Array(C).fill(0),Sw=new Array(C).fill(0),ss={};let SN=0,SW=0;
+  // weights: topic sheets were taken while learning, one subject at a time, so they flatter you (0.4); school sheets 0.8; mocks 1
+  const Sn=new Array(C).fill(0),Sw=new Array(C).fill(0),Mn=new Array(C).fill(0),Mw=new Array(C).fill(0),ss={};let SN=0,SW=0;
   for(const e of ev){const qi=B.byQid[e[0]];if(qi===undefined||e[5]>now)continue;const q=B.q[qi];
     const w=Math.pow(0.5,(now-e[5])/864e5/HALF_DAYS),bad=e[1]?0:1,fresh=1;
-    if(e[4]==="sd"){const k=subKey(q[0],q[4]),x=ss[k]||(ss[k]={n:0,w:0});x.n++;x.w+=bad;Sn[q[0]]++;Sw[q[0]]+=bad;SN++;SW+=bad;continue;}
+    if(e[4]==="sd"){const sw_=sidaWeight(e[6]),k=subKey(q[0],q[4]),x=ss[k]||(ss[k]={n:0,w:0,rn:0,rw:0});
+      x.n+=sw_;x.w+=sw_*bad;x.rn++;x.rw+=bad;Sn[q[0]]++;Sw[q[0]]+=bad;Mn[q[0]]+=sw_;Mw[q[0]]+=sw_*bad;SN+=sw_;SW+=sw_*bad;continue;}
     if(e[5]>lastC[q[0]])lastC[q[0]]=e[5];
     Nc[q[0]]+=w;Wc[q[0]]+=w*bad;rawC[q[0]]+=fresh;N+=w;W+=w*bad;raw+=fresh;
     const k=subKey(q[0],q[4]),s=sub[k]||(sub[k]={N:0,W:0,raw:0,bad:0});s.N+=w;s.W+=w*bad;s.raw+=fresh;s.bad+=bad*fresh;}
   const sg=(SW+BASE_RATE*30)/(SN+30);   // your overall SIDA rate
   const pg=(W+sg*30)/(N+30);   // your overall rate moves only once there are dozens of answers
-  const relC=Sn.map((n,c)=>(Sw[c]+10*sg)/(n+10)/sg);   // how much worse than your average each chapter was on SIDA
+  const relC=Mn.map((n,c)=>(Mw[c]+10*sg)/(n+10)/sg);   // how much worse than your average each chapter was on SIDA
   const pc=Nc.map((n,c)=>(Wc[c]+K_CH*Math.min(0.6,pg*relC[c]))/(n+K_CH));
   for(const k in ss)if(!sub[k])sub[k]={N:0,W:0,raw:0,bad:0};
   for(const k in sub){const c=+k.split(":")[0],s=sub[k],x=ss[k]||{n:0,w:0},rc=sg*relC[c],rel=(x.w+6*rc)/(x.n+6)/rc;
-    s.sn=x.n;s.sw=x.w;s.p=(s.W+K_SUB*Math.min(0.7,pc[c]*rel))/(s.N+K_SUB);}
+    s.sn=x.rn||0;s.sw=x.rw||0;s.p=(s.W+K_SUB*Math.min(0.7,pc[c]*rel))/(s.N+K_SUB);}
   const E=pc.reduce((a,p,c)=>a+B.quota[c]*p,0);
-  return{pg,pc,Nc,rawC,lastC,sidaN:Sn,sidaW:Sw,sub,E,raw};
+  return{pg,pc,Nc,rawC,lastC,sidaN:Sn,sidaW:Sw,sidaEff:Mn,sub,E,raw};
 }
 function passChance(B,pc){   // chance of 3 errors or fewer: one question per chapter, five more at the size-weighted rate
   const ps=pc.slice(),avg=pc.reduce((a,p,c)=>a+p*B.chapters[c].n,0)/B.N;
@@ -1979,7 +1984,8 @@ function buildMistakes(B,ev,cards,prefs,now){
     // a mistake known only from the SIDA import is checked once: right once here, or the last 3 answers on its rule right, closes it
     const sidaOnly=!cs.length&&wrongs.every(e=>e[4]==="sd");let check=false;
     if(sidaOnly&&qi>=0){const lw=wrongs[wrongs.length-1][5],sl=(subLast[subKey(B.q[qi][0],B.q[qi][4])]||[]).filter(e=>e[5]>lw).slice(-3);
-      if(h.some(e=>e[5]>lw&&e[1]&&e[4]!=="sd")||(sl.length>=3&&sl.every(e=>e[1])))learned=true;else check=true;}
+      const mockRight=h.some(e=>e[5]>lw&&e[1]&&e[4]==="sd"&&!/^SIDA-[TS]-/.test(e[6]||""));   // right later in a SIDA mock
+      if(mockRight||h.some(e=>e[5]>lw&&e[1]&&e[4]!=="sd")||(sl.length>=3&&sl.every(e=>e[1])))learned=true;else check=true;}
     const due=lday(lastTs+(learned?30:LADDER[Math.min(days.length,3)])*864e5);
     const lastWrong=wrongs[wrongs.length-1],card=cs[0]||null;
     const fromLog=wrongs.filter(e=>e[0]);
@@ -2218,9 +2224,10 @@ function mockBefore(B,m){
   for(const e of m.ev)if(e[4]!=="sd"&&e[5]>=wk&&!REVIEW_MODES.has(e[4])){const qi=B.byQid[e[0]];if(qi!==undefined)own[B.q[qi][0]]++;}
   const items=[];
   if(!m.miles[0].done)items.push({kind:"base",title:"Finish the baseline first",detail:(120-R.raw)+" answers to go: before it a mock tells you little"});
-  const costly=B.chapters.map((_,c)=>c).filter(c=>R.pc[c]>=0.2).sort((a,b)=>B.quota[b]*R.pc[b]-B.quota[a]*R.pc[a]);
+  const v=c=>B.quota[c]*Math.max(R.pc[c],thinCh(R,c)?0.25:0);
+  const costly=B.chapters.map((_,c)=>c).filter(c=>R.pc[c]>=0.2||thinCh(R,c)).sort((a,b)=>v(b)-v(a));
   for(const c of costly){if(items.filter(x=>x.kind==="subject").length>=2)break;if(own[c]>=10)continue;
-    items.push({kind:"subject",ch:c,title:"Subject test: "+B.chapters[c].name,detail:pct(R.pc[c])+" wrong"+(B.quota[c]>=1.5?" · 2 questions in every exam":"")+" · "+(own[c]?"only "+own[c]+" answer"+(own[c]>1?"s":""):"no answers")+" this week · 20 questions"});}
+    items.push({kind:"subject",ch:c,title:"Subject test: "+B.chapters[c].name,detail:(thinCh(R,c)?"not enough answers to know where you stand":pct(R.pc[c])+" wrong")+(B.quota[c]>=1.5?" · 2 questions in every exam":"")+" · "+(own[c]?"only "+own[c]+" answer"+(own[c]>1?"s":""):"no answers")+" this week · 20 questions"});}
   for(const c of costly.slice(0,5)){if(items.filter(x=>x.kind==="revise").length>=3)break;const t=chapterBefore(B,m,c);
     if(t&&!items.some(x=>x.kind==="subject"&&x.ch===c))items.push({kind:"revise",ch:c,target:t,title:"Revise "+t.name,detail:t.why});}
   return{items,ready:!items.length};
@@ -3450,7 +3457,7 @@ function ChapterRow({B,m,c,start,openRev}){
       B.quota[c.i]>=1.5?h("span.badge",null,"2 per exam"):null,first?h("span.badge.ver",null,"Revise first"):null,
       h("span.chrate.num",{style:{color:c.raw?tone(c.p):"var(--ink-3)"}},c.raw?pct(c.p)+" wrong":"not tried")),
     h("div.chbar2",{"aria-hidden":"true"},h(Fill,{k:"bar:ch:"+c.i,v:Math.min(1,2.5*c.p),bg:!c.raw?"var(--line-2)":tone(c.p)})),
-    m.R.sidaN[c.i]?h("div.chmeta",{style:{marginTop:8}},"On SIDA: "+m.R.sidaW[c.i]+" of "+m.R.sidaN[c.i]+" wrong"):null,
+    m.R.sidaN[c.i]?h("div.chmeta",{style:{marginTop:8}},"On SIDA: "+m.R.sidaW[c.i]+" of "+m.R.sidaN[c.i]+" wrong"+(thinCh(m.R,c.i)?" · too little to judge: take a subject test":"")):null,
     h("div.chfoot",null,h("span.chmeta",null,c.raw+" answer"+(c.raw===1?"":"s")+" · "+c.n+" questions"),
       h("button.btn.text",{type:"button",onClick:()=>openRev({kind:first?"first":"chapter",ch:c.i,subs:[],name:c.name})},"Revise"),
       h("button.btn.text",{type:"button",onClick:()=>start(chapterTest(B,m,c.i))},"Practise")));
