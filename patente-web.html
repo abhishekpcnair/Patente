@@ -817,6 +817,11 @@ section.intro ol{margin:var(--s-2) 0 0;padding-left:1.3em;color:var(--ink-2)}
 @media (min-width:720px){.launch{grid-template-columns:1fr 1fr}}
 .launchcard h2{font-size:var(--fs-stop)}
 .launchcard p{margin:var(--s-1) 0 0;color:var(--ink-2)}
+.before{margin:var(--s-3) 0 var(--s-2);padding-top:var(--s-2);border-top:1px solid var(--line)}
+.beforelist{list-style:none;margin:var(--s-1) 0;padding:0}
+.beforelist li{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-1) 0}
+.beforelist li>div{flex:1 1 auto;display:flex;flex-direction:column}
+.launchcard p.beforeok{color:var(--verde,inherit);font-size:var(--fs-meta)}
 .secthead{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-3)}
 .secthead .seg{width:auto;min-width:320px}
 .chgrid{display:grid;gap:var(--s-3)}
@@ -2013,7 +2018,12 @@ function buildModel(B,docs,outbox,cards,tests,prefs){
     if(NON_RE.test(t)||ABS_RE.test(t)){tn++;if(!e[1])tw++;}else{pn++;if(!e[1])pw++;}}
   const examEv=ev.filter(e=>e[4]==="x").slice(-90);
   const hurt=examEv.filter(e=>e[3]===1).length;
-  const reading={tn,tw,pn,pw,trapRate:tn?tw/tn:null,plainRate:pn?pw/pn:null,examN:examEv.length,hurtPer30:examEv.length?30*hurt/examEv.length:null};
+  // the same split over the SIDA history: thousands of answers, so it can prove M1 on its own
+  let stn=0,stw=0,spn=0,spw=0;
+  for(const e of ev){if(e[4]!=="sd")continue;const qi=B.byQid[e[0]];if(qi===undefined)continue;const t=B.q[qi][1];
+    if(NON_RE.test(t)||ABS_RE.test(t)){stn++;if(!e[1])stw++;}else{spn++;if(!e[1])spw++;}}
+  const sida={tn:stn,tw:stw,pn:spn,pw:spw,trapRate:stn?stw/stn:null,plainRate:spn?spw/spn:null};
+  const reading={sida,tn,tw,pn,pw,trapRate:tn?tw/tn:null,plainRate:pn?pw/pn:null,examN:examEv.length,hurtPer30:examEv.length?30*hurt/examEv.length:null};
   // time
   const dayMs={};ses.forEach(s=>{dayMs[s.day]=(dayMs[s.day]||0)+(s.activeMs||0);});
   const loggedIds=new Set(ses.map(s=>s.testId||s.id));
@@ -2049,11 +2059,12 @@ function milestones(B,m){
   const add=(id,name,goal,done,progress,detail)=>out.push({id,name,goal,done,progress:Math.max(0,Math.min(1,progress)),detail});
   add("M0","Baseline","120 answers spread over the whole programme, so the plan knows where you stand",
     R.raw>=120,R.raw/120,R.raw+" of 120 answers");
-  const rOk=rd.tn>=60&&rd.plainRate!==null&&rd.trapRate<=1.3*Math.max(rd.plainRate,0.03);
-  const dOk=rd.examN>=60&&rd.hurtPer30<=1;   // measured over at least 2 mocks
+  const sd=rd.sida,sOk=sd.tn>=300&&sd.trapRate<=1.3*Math.max(sd.plainRate,0.03);   // SIDA history: trap sentences no worse than plain ones
+  const rOk=sOk||(rd.tn>=60&&rd.plainRate!==null&&rd.trapRate<=1.3*Math.max(rd.plainRate,0.03));
+  const dOk=rd.examN<60||rd.hurtPer30<=1;   // answer changes: a problem only once 2 mocks show it
   add("M1","Reading","Trap sentences (non, sempre, solo, mai…) cost you no more than plain ones, and in mocks you keep your right answers",
-    rOk&&dOk,Math.min(1,rd.tn/60)*(rOk?1:0.8)*(dOk?1:0.8),
-    (rd.tn?pct(rd.trapRate)+" wrong on trap sentences vs "+pct(rd.plainRate||0)+" on plain ones · "+rd.tn+" of 60 answers":"no trap sentences answered yet")+
+    rOk&&dOk,rOk&&dOk?1:Math.min(1,rd.tn/60)*(rOk?1:0.8)*(dOk?1:0.8),
+    (sOk?"proved on SIDA: "+pct(sd.trapRate)+" wrong on trap sentences vs "+pct(sd.plainRate)+" on plain ones":rd.tn?pct(rd.trapRate)+" wrong on trap sentences vs "+pct(rd.plainRate||0)+" on plain ones · "+rd.tn+" of 60 answers":"no trap sentences answered yet")+
     (rd.examN>=30?" · "+rd.hurtPer30.toFixed(1)+" right answers changed to wrong per mock":" · answer changes: take 2 mocks to measure them"));
   const okC=B.chapters.filter((_,c)=>chOk(c)).length;
   add("M2","Coverage","Every chapter has 20 answers and at most 10% wrong (7% for the two biggest sign chapters)",
@@ -2186,6 +2197,47 @@ function revisionSuggestions(B,m){
 }
 const needsFirstRevision=(m,ch)=>m.prefs.revise!==false&&m.R.rawC[ch]<5&&!(m.prefs.revised&&m.prefs.revised["ch:"+ch]);
 
+/* ---- before a test: what to revise first, or which subject test to take first ---- */
+// a rule is weak when it has 5 answers or more (here or on SIDA) and is clearly worse than your average
+function weakRules(B,m,ch,n){
+  const R=m.R,out=[];
+  B.chapters[ch].subs.forEach((nm,s)=>{const x=R.sub[subKey(ch,s)];if(!x)return;const N=(x.raw||0)+(x.sn||0),W=(x.bad||0)+(x.sw||0),p=subRate(R,ch,s);
+    if(N>=5&&W>=2&&p>=Math.max(0.25,1.25*R.pg))out.push({s,name:nm,p,N,W});});
+  return out.sort((a,b)=>b.p-a.p||b.W-a.W).slice(0,n);
+}
+// revise these rules before testing this chapter (null: nothing worth revising, or revised in the last 3 days)
+function chapterBefore(B,m,ch){
+  if(m.prefs.revise===false||revisedRecently(m.prefs,"ch:"+ch,m.today,3))return null;
+  const w=weakRules(B,m,ch,3);if(!w.length)return null;
+  return{kind:"errors",ch,subs:w.map(x=>x.s),name:B.chapters[ch].name,
+    why:w.map(x=>x.name+" "+x.W+" of "+x.N+" wrong").join(" · ")+" · read these rules first, about 5 minutes"};
+}
+// before a mock: finish the baseline; a subject test on a costly chapter you have not practised this week; revise its weak rules
+function mockBefore(B,m){
+  const R=m.R,wk=m.now-7*864e5,own=new Array(B.chapters.length).fill(0);
+  for(const e of m.ev)if(e[4]!=="sd"&&e[5]>=wk&&!REVIEW_MODES.has(e[4])){const qi=B.byQid[e[0]];if(qi!==undefined)own[B.q[qi][0]]++;}
+  const items=[];
+  if(!m.miles[0].done)items.push({kind:"base",title:"Finish the baseline first",detail:(120-R.raw)+" answers to go: before it a mock tells you little"});
+  const costly=B.chapters.map((_,c)=>c).filter(c=>R.pc[c]>=0.2).sort((a,b)=>B.quota[b]*R.pc[b]-B.quota[a]*R.pc[a]);
+  for(const c of costly){if(items.filter(x=>x.kind==="subject").length>=2)break;if(own[c]>=10)continue;
+    items.push({kind:"subject",ch:c,title:"Subject test: "+B.chapters[c].name,detail:pct(R.pc[c])+" wrong"+(B.quota[c]>=1.5?" · 2 questions in every exam":"")+" · "+(own[c]?"only "+own[c]+" answer"+(own[c]>1?"s":""):"no answers")+" this week · 20 questions"});}
+  for(const c of costly.slice(0,5)){if(items.filter(x=>x.kind==="revise").length>=3)break;const t=chapterBefore(B,m,c);
+    if(t&&!items.some(x=>x.kind==="subject"&&x.ch===c))items.push({kind:"revise",ch:c,target:t,title:"Revise "+t.name,detail:t.why});}
+  return{items,ready:!items.length};
+}
+const chapterTest=(B,m,c,n)=>({title:B.chapters[c].name,mode:"p",blocks:[{label:B.chapters[c].name,mode:"p",
+  revise:needsFirstRevision(m,c)?{kind:"first",ch:c,subs:[],name:B.chapters[c].name}:chapterBefore(B,m,c),items:smartDraw(B,m,c,n||20).map(qi=>({qi,mode:"p"}))}]});
+function BeforeMock({B,m,start,openRev,go}){
+  const adv=useMemo(()=>mockBefore(B,m),[m]);   // eslint-disable-line
+  if(adv.ready)return h("p.beforeok",null,"Nothing to revise first: you are ready for a mock.");
+  return h("div.before",null,h("span.eyebrow",null,"Before your mock"),
+    h("ol.beforelist",null,adv.items.map((x,i)=>h("li",{key:i},h("div",null,h("b",null,x.title),h("span.chmeta",null,x.detail)),
+      x.kind==="revise"?h("button.btn.text",{type:"button",onClick:()=>openRev(x.target)},"Revise"):
+      x.kind==="subject"?h("button.btn.text",{type:"button",onClick:()=>start(chapterTest(B,m,x.ch))},"Start"):
+      go?h("button.btn.text",{type:"button",onClick:go},"Start"):null))),
+    h("p.chmeta",null,"Then take the mock. These steps are advice: you can start the mock any time."));
+}
+
 /* ---- today's plan ---- */
 function todayPlan(B,m){
   const pr=m.prefs,budget=+pr.budget||25,N=Math.max(10,Math.round(budget*60/m.secs));
@@ -2236,7 +2288,7 @@ function todayPlan(B,m){
         for(const s of more){if(qs.length>=8)break;qs=qs.concat(take(pickFrom(B,(B.bySub[subKey(x.c,s)]||[]).filter(i=>B.q[i][6]),8-qs.length,avoid,known)));}}
       const sx=m.R.sub[x.k],r=subRate(m.R,x.c,x.s);
       if(qs.length)blocks.push({id:"w"+j,label:ch.subs[x.s]+" · "+ch.name,mode:"w",ch:x.c,sub:x.s,stopAfter:6,items:qs.map(qi=>({qi,mode:"w"})),
-        revise:needsFirstRevision(m,x.c)?{kind:"first",ch:x.c,subs:[],name:ch.name}:null,
+        revise:needsFirstRevision(m,x.c)?{kind:"first",ch:x.c,subs:[],name:ch.name}:chapterBefore(B,m,x.c),
         why:(sx&&sx.raw?sx.bad+" of "+sx.raw+" wrong here, ":sx&&sx.sn?sx.sw+" of "+sx.sn+" wrong on SIDA, ":"new to you, ")+"about "+pct(r)+" wrong · worth about "+(B.quota[x.c]*(B.bySub[x.k]||[]).length/ch.n*r).toFixed(2)+" exam errors · stops early after 6 right in a row"});
     });
     // 3. reading set while M1 is open
@@ -2568,11 +2620,9 @@ function mileChecks(B,m,id){
   const ex=scoredTests(m.tests).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.order||0)-(b.order||0)),l5=ex.slice(-5),l3=ex.slice(-3);
   const c=(t,v,ok)=>({t,v,ok:!!ok});
   if(id==="M0")return[c("120 answers of your own (SIDA imports do not count)",R.raw+" of 120",R.raw>=120)];
-  if(id==="M1"){const pr=rd.plainRate,tr=rd.trapRate;return[
-    c("60 answers on sentences with a trap word",rd.tn+" of 60",rd.tn>=60),
-    c("Trap sentences wrong no more than 1.3× plain ones",tr===null?"none yet":pct(tr)+" vs "+pct(pr||0)+" on plain ones",rd.tn>=60&&pr!==null&&tr<=1.3*Math.max(pr,0.03)),
-    c("Measured over 2 mocks (60 mock answers)",rd.examN+" of 60",rd.examN>=60),
-    c("At most 1 right answer changed to wrong per mock",rd.examN>=30?rd.hurtPer30.toFixed(1)+" per mock":"take 2 mocks to measure it",rd.examN>=60&&rd.hurtPer30<=1)];}
+  if(id==="M1"){const pr=rd.plainRate,tr=rd.trapRate,sd=rd.sida;return[
+    c("Trap sentences wrong no more than 1.3× plain ones, on SIDA or here",(sd.tn?"SIDA "+pct(sd.trapRate)+" vs "+pct(sd.plainRate)+" · ":"")+(tr===null?"here: none yet":"here "+pct(tr)+" vs "+pct(pr||0)),m.miles[1].done||(sd.tn>=300&&sd.trapRate<=1.3*Math.max(sd.plainRate,0.03))||(rd.tn>=60&&pr!==null&&tr<=1.3*Math.max(pr,0.03))),
+    c("At most 1 right answer changed to wrong per mock (checked once you have 2 mocks)",rd.examN>=30?rd.hurtPer30.toFixed(1)+" per mock":"no mocks yet",rd.examN<60||rd.hurtPer30<=1)];}
   if(id==="M2"){const ok=B.chapters.filter((_,i)=>R.rawC[i]>=20&&R.pc[i]<=(B.quota[i]>=1.4?0.07:0.10)).length,few=B.chapters.filter((_,i)=>R.rawC[i]<20).length;return[
     c("Every chapter: 20 answers and at most 10% wrong (7% for the two biggest sign chapters)",ok+" of "+C+" chapters",ok===C),
     c("Chapters with fewer than 20 answers",few?few+" left":"none",!few)];}
@@ -2590,7 +2640,7 @@ function mileChecks(B,m,id){
 }
 function mileAction(m,id){
   if(id==="M3")return{kind:"mistakes",label:"Review your mistakes"};
-  if(id==="M4"||id==="M5"||(id==="M1"&&m.reading.examN<60&&m.miles[0].done))return{kind:"mock",label:"Take a timed mock"};
+  if(id==="M4"||id==="M5"||(id==="M1"&&m.miles[0].done&&!m.miles[1].done&&m.reading.examN<60))return{kind:"mock",label:"Take a timed mock"};
   return{kind:"round",label:"Start the next round"};
 }
 function examLine(m){
@@ -2609,7 +2659,7 @@ function ExamRoad({m,onOpen}){
   if(!m)return h("div.examroad.wait",null,h("ol.erstops",{"aria-hidden":"true"},["M0","M1","M2","M3","M4","M5"].map((id,i)=>
       h("li",{key:id,className:"erstop later"},h("span.erseg",null),h("span.erbtn",null,h("span.erkm",null,i),h("span.erlab",null,h("b",null,id)," "+MILE_SHORT[id]))))),
     h("p.ercap",null,"The road to the exam: six milestones. It fills in once your answers load."));
-  const miles=m.miles,cur=currentMile(miles),ci=cur?miles.indexOf(cur):miles.length,nx=cur?miles[ci+1]:null,ex=examLine(m);
+  const miles=m.miles,cur=currentMile(miles),ci=cur?miles.indexOf(cur):miles.length,nx=cur?miles.slice(ci+1).find(x=>!x.done)||null:null,ex=examLine(m);
   return h("nav.examroad",{"aria-label":"Road to the exam"},
     h("ol.erstops",null,miles.map((x,i)=>{const st=x.done?"done":i===ci?"now":"later",fill=x.done?1:i===ci?x.progress:0;
       const lab=x.id+" "+x.name+": "+(x.done?"reached":st==="now"?"you are here, "+mileNow(x):"later")+". Show what it takes";
@@ -2802,7 +2852,7 @@ function Revision({B,m,target,onTest,onDone,doneLabel,skipLabel,onSkip,savePrefs
     h("aside.revside",null,
       h("section.rsect.first",null,h("h3",null,target.subs&&target.subs.length?"Subtopics":"Subtopics · weakest first"),
         h("ul.rsubs",null,rated.slice(0,10).map(x=>h("li",{key:x.s},h("span",null,chap.subs[x.s]),
-          h("span.num",{style:{color:x.x&&x.x.raw?tone(x.p):"var(--ink-3)"}},x.x&&x.x.raw?pct(x.p)+" · "+x.x.raw:"not tried"))))),
+          h("span.num",{style:{color:x.x&&(x.x.raw||x.x.sn)?tone(x.p):"var(--ink-3)"}},x.x&&x.x.raw?pct(x.p)+" · "+x.x.raw:x.x&&x.x.sn?"SIDA "+x.x.sw+" of "+x.x.sn:"not tried"))))),
       words.length?h("section.rsect",null,h("h3",null,"Trap words in this chapter"),
         h("table.words",null,h("tbody",null,words.slice(0,14).map(([it,en])=>h("tr",{key:it},h("td",{lang:"it"},h("b",null,it)),h("td",null,en)))))):null,
       prim||ghosts.length?h("div.revbar",null,
@@ -3335,8 +3385,12 @@ function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress,live,
   else steps.push(rv.need?{state:skipRev?"done":"now",title:skipRev?"Revision skipped":rv.title,detail:skipRev?rv.target.name+" stays in Also worth doing":rv.detail,
       btns:[{label:"Revise "+rv.target.name,run:()=>openRev(rv.target)},{label:"Skip, keep practising",ghost:true,run:()=>setSkipRev(true)}]}:
     {state:"done",title:rv.title,detail:rv.detail});
+  // before a planned mock: the first thing to do before it
+  const mb=mock&&st!=="resume"&&st!=="done"?mockBefore(B,m):null,mb0=mb&&mb.items.find(x=>x.kind!=="base");
+  if(mb0&&!revNow)steps.push({state:"now",title:"Before the mock: "+mb0.title.charAt(0).toLowerCase()+mb0.title.slice(1),detail:cap(mb0.detail),
+    btns:[mb0.kind==="revise"?{label:"Revise "+B.chapters[mb0.ch].name,run:()=>openRev(mb0.target)}:{label:"Start the subject test",run:()=>start(chapterTest(B,m,mb0.ch))}]});
   // stop 2: the round
-  const s2=revNow?"next":"now";
+  const s2=revNow||mb0?"next":"now";
   if(st==="resume")steps.push({state:s2,title:live.spec.exam?"Finish your unfinished mock":"Finish your unfinished session",
     detail:liveN+" answered so far · started "+fmtDate(lday(live.start))+" at "+new Date(live.start).toTimeString().slice(0,5)+(liveExpired?" · its 20 minutes are over":""),
     btns:[liveExpired?null:{label:"Resume",run:resumeLive},{label:live.spec.exam?"Keep the answers, drop the mock":"End it and save",ghost:true,run:endLive}].filter(Boolean)});
@@ -3399,8 +3453,7 @@ function ChapterRow({B,m,c,start,openRev}){
     m.R.sidaN[c.i]?h("div.chmeta",{style:{marginTop:8}},"On SIDA: "+m.R.sidaW[c.i]+" of "+m.R.sidaN[c.i]+" wrong"):null,
     h("div.chfoot",null,h("span.chmeta",null,c.raw+" answer"+(c.raw===1?"":"s")+" · "+c.n+" questions"),
       h("button.btn.text",{type:"button",onClick:()=>openRev({kind:first?"first":"chapter",ch:c.i,subs:[],name:c.name})},"Revise"),
-      h("button.btn.text",{type:"button",onClick:()=>start({title:c.name,mode:"p",blocks:[{label:c.name,mode:"p",revise:first?{kind:"first",ch:c.i,subs:[],name:c.name}:null,
-        items:smartDraw(B,m,c.i,20).map(qi=>({qi,mode:"p"}))}]})},"Practise")));
+      h("button.btn.text",{type:"button",onClick:()=>start(chapterTest(B,m,c.i))},"Practise")));
 }
 function Practice({B,m,start,openRev}){
   const [sort,setSort]=useState("weak");
@@ -3413,6 +3466,7 @@ function Practice({B,m,start,openRev}){
       h("section.card.launchcard",null,h("h2",null,"Smart practice"),h("p",null,"30 questions, your weak spots more often · about "+Math.max(5,Math.round(30*m.secs/60))+" min"),
         h("div.nav-row",null,h("button.btn.big",{type:"button","data-primary":"",onClick:smart},"Start smart practice",h("kbd",null,"Enter")))),
       h("section.card.launchcard",null,h("h2",null,"Mock exam"),h("p",null,"30 questions · 20 minutes, like the real one"),
+        h(BeforeMock,{B,m,start,openRev}),
         h("div.nav-row",null,h("button.btn.ghost",{type:"button",onClick:mockGo},"Start a mock")))),
     h("div.secthead",null,h("h2.eyebrow",null,"Chapters · "+{weak:"weakest first",order:"exam order",untried:"not tried first"}[sort]),
       h(Segmented,{label:"Sort the chapters",options:[["weak","Weakest"],["order","Exam order"],["untried","Not tried"]],value:sort,onChange:v=>vt(()=>setSort(v),{list:1})})),

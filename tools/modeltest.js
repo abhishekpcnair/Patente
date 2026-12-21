@@ -5,7 +5,7 @@ const js=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')
 const start=js.indexOf('/* ============ Coach:'),end=js.indexOf('/* ============ Coach screens');
 const pre=js.slice(js.indexOf('function shuffle'),js.indexOf('function matchFilter'))+js.slice(js.indexOf('const MONTHS'),js.indexOf('function fmtDay'))+
   'const isChapter=t=>/^CH[-_ ]/i.test(t.id||"");const examTests=ts=>ts.filter(t=>!isChapter(t));';
-const ctx={};new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{smartDraw,weakSubs,examDraw,DOUBLE,indexBank,buildModel,passChance,todayPlan,revisionSuggestions,lday,addDays,EXAM_N,scoredTests,timeLeft});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
+const ctx={};new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{smartDraw,weakSubs,mockBefore,chapterBefore,weakRules,examDraw,DOUBLE,indexBank,buildModel,passChance,todayPlan,revisionSuggestions,lday,addDays,EXAM_N,scoredTests,timeLeft});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
 const B=ctx.indexBank(JSON.parse(fs.readFileSync(bankPath,'utf8')),{words:[]});
 let fails=0;const check=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(info!==undefined?'  ('+info+')':''));if(!ok)fails++;};
 const flat=p=>B.chapters.map(()=>p);
@@ -97,6 +97,10 @@ check('revision off: no suggestions',ctx.revisionSuggestions(B,ctx.buildModel(B,
  check('own answers take over from SIDA',(()=>{const own=B.byCh[2].slice(40,70).map((qi,k)=>[B.q[qi][5],1,5000,0,'p',now-2*3600e3+k,'o1']);const mo=ctx.buildModel(B,sdoc.concat([{day:ctx.lday(now-2*3600e3),sessions:{o1:{id:'o1',activeMs:6e5}},events:own}]),[],[],[],prefs);return mo.R.pc[2]<m0.R.pc[2]/2;})());
  check('every chapter can come up in smart practice',(()=>{const seen=new Set();for(let i=0;i<60;i++)ctx.smartDraw(B,m0,-1,30).forEach(qi=>seen.add(B.q[qi][0]));return seen.size===B.chapters.length;})());
  check('chapter practice brings back SIDA mistakes',ctx.smartDraw(B,m0,2,30).some(qi=>m0.checks.some(it=>it.qi===qi)));
+ check('SIDA proves reading: M1 done with no traps worse than plain',(()=>{const sd2=[];B.q.forEach((q,i)=>{if(sd2.length<1800&&B.q[i][6])sd2.push([q[5],i%5?1:0,0,0,'sd',tsS+i,'SIDA-R']);});return ctx.buildModel(B,[{day:ctx.lday(tsS),sessions:{'SIDA-R':{id:'SIDA-R'}},events:sd2}],[],[],[],prefs).miles[1].done;})());
+ check('before a mock: baseline first',ctx.mockBefore(B,m0).items[0].kind==='base');
+ check('chapter half wrong on SIDA: revise its weak rules first',(()=>{const t=ctx.chapterBefore(B,m0,2);return t&&t.subs.length>0;})());
+ check('revised today: no revise-first for 3 days',!ctx.chapterBefore(B,ctx.buildModel(B,sdoc,[],[],[],Object.assign({},prefs,{revised:{'ch:2':ctx.lday()}})),2));
  // after a baseline of 120 fresh answers, at most 10 checks in the plan
  const bl=[];let k=0;B.chapters.forEach((c,ci)=>B.byCh[ci].filter(i=>B.q[i][6]&&qs.indexOf(i)<0).slice(0,5).forEach(qi=>bl.push([B.q[qi][5],1,20000,0,'p',now-5*3600e3+(k++),'b1'])));
  const bdoc=sdoc.concat([{day:ctx.lday(now-5*3600e3),sessions:{b1:{id:'b1',activeMs:36e5}},events:bl}]);
