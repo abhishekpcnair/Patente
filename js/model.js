@@ -228,7 +228,7 @@ function flatten(docs,outbox){
    about three times more likely to be missed again, while chapter levels from SIDA proved to be noise. */
 const SCHOOL_OK=false;   // SIDA school sheets are left out until the overlap check explains them (tools/school_overlap.py)
 const isSchool=e=>e[4]==="sd"&&/^SIDA-S-/.test(e[6]||"");
-const BUDGET_DEFAULT=45,DAY_CAP=150,BREAK_EVERY=45,EXTRA_MIN=15,PRACTICE_N=30;
+const READY_BEFORE=3,BUDGET_DEFAULT=45,DAY_CAP=150,BREAK_EVERY=45,EXTRA_MIN=15,PRACTICE_N=30;
 // late chapters SIDA barely covered: they come first among new questions until they have a few answers (Distanza di sicurezza needs 25)
 const UNKNOWN_CH=[11,20,21,22,14,15,17,23,8,18];
 const unknownLeft=(R,c)=>UNKNOWN_CH.indexOf(c)>-1?Math.max(0,(c===11?25:15)-R.rawC[c]):0;
@@ -385,6 +385,7 @@ function buildModel(B,docs,outbox,cards,tests,prefs){
   const mdl={now,today:today_,ev,evAll:all.ev,ses,est,R,byQ,theta,ready,E:ready.E,pass:ready.p,M,open,checks,secs,pat,reading,dayMs,clock,spentH,estH,studyDays,pace7,H_emp,slope,trend,series,prefs,tests,cards};
   mdl.miles=milestones(B,mdl);
   mdl.time=timeLeft(B,mdl);
+  mdl.course=courseToDate(mdl);
   return mdl;
 }
 
@@ -458,10 +459,47 @@ function timeLeft(B,m){
   const buffer=+pr.buffer>=0?+pr.buffer:21;   // book about 3 weeks out
   const exam=nextWeekday(addDays(hi,buffer));
   const whatIf=[45,90,150].map(mins=>({mins,exam:nextWeekday(addDays(dateAt(1.5*H,mins),buffer))}));
-  let booked=null;
-  if(pr.examDate){const left=daysBetween(m.today,pr.examDate);
-    booked=left<=0?{date:pr.examDate,daysLeft:left,past:true}:{date:pr.examDate,daysLeft:left,need:H*60/left,ahead:pace*left/60-H,onTrack:pace*left/60>=H};}
-  return{A,gapH,mocksNeeded,H_model,H_emp:m.H_emp,H,lo,hi,exam,whatIf,pace,planned,booked,buffer,note,ready:false};
+  // a date set in Settings: the minutes a day it takes to be ready READY_BEFORE days before it; the daily plan grows to that (up to the day cap)
+  let booked=null,budget=+pr.budget||BUDGET_DEFAULT;
+  if(pr.examDate){const left=daysBetween(m.today,pr.examDate),days=Math.max(1,left-READY_BEFORE),up5=x=>Math.ceil(x/5)*5;
+    if(left<=0)booked={date:pr.examDate,daysLeft:left,past:true};
+    else{const need=up5(H*60/days),safe=up5(1.5*H*60/days),fits=need<=DAY_CAP;
+      const earliest=nextWeekday(addDays(m.today,Math.ceil(H*60/DAY_CAP)+READY_BEFORE)),safeDate=nextWeekday(addDays(m.today,Math.ceil(1.5*H*60/DAY_CAP)+READY_BEFORE));
+      booked={date:pr.examDate,daysLeft:left,studyDays:days,need,safe,fits,earliest,safeDate,ahead:pace*days/60-H,onTrack:pace>=need,raised:false};
+      if(need>budget){booked.raised=true;booked.from=budget;budget=Math.min(DAY_CAP,need);}}}
+  return{A,gapH,mocksNeeded,H_model,H_emp:m.H_emp,H,lo,hi,exam,whatIf,pace,planned,booked,buffer,note,budget,ready:false};
+}
+// the road to a set exam date: three stages, and what is practical when the date is tight
+//   build (first 60% of the study days): the normal day, coverage first
+//   sharpen (next 40%): a second mock is offered first among the extras; revise the rules mocks keep hitting
+//   final (the last READY_BEFORE+4 days): mocks, error review, old misses; new questions only on rules your mocks miss
+function courseToDate(m){
+  const t=m.time,b=t&&t.booked;if(!b||b.past)return null;
+  const days=b.studyDays,d1=addDays(m.today,Math.floor(days*0.6)),d2=addDays(b.date,-(READY_BEFORE+4));
+  const stage=b.daysLeft<=READY_BEFORE+4?"final":m.today>=d1?"sharpen":"build";
+  // at the plan's daily minutes, how much of the hours left fits before the date, and the errors you would likely carry in
+  const hoursThere=t.budget*days/60,share=Math.min(1,hoursThere/Math.max(0.1,t.H));
+  const Eat=Math.max(2.5,m.E-(m.E-2.5)*share),th=Math.min(0.95,Eat/EXAM_N);
+  const pAt=binomCdf(EXAM_MAX,EXAM_N,th);
+  const stages=[{id:"build",label:"Build",from:m.today,to:d1<d2?d1:d2,what:"the normal day: mock, its errors, 30 practice questions; every chapter to 40 answers"},
+    {id:"sharpen",label:"Sharpen",from:d1<d2?d1:d2,to:d2,what:"second mock first among the extras; revise the rules your mocks keep hitting"},
+    {id:"final",label:"Final days",from:d2,to:b.date,what:"mocks, error review and old misses only; new questions just on rules your mocks miss"}].filter(s=>s.to>s.from||s.id==="final");
+  return{stage,stages,share,hoursThere,Eat,pAt,fits:b.fits&&share>=1,date:b.date,
+    practical:share>=1?"At "+t.budget+" min a day you cover all of it with time to spare for mocks.":
+      "At "+t.budget+" min a day you get through about "+Math.round(share*100)+"% of the work before "+fmtDate(b.date)+
+      ": likely about "+Eat.toFixed(1)+" errors there, "+Math.round(pAt*100)+"% chance to pass. The plan puts the costliest rules and old misses first."};
+}
+// the exam date in one plain sentence; tone ok | behind | late
+function bookLine(t){
+  const b=t&&t.booked;if(!b)return null;
+  const fm=n=>n>=60?Math.floor(n/60)+" h"+(n%60?" "+(n%60)+" min":""):n+" min",D=fmtDate(b.date);
+  if(b.past)return{tone:"behind",text:"The exam date you set ("+D+") has passed. Set the new one in Settings."};
+  if(!b.fits)return{tone:"late",text:"Exam "+D+" is too soon: it needs about "+fm(b.need)+" a day, more than the "+fm(DAY_CAP)+" that still sticks. "+
+    "Earliest realistic date: "+fmtDate(b.earliest)+" ("+fmtDate(b.safeDate)+" to be safe). Move it in Settings; today's plan is set to "+fm(DAY_CAP)+"."};
+  const head="Exam "+D+" · "+b.daysLeft+" day"+(b.daysLeft===1?"":"s")+" left. ";
+  if(b.onTrack)return{tone:"ok",text:head+"On track: about "+fm(b.need)+" a day is enough ("+fm(b.safe)+" to be safe), you average "+fm(Math.round(t.pace))+"."};
+  return{tone:"behind",text:head+"You need about "+fm(b.need)+" a day ("+fm(b.safe)+" to be safe) to be ready "+READY_BEFORE+" days before"+
+    (b.raised?"; today's plan is set to "+fm(t.budget)+".":": today's "+fm(t.budget)+" plan covers it if you do it every day.")};
 }
 const recentlyAnswered=(m,days)=>{const s=new Set(),t=m.now-days*864e5;for(const e of m.ev)if(e[5]>=t)s.add(e[0]);return s;};
 // a mock: checked questions by the ministry table; questions not seen in the last 14 days first, then the least recently seen
@@ -552,7 +590,7 @@ const lastMockTs=m=>{let t=0;for(const s of m.ses)if(s.mode==="x"&&s.end>t)t=s.e
 
 /* ---- today's plan: a cold mock, its errors with their rules, then 30 practice questions ---- */
 function todayPlan(B,m){
-  const pr=m.prefs,budget=+pr.budget||BUDGET_DEFAULT;
+  const pr=m.prefs,budget=(m.time&&m.time.budget)||+pr.budget||BUDGET_DEFAULT;   // raised when an exam date needs more
   const avoid=recentlyAnswered(m,1),known=answeredSet(B,m),used=new Set();
   const take=list=>{const out=[];for(const i of list){const k=B.q[i][5];if(used.has(k))continue;used.add(k);out.push(i);}return out;};
   const blocks=[];
@@ -580,7 +618,10 @@ function todayPlan(B,m){
   if(sit.length)blocks.push({id:"sida",label:"Old SIDA mistakes",mode:"r",items:sit,
     why:m.checks.length+" left · always-wrong first, then your September mocks · right once here closes one"});
   const room=Math.max(15,N-rit.length-sit.length);
-  const fr=freshDraw(B,m,room,used,avoid,known);
+  // final days before a set exam: new questions only on rules your mocks miss (and today's errors), when there are any
+  const fin=m.course&&m.course.stage==="final"?mockRules(B,m).concat(m.open.filter(it=>it.today&&it.ch>=0).map(it=>subKey(it.ch,it.sub))):null;
+  let fr=fin&&fin.length?freshDraw(B,m,room,used,avoid,known,fin):[];
+  if(fr.length<room)fr=fr.concat(freshDraw(B,m,room-fr.length,used,avoid,known));
   if(fr.length)blocks.push({id:"fresh",label:"New questions",mode:"f",items:fr.map(qi=>({qi,mode:"f",why:freshWhy(B,m,qi)})),
     why:"most mock errors come from questions you have never missed · the rules worth most first, late chapters you barely tried first"});
   const total=blocks.reduce((a,b)=>a+(b.exam?EXAM_N:b.items.length),0);
@@ -608,6 +649,7 @@ function extraBlocks(B,m,plan){
   const mt=mocksToday(m).length,since=lastMockTs(m)?(m.now-lastMockTs(m))/60000:1e9;
   if(left>=30&&mt>=1&&mt<2)out.push({id:"mock2",label:"A second mock",mock:true,wait:since<60?Math.ceil(60-since):0,
     why:since<60?"in "+Math.ceil(60-since)+" min: an hour after the first":"your second and last mock today"});
+  if(m.course&&m.course.stage!=="build"){const k=out.findIndex(x=>x.id==="mock2");if(k>0)out.unshift(out.splice(k,1)[0]);}
   return out;
 }
 /* the state of the day on Today, one at a time: resume > done > first > midday > fresh

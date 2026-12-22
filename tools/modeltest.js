@@ -9,7 +9,7 @@ const pre=js.slice(js.indexOf('function shuffle'),js.indexOf('function matchFilt
   'const isChapter=t=>/^CH[-_ ]/i.test(t.id||"");const examTests=ts=>ts.filter(t=>!isChapter(t));';
 const ctx={};
 new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{indexBank,buildModel,readiness,questionRisk,chapterRates,subValue,'+
-  'buildMistakes,sidaQueue,todayPlan,extraBlocks,bookingChecks,milestones,examDraw,timeLeft,DOUBLE,EXAM_N,SCHOOL_OK,lday,addDays});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
+  'buildMistakes,sidaQueue,todayPlan,extraBlocks,bookingChecks,bookLine,milestones,examDraw,timeLeft,DOUBLE,EXAM_N,SCHOOL_OK,lday,addDays});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
 const B=ctx.indexBank(JSON.parse(fs.readFileSync(bankPath,'utf8')),{words:[]});
 let fails=0,count=0;const check=(name,ok,info)=>{count++;console.log((ok?'ok   ':'FAIL ')+name+(info!==undefined?'  ('+info+')':''));if(!ok)fails++;};
 const safe=(name,f)=>{try{f();}catch(e){check(name+' (threw)',false,e.stack.split('\n').slice(0,2).join(' | '));}};
@@ -241,6 +241,28 @@ safe('performance',()=>{
   check('buildModel on the live log under 300 ms',ms<300,ms+' ms for '+m.evAll.length+' events');
   const t1=Date.now(),pl=ctx.todayPlan(B,m);ctx.extraBlocks(B,m,pl);
   check('todayPlan + extraBlocks on the live log under 300 ms',Date.now()-t1<300,(Date.now()-t1)+' ms');});
+
+
+/* ---- an exam date: the minutes a day it needs, and the plan grows to it ---- */
+{const mk=d=>ctx.buildModel(B,docs([]),[],[],[],Object.assign({},prefs,{examDate:d}));
+  const far=mk(ctx.addDays(today,400)),mid=mk(ctx.addDays(today,40)),near=mk(ctx.addDays(today,4)),past=mk(ctx.addDays(today,-2)),none=mk(null);
+  const H=mid.time.H,bm=mid.time.booked;
+  check('exam date: need = hours left over the days before it (ready 3 days early), rounded up to 5 min',bm&&bm.need===Math.ceil(H*60/37/5)*5,bm&&bm.need+' min · H '+H.toFixed(1));
+  check('exam date: "to be safe" is 1.5x the hours',bm&&bm.safe>=bm.need&&bm.safe===Math.ceil(1.5*H*60/37/5)*5,bm&&bm.safe);
+  check('exam date: plan budget rises to the need when the need is above 45',mid.time.budget===Math.min(150,Math.max(45,bm.need))&&ctx.todayPlan(B,mid).budget===mid.time.budget,mid.time.budget);
+  check('exam date far away: budget stays 45, sentence says on track or the need',far.time.budget===45&&!!ctx.bookLine(far.time),ctx.bookLine(far.time).text);
+  check('exam date too soon: not reachable, earliest realistic date given, budget capped at 150',near.time.booked.fits===false&&near.time.budget===150&&near.time.booked.earliest>ctx.addDays(today,4)&&ctx.bookLine(near.time).tone==='late',ctx.bookLine(near.time).text);
+  check('exam date passed: says so',past.time.booked.past===true&&/passed/.test(ctx.bookLine(past.time).text));
+  check('no exam date: no sentence, budget 45',ctx.bookLine(none.time)===null&&none.time.budget===45);}
+
+
+/* ---- the course to a set date: stages and practicality ---- */
+{const mk=d=>ctx.buildModel(B,docs([]),[],[],[],Object.assign({},prefs,{examDate:d}));
+  const mid=mk(ctx.addDays(today,40)),fin=mk(ctx.addDays(today,6)),near=mk(ctx.addDays(today,4));
+  check('course: 40 days out starts in Build with three stages in date order',mid.course&&mid.course.stage==='build'&&mid.course.stages.length===3&&mid.course.stages.every((s,i,a)=>!i||s.from>=a[i-1].from),mid.course&&mid.course.stages.map(s=>s.id+' '+s.from).join(', '));
+  check('course: 6 days out is the final stage',fin.course&&fin.course.stage==='final',fin.course&&fin.course.stage);
+  check('course: too soon gives the likely errors and pass chance at the date',near.course&&near.course.share<1&&/% chance to pass/.test(near.course.practical),near.course&&near.course.practical);
+  check('course: no date, no course',ctx.buildModel(B,docs([]),[],[],[],prefs).course===null);}
 
 console.log(count+' checks, '+fails+' failed');
 process.exit(fails?1:0);

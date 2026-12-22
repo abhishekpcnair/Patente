@@ -206,10 +206,7 @@ function PaceCard({m,full}){
     " Every milestone is reached. Book the exam and keep one mock every two days until then."));
   if(!m.ready.k&&m.R.raw<30&&!full)return h("div.pace",null,h("p",null,"No time estimate yet. Take today's mock and practise: it appears with a tentative exam date."));
   const paceTxt=t.planned?t.pace+" min a day":Math.round(t.pace)+" min a day (your last 7 days)";
-  const booked=t.booked?(t.booked.past?h("p.behind",null,h(Icon,{d:ICON.clock,size:18})," The exam date you set ("+fmtDate(t.booked.date)+") has passed. Set the new one in Settings."):
-    h("p",{className:t.booked.onTrack?"ontrack":"behind"},h(Icon,{d:t.booked.onTrack?ICON.check:ICON.clock,size:18}),
-      " Exam "+fmtDate(t.booked.date)+" · "+t.booked.daysLeft+" days left. ",
-      t.booked.onTrack?"On track, about "+fmtHours(t.booked.ahead)+" to spare.":"Behind by about "+fmtHours(-t.booked.ahead)+": study about "+Math.ceil(t.booked.need)+" min a day.")):null;
+  const bl=bookLine(t),booked=bl?h("p",{className:bl.tone==="ok"?"ontrack":"behind"},h(Icon,{d:bl.tone==="ok"?ICON.check:ICON.clock,size:18})," "+bl.text):null;
   if(!full)return h("div.pace",null,
     h("p",null,"Book for about ",h("b.big",null,examRange(m))," · at "+paceTxt+", "+fmtHours(0.8*t.H)+"–"+fmtHours(1.5*t.H)+" more, then "+bufTxt(t)+" to the exam."),booked);
   return h("div.pace",null,

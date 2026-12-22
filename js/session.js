@@ -604,7 +604,7 @@ function daySteps(B,m,gc,a){
       btns:busy||[{label:x.mock?"Start the mock":"Start · 15 min",run:()=>x.mock?a.startMock("Second mock"):a.start(x.spec)},
         gc.extras.length>1?{label:"Offer something else",text:true,run:a.next}:null].filter(Boolean).concat(a.back?back:[])});}
   else if(S==="extra")steps.push({state:"now",title:"Stop for today",detail:cap(gc.stop.detail),btns:a.back?[{label:"Back to Today",run:a.back}]:null});
-  else steps.push({state:"next",title:"Then stop, or add 15 minutes",detail:gc.ahead?"after the practice · about "+gc.ahead+" more minutes":"after the practice"});
+  else steps.push({state:"next",title:"Then stop, or add 15 minutes",detail:gc.ahead?"after the practice · about "+fmtMins(gc.ahead)+" more":"after the practice"});
   return steps;
 }
 function endSteps(B,m,plan,sugg,list,a){   // the end of a session: the same walk as Today, from where the day stands now
