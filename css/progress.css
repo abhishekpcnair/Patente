@@ -1,0 +1,67 @@
+/* Progress (CoachProgress), Release 3: readiness + app mocks, time, milestones, chapters, calibration */
+.progress.p3{grid-template-columns:minmax(0,1fr)}
+.ptop{display:grid;gap:var(--s-5);align-items:start}
+.ptop>.card,.ptimew>.card{margin:0}
+@media (min-width:1100px){
+  .progress.p3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .progress.p3>.ptop,.progress.p3>.pchap,.progress.p3>.pcalw,.progress.p3>.psettings{grid-column:1/-1}
+}
+
+/* time card wrapper: the card itself comes from readiness.js */
+.ptimew{display:grid;align-self:stretch}
+.ptimew>.card{height:100%}
+
+/* chapter table */
+.pchead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s-1) var(--s-4)}
+.pchcount{font-size:var(--fs-meta);color:var(--ink-2)}
+.pchnote{margin-top:0}
+table.pchtable tbody th{font-size:var(--fs-meta);font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink);
+  padding:8px 6px 8px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+table.pchtable tbody tr:last-child th{border-bottom:0}
+table.pchtable td{padding:8px 6px;white-space:nowrap}
+table.pchtable td:last-child,table.pchtable th:last-child{padding-right:0}
+.pans{white-space:nowrap}
+.pansn{display:inline-block;min-width:4.5em}
+.pans .minibar{width:48px;margin-left:var(--s-2);vertical-align:middle}
+.pneed{color:var(--ink-3);font-size:var(--fs-min)}
+td.psida{color:var(--ink-3);font-size:var(--fs-min)}
+.psidasub{display:none}
+@media (max-width:1279px) and (min-width:1000px){table.pchtable .psida{display:none} .psidasub{display:block}}
+@media (max-width:599px){
+  table.pchtable .psida{display:none}
+  .psidasub{display:block}
+  .pans .minibar{display:none}
+  .pansn{min-width:0}
+}
+.psidasub{font-size:var(--fs-min);color:var(--ink-3);margin-top:2px}
+
+/* calibration */
+.pcalnote{margin:0 var(--s-1)}
+.pcal table th:not(:first-child),.pcal table td{text-align:right}
+.pcal tbody th{font-size:var(--fs-meta);font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink);padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+.pcal tbody tr:last-child th{border-bottom:0}
+@media (max-width:599px){
+  .chtables,.chtables>table{min-width:0}
+  table.pchtable thead th{letter-spacing:0;text-transform:none;font-size:var(--fs-meta)}
+  table.pchtable tbody th{overflow-wrap:break-word;hyphens:auto}
+  table.pchtable td{padding:8px 0 8px 10px;font-size:var(--fs-min)}
+  table.pchtable thead th{padding:4px 0 4px 10px} table.pchtable thead th:first-child{padding-left:0}
+}
+@media (max-width:599px){
+  table.pchtable{table-layout:fixed}
+  table.pchtable thead th:nth-child(2){width:76px} table.pchtable thead th:nth-child(3){width:52px}
+}
+/* phone: 5 chapters shown, the rest folded */
+details.pchfold{margin:0}
+details.pchfold>summary{padding:var(--s-2) 0;min-height:44px;display:flex;align-items:center}
+details.pchfold>table{margin-top:var(--s-2)}
+
+/* milestones card: labels clear the selected stone's ring; bigger stones for a mouse */
+.pmiles .mroad li{padding-bottom:30px}
+@media (pointer:fine){.pmiles .mroad .kmstone{width:36px;height:36px}}
+.ptakesw{display:flex}
+.ptakesw>.btn.text{padding-left:0}
+.pmrow{display:grid;gap:0}
+.pmrow+.pmrow{margin-top:var(--s-3);padding-top:var(--s-3);border-top:1px solid var(--line)}
+.pmrow>.btn.text{justify-self:start;padding-left:0}
+@media (max-width:719px){.ptakesw{display:none}}

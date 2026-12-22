@@ -1,0 +1,66 @@
+/* Mistakes (Release 3): Show = Due / Old SIDA / Your words, then all mistakes by chapter */
+.mistakes .mband{margin-bottom:var(--s-5)}
+.mshow{margin-bottom:var(--s-5)}
+.mshow .seg{max-width:560px}
+.mpanel{margin-bottom:var(--s-6)}
+.mphead{display:flex;gap:var(--s-4);align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:var(--s-4)}
+.mphead h2{font-size:var(--fs-stop);line-height:var(--lh-tight);margin:0}
+.mphead .note{margin:var(--s-1) 0 0}
+.mphead.after{margin-top:var(--s-4);align-items:center}
+.duelist{padding:var(--s-1) var(--s-4)}
+
+/* Show: label and count; inline with a dot on wide screens, count on its own line on phones */
+.mshow .seg button{white-space:nowrap}
+.mshow .segl{display:inline-flex;align-items:baseline;gap:0}
+.mshow .segn{color:var(--ink-3);font-weight:500}
+.mshow .segn::before{content:" · "}
+
+/* risk: the word is always printed; colour is only the second cue */
+.rword{font-weight:600}
+.rword[data-r="high"]{color:var(--rosso)}
+.rbars{display:inline-flex;align-items:center;gap:var(--s-2);flex:none;font:500 var(--fs-meta) var(--ui);color:var(--ink-2);white-space:nowrap}
+.rbi{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.rbi i{display:block;width:4px;border-radius:1px;background:var(--line-2)}
+.rbi i:nth-child(1){height:6px}.rbi i:nth-child(2){height:10px}.rbi i:nth-child(3){height:14px}
+.rbars[data-n="3"] .rbi i.on{background:var(--rosso)}
+.rbars[data-n="2"] .rbi i.on{background:var(--giallo)}
+.rbars[data-n="1"] .rbi i.on{background:var(--verde)}
+.mglock{margin:0 0 var(--s-3)}
+
+/* the Old SIDA queue: groups in queue order, one running number */
+.sqgroup{margin-bottom:var(--s-5)}
+.sqhead{font-size:var(--fs-title);font-weight:600;margin:0 0 var(--s-2)}
+.sqhead .num{color:var(--ink-3);font-weight:500}
+ol.sidaq{list-style:none;margin:0;padding:var(--s-1) var(--s-4);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-3)}
+ol.sidaq>li{counter-increment:sq;display:flex;gap:var(--s-3);align-items:flex-start;border-top:1px solid var(--line)}
+ol.sidaq>li:first-child{border-top:0}
+ol.sidaq>li::before{content:counter(sq);flex:none;min-width:2.2em;padding-top:calc(var(--s-3) + 2px);font:600 var(--fs-meta) var(--ui);font-variant-numeric:tabular-nums;color:var(--ink-3);text-align:right}
+ol.sidaq>li>.srow{flex:1;min-width:0;border-top:0}
+ol.sidaq .sub b{color:var(--ink);font-weight:600}
+.sqmore{min-height:44px}
+
+/* all mistakes by chapter: a 44 px summary with a chevron */
+details.mall{margin-top:0;border-top:1px solid var(--line);padding-top:var(--s-2)}
+details.mall>summary{list-style:none;display:flex;align-items:center;gap:var(--s-3);min-height:44px;cursor:pointer;color:var(--ink);font-size:var(--fs-title);font-weight:600;border-radius:var(--r-2)}
+details.mall>summary::-webkit-details-marker{display:none}
+details.mall>summary .mallt{flex:1 1 auto}
+details.mall>summary .mallc{font-size:var(--fs-meta);font-weight:500;color:var(--ink-3);white-space:nowrap}
+details.mall>summary .mallt{min-width:0}
+details.mall>summary .chev{color:var(--ink-3);line-height:0;transition:transform var(--t-2) var(--e-out)}
+details.mall[open]>summary .chev{transform:rotate(90deg)}
+.mallbody{padding-top:var(--s-4)}
+@media (max-width:719px){
+  .mshow .seg button{padding:4px 6px;line-height:1.2}
+  .mshow .segl{flex-direction:column;align-items:center}
+  .mshow .segn{font-size:var(--fs-meta)}
+  .mshow .segn::before{content:none}
+  .rbars .rbl{font-size:var(--fs-meta)}
+  .mphead .btn.big{width:100%;justify-content:center}
+  ol.sidaq{padding:var(--s-1) var(--s-3)}
+  ol.sidaq>li{gap:var(--s-2)}
+  ol.sidaq>li::before{min-width:1.6em}
+  ol.sidaq .srow .thumb img{width:44px;height:44px}
+  .mistakes .mband h2{font-size:var(--fs-stop)}
+  .mistakes .mband{padding:var(--s-4)}
+}
+@media (prefers-reduced-motion:reduce){details.mall>summary .chev{transition:none}}

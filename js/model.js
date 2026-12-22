@@ -218,7 +218,7 @@ function flatten(docs,outbox){
   (docs||[]).forEach(d=>{Object.values(d.sessions||{}).forEach(s=>{seen.add(s.id);ses.push(Object.assign({day:d.day},s));});
     (d.events||[]).forEach(e=>ev.push(e));});
   (outbox||[]).forEach(b=>{if(seen.has(b.session.id))return;ses.push(Object.assign({day:b.day,pending:true},b.session));
-    b.events.forEach(e=>ev.push(e.slice(0,6).concat([b.session.id])));});
+    b.events.forEach(e=>ev.push(e.slice(0,6).concat([b.session.id],e.length>6?[e[6]]:[])));});
   ev.sort((a,b)=>a[5]-b[5]);
   return{ev,ses};
 }

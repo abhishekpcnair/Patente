@@ -725,6 +725,13 @@ ol.erstops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns
   .erlab,.erpintag{display:none}
   .erstop{height:44px}
 }
+/* touch: 44 px hit areas for the small controls, without moving the layout (the EN pill grows an invisible halo) */
+@media (pointer:coarse){
+  details.status2>summary{min-width:44px;min-height:44px;justify-content:center}
+  .enbtn{position:relative}
+  .enbtn::before{content:"";position:absolute;inset:-11px -4px}
+  .erbtn{width:44px;margin:0 -10px}
+}
 /* the milestone panel and the settings sheet */
 dialog.milepanel,dialog.sheet,dialog.qsheet{padding:0;border:0;color:var(--ink);background:var(--panel);box-shadow:var(--shadow-3)}
 dialog.milepanel::backdrop,dialog.sheet::backdrop,dialog.qsheet::backdrop{background:var(--scrim)}

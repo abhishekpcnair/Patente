@@ -1,0 +1,60 @@
+/* ---- session (Release 3, spec 6): the bar's label and clock, the error review card, the reason line ---- */
+.sbar .clockchip{flex:none}
+@media (max-width:719px){
+  .sbar .sblabel{flex:1 1 0}
+  .sbar .sblabel b{display:block}
+  .sbar .sbsep{display:none}
+}
+
+/* the error review: one card per error before its similar questions */
+.qstage.errstage{grid-template-rows:auto auto auto;align-content:start}
+.errcard{width:100%;padding:var(--s-5);align-self:start}
+.errcard .echead .eyebrow{display:block;margin-bottom:var(--s-2)}
+.errcard .where{margin-bottom:var(--s-1)}
+.errcard .errq .srow .st{font-size:var(--fs-title)}
+.errcard .ecrule .rule{max-width:64ch}
+.errcard .errw .chip{cursor:default;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.errcard .errw .chip span{color:var(--ink-2)}
+.errcard .ecgo{margin-top:var(--s-5)}
+.errcard .ecnote{margin-top:var(--s-3)}
+@media (min-width:1000px){
+  .errcard{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:var(--s-6);align-content:start;
+    grid-template-areas:"head rule" "q rule" "words rule" "go rule" "note rule";grid-template-rows:auto auto auto auto 1fr}
+  .errcard .echead{grid-area:head} .errcard .errq{grid-area:q} .errcard .ecwords{grid-area:words}
+  .errcard .ecgo{grid-area:go} .errcard .ecnote{grid-area:note}
+  .errcard .ecrule{grid-area:rule;margin-top:0;padding-left:var(--s-6);border-left:1px solid var(--line)}
+}
+@media (max-width:719px){.errcard{padding:var(--s-4)} .errcard .ecgo .btn.big{width:100%;justify-content:center}}
+.errcard.ecin{animation:fade-up var(--t-2) var(--e-out) both}
+
+/* the reason line (why this question): fades in, never slides */
+.reason{animation:fade-in var(--t-2) var(--e-out) both}
+.verdict.v2.vin>.reason{animation-name:fade-in}
+
+@media (prefers-reduced-motion:reduce){.reason,.verdict.v2.vin>.reason,.errcard.ecin{animation:none}}
+:root[data-motion="reduced"] .reason,:root[data-motion="reduced"] .errcard.ecin{animation:none}
+
+/* the mock on a phone: once all 30 are answered, Finish is a visible button under the answers */
+.mfin{margin-top:var(--s-3)}
+.mfin .btn{width:100%;justify-content:center}
+@media (min-width:1000px){.mfin{display:none}}
+
+/* the walk: a short primary label stays on one line in a narrow card */
+.stopcard .btn.big{white-space:nowrap}
+
+/* the debrief: the result takes the focus (no ring for a programmatic focus), tags fold behind one button */
+.debrief .resultline:focus{outline:none}
+.debrief .resultline:focus-visible{outline:2px solid var(--blu);outline-offset:4px;border-radius:4px}
+.tagfold{margin-top:var(--s-1)}
+.tagfold .tagchips{margin-top:var(--s-2)}
+.dwait{margin:var(--s-2) 0 var(--s-5)}
+/* a phone: the next step right under the result, the numbers after it */
+@media (max-width:719px){
+  .debrief{display:flex;flex-direction:column}
+  .debrief>.dres{display:contents}
+  .debrief>.dres>*{order:0}
+  .debrief>.droute{order:1}
+  .debrief>.dres>.statline{order:2}
+  .debrief>.derr,.debrief>.derr0{order:3}
+  .debrief>.dfold{order:4}
+}

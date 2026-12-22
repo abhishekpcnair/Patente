@@ -229,7 +229,7 @@ function useClock(paused,flushTo){
       clearInterval(t1);clearInterval(t2);flush();};
   },[]);   // eslint-disable-line
 }
-const PREFS_DEFAULT={id:"me",revise:true,en:"tap",budget:25,buffer:7,examDate:null,hidden:{},revised:{},tags:{},
+const PREFS_DEFAULT={id:"me",revise:true,en:"tap",budget:45,buffer:21,examDate:null,hidden:{},revised:{},tags:{},
   textSize:"normal",noteHide:{},seen:{},marks:"after",enMock:false,words:{},whyFlag:{}};   // maps must stay objects here, or mergePrefs turns a null into null
 const TEXT_LABEL={normal:"Normal",large:"Large",xlarge:"Extra large"},TEXT_NEXT={normal:"large",large:"xlarge",xlarge:"normal"};
 function mergePrefs(cur,patch){   // same rules as the server: maps merge key by key, null removes

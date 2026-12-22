@@ -26,11 +26,78 @@ function saveLeftover(B,live,cards){   // an unfinished session: its answers cou
 }
 
 /* the question screen's parts (4.1, 4.4, 7.3, 7.4) */
-function SessionBar({label,count,errs,quit,lane}){
+// the time in the app today (spec 1): a clock icon and "38 min"; it never ticks, so it moves only between questions
+function SbClock({mins}){
+  return h("span.clockchip.num",{role:"timer","aria-label":"Time in the app today: "+fmtMins(mins)},h(Icon,{d:ICON.clock,size:16}),fmtMins(mins));
+}
+function SessionBar({label,count,errs,quit,lane,mins}){
   return h("div.sbar",null,
     h("button.sbx",{type:"button",onClick:quit,"aria-label":"Stop here and save",title:"Stop here and save"},h(Icon,{d:ICON.close})),
-    h("span.sblabel",null,h("b",null,label)," · "+count,errs?" · "+errs+" wrong":""),
+    h("span.sblabel",null,h("b",null,label),h("span.sbsep",{"aria-hidden":"true"}," · "),h("span.sbcount",null,count+(errs?" · "+errs+" wrong":""))),
+    typeof mins==="number"?h(SbClock,{mins}):null,
     lane);
+}
+// the phase the bar names (spec 6): the review, the day's practice, or the extra block's own title
+const PRAC_IDS={rev:1,sida:1,fresh:1};
+function phaseLabel(spec,blk){
+  if(blk.id==="errs")return"Review · today's errors";
+  if(PRAC_IDS[blk.id]&&spec.title==="Practice")return"Practice";
+  return spec.title&&spec.title!=="Session"?spec.title:blk.label;
+}
+/* ---- the error review (spec 6): before the siblings of a rule, the error itself: the statement, the rule, its words ---- */
+// errs blocks: consecutive items on one subtopic form a group; the group's first position gets the card. pos -> {start,len,errs}
+function errGroups(B,m,spec,queue){
+  const out={};let g=null;
+  queue.forEach((it,k)=>{const b=spec.blocks[it.bi];
+    if(!b||b.id!=="errs"||it.qi===undefined){g=null;return;}
+    const sk=subKey(B.q[it.qi][0],B.q[it.qi][4]);
+    if(g&&g.bi===it.bi&&g.sk===sk){g.len++;return;}
+    g={bi:it.bi,sk,start:k,len:1};out[k]=g;});
+  const open=(m&&m.open)||[];
+  Object.values(out).forEach(x=>{x.errs=open.filter(it=>it.today&&it.qi>=0&&!fromReview(it)&&subKey(B.q[it.qi][0],B.q[it.qi][4])===x.sk).sort((a,b)=>b.lastTs-a.lastTs).slice(0,3);});
+  const list=Object.values(out).filter(x=>x.errs.length);
+  list.forEach((x,i)=>{x.idx=i;x.of=list.length;});
+  return out;
+}
+const fromReview=it=>!!(it.lastWrong&&it.lastWrong[4]==="s");   // missed on a review sibling: back tomorrow as a re-ask, not reviewed again today
+// the words of a statement worth knowing: trap words, your own words, then the longer content words, each with its English
+const ERR_COMMON=new Set(["essere","questo","questa","quello","quella","quando","possono","devono","veicolo","veicoli","strada","segnale","raffigurato","figura","conducente"]);
+function errWords(text,words){
+  const seen=new Set(ERR_COMMON),out=[];
+  const add=(k,force)=>{if(!k||seen.has(k))return;const g=glossOf(k,words);if(!g||g===k)return;if(!force&&k.length<6)return;seen.add(k);out.push({k,g});};
+  const us=markUnits(text).filter(u=>u.i!==undefined);
+  us.filter(u=>u.cls).forEach(u=>add(wkey(u.w||u.t),true));
+  us.forEach(u=>{const k=wkey(u.w||u.t);if(words&&words[k])add(k,true);});
+  us.slice().sort((a,b)=>(b.w||b.t).length-(a.w||a.t).length).forEach(u=>add(wkey(u.w||u.t),false));
+  return out.slice(0,6);
+}
+function ErrorCard({B,m,grp,cards,prefs,onGo}){
+  useGloss();
+  const first=B.q[grp.errs[0].qi],ch=first[0],subName=B.chapters[ch].subs[first[4]];
+  const words=(prefs&&prefs.words)||{},marks=marksPref(prefs)!=="off";
+  const linked=grp.errs.map(it=>cards.find(c=>c.qid===B.q[it.qi][5]&&c.rule)).filter(Boolean);
+  const rule=linked.length?linked[0].rule:null;
+  const notes=rule?[]:notesFor(ch,[subName]).hit.filter(r=>!noteHidden(prefs,grp.sk,r.title)).slice(0,1);
+  const ws=errWords(grp.errs.map(it=>B.q[it.qi][1]).join(" "),words);
+  const [,setW]=useState(0);useEffect(()=>{if(!WHY)loadWhy().then(()=>setW(x=>x+1));},[]);
+  const whyQs=WHY?grp.errs.map(it=>B.q[it.qi][5]).filter(id=>WHY[id]):[];
+  const r0=B.q[grp.errs[0].qi][2]?"VERO":"FALSO",sameAns=grp.errs.every(it=>B.q[it.qi][2]===first[2]);
+  const n=grp.len,many=grp.errs.length>1,wide=!(window.matchMedia&&window.matchMedia("(max-width:999px)").matches);
+  return h("div.errcard.card.ecin",{onAnimationEnd:settle("ecin")},
+    h("div.echead",null,h("span.eyebrow",null,"Today's error "+(grp.idx+1)+" of "+grp.of),
+      h("p.where",null,h("span.badge",null,B.chapters[ch].name),subName)),
+    h("div.errq",null,grp.errs.map(it=>{const q=B.q[it.qi],right=q[2]?"V":"F",said=right==="V"?"F":"V";
+      return h(StatementRow,{key:it.qi,q,marks,sub:["You said "+vf(said)+" · it is ",h("b",{key:"b"},vf(right))]});})),
+    h("div.vsect.ecrule",null,h("h3",null,rule||notes.length||!whyQs.length?(many?"The rule behind these":"The rule"):sameAns?"Why it is "+r0:"Why"),
+      rule?h("p.rule",{dangerouslySetInnerHTML:{__html:rule}}):
+      notes.length?h(NoteFold,{note:notes[0],label:"Your note: ",sk:grp.sk,open:wide}):
+      whyQs.length?whyQs.map(id=>h(WhyLine,{key:id,qid:id})):
+      h("p.rule",null,"No written rule for this one yet. Read the "+(n===1?"next question":n+" questions")+" as one rule: "+subName+".")),
+    ws.length?h("div.vsect.ecwords",null,h("h3",null,"Words in it"),
+      h("ul.wchips.errw",null,ws.map(x=>h("li",{key:x.k},h("span.chip",null,h("b",{lang:"it"},x.k),h("span",null," "+x.g)))))):null,
+    h("div.nav-row.ecgo",null,h("button.btn.big",{type:"button","data-primary":"",onClick:onGo},
+      n+" similar question"+(n===1?"":"s"),h(Icon,{key:"i",d:ICON["chevron-right"],size:18}),h("kbd",{key:"k"},"Enter"))),
+    h("p.note.ecnote",null,"Same rule, other sentences. The question itself comes back tomorrow."));
 }
 // one dash per question, a gap between blocks; wrong is a broken dash, so right and wrong differ in shape, not only colour
 function LaneBar({queue,pos,stateOf}){
@@ -127,6 +194,8 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   const [shown,setShown]=useState(Date.now());
   const [now,setNow]=useState(Date.now());
   const [revDone,setRevDone]=useState(R0.revDone||{});  // block index -> true once its revision was read or skipped
+  const [errSeen,setErrSeen]=useState(R0.errSeen||{});  // error review: group start position -> true once its error card was read
+  const errShown=useRef(Date.now());
   const [done,setDone]=useState(null);
   const startTs=useRef(R0.start||Date.now()),lastAct=useRef(Date.now()),active=useRef(R0.active||0),revMs=useRef(R0.revMs||0);
   const sid=useRef(R0.sid||newId(exam?"mock-":"s-")),finishing=useRef(false),warned=useRef(false);
@@ -147,7 +216,10 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
   const startPos=useRef(null);
   const verdictRef=useRef(null);
   const top=useRef(null);
-  const toTop=()=>{if(top.current)requestAnimationFrame(()=>top.current&&top.current.scrollIntoView({block:"start",behavior:REDUCED()?"auto":"smooth"}));};
+  const mNow=useRef(m);mNow.current=m;   // the model as last rendered: the debrief waits for the one after the save
+  const toTop=()=>{if(top.current)requestAnimationFrame(()=>{const el=top.current;if(!el)return;
+    const y=el.getBoundingClientRect().top+window.scrollY-barBottom()-8;
+    if(Math.abs(window.scrollY-Math.max(0,y))>1)window.scrollTo({top:Math.max(0,y),behavior:REDUCED()?"auto":"smooth"});});};
   const tick=()=>{const t=Date.now();active.current+=Math.min(60000,t-lastAct.current);lastAct.current=t;};
   const go=n=>{setConfirm(null);setPos(n);setShown(Date.now());setNow(Date.now());setStopNote(null);setMarksOn(false);setPicked(new Set());pickFrom.current=Date.now()+200;toTop();};
   const goLatest=useRef(null);goLatest.current=go;
@@ -189,15 +261,22 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     return()=>cancelAnimationFrame(id);},[confirm,sheet]);
   // keep the session on this device after every step
   useEffect(()=>{if(finishing.current||done)return;
-    const ok=liveWrite({spec:Object.assign({},spec,{key:undefined,resume:undefined}),sid:sid.current,start:startTs.current,pos,ans,revDone,
+    const ok=liveWrite({spec:Object.assign({},spec,{key:undefined,resume:undefined}),sid:sid.current,start:startTs.current,pos,ans,revDone,errSeen,
       active:active.current,revMs:revMs.current,run:run.current,last:Date.now(),enPeeks:enPeeks.current,markPeeks:markPeeks.current});
     if(!ok&&!warned.current){warned.current=true;setStoreFull(true);}
-  },[pos,ans,revDone,peeks]);   // eslint-disable-line
+  },[pos,ans,revDone,errSeen,peeks]);   // eslint-disable-line
   // phone and narrow screens: the verdict is inserted at full height, then the page scrolls to it on the next frame
   useEffect(()=>{if(!show)return;const id=requestAnimationFrame(()=>{const el=verdictRef.current;
     if(el&&window.matchMedia&&window.matchMedia("(max-width:999px)").matches)el.scrollIntoView({block:"start",behavior:REDUCED()?"auto":"smooth"});});
     return()=>cancelAnimationFrame(id);},[show,pos]);
   const needRev=blk&&blk.revise&&!revDone[cur.bi]&&prefs.revise!==false&&!exam&&(queue.findIndex(x=>x.bi===cur.bi)===pos);
+  const egs=useMemo(()=>exam?{}:errGroups(B,m,spec,queue),[spec,queue,exam]);   // eslint-disable-line
+  const grp=!needRev&&!exam&&cur&&egs[pos]&&egs[pos].errs.length&&!errSeen[pos]&&!ans[pos]?egs[pos]:null;
+  const grpPos=grp?pos:-1;
+  useEffect(()=>{if(grpPos>=0)errShown.current=Date.now();},[grpPos]);
+  function seeErr(){if(!grp)return;revMs.current+=Math.min(10*60000,Date.now()-errShown.current);lastAct.current=Date.now();
+    setErrSeen(x=>Object.assign({},x,{[pos]:true}));setShown(Date.now());setNow(Date.now());pickFrom.current=Date.now()+200;toTop();}
+  const minsNow=m&&m.clock?m.clock.today+Math.round((active.current+revMs.current)/60000):null;
 
   function pick(p){
     if(!cur||done||lockLeft||finishing.current)return;
@@ -236,11 +315,11 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     if(name)sess.testId=name;
     const changed=rows.filter(r=>r.a&&r.a.first!==r.a.pick);
     const aided=exam&&enPeeks.current.length>0;   // English opened in a mock: easier than the exam, so it is not scored (4.7)
-    setDone({rows,counted,wrong,name,secs,changed:changed.length,hurt:changed.filter(r=>r.a.first===r.right).length,E0:m.E,aided,
+    setDone({rows,counted,wrong,name,secs,changed:changed.length,hurt:changed.filter(r=>r.a.first===r.right).length,E0:m.E,R0:debRangeOf(m),probe:events.length?events[events.length-1]:null,aided,
       timeUp:exam&&timeUp.current,blanks:exam?rows.filter(r=>!r.a).length:0,
       enN:exam?enPeeks.current.length:enPeeks.current.filter(k=>ans[k]).length,markN:exam?0:markPeeks.current.filter(k=>ans[k]).length,   // of the answered ones
       mins:Math.round((active.current+revMs.current)/60000),saving:true});
-    toTop();
+    window.scrollTo({top:0,behavior:"auto"});   // the debrief opens at the result, not where the mock was scrolled
     const res=queueBatch({day:lday(startTs.current),session:sess,events});
     liveClear();
     // the deck follows: a card answered here counts like a drill (blanks change nothing)
@@ -259,7 +338,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
       jobs.push(saveTest(Object.assign({id:name,date:t,errors:wrong.length,order:m.tests.length,secs,missed,missedSubs,fresh:fresh>=0.7,timed:true},aided?{aided:true}:{})));}
     const out=await Promise.all([res].concat(jobs));
     const r=out[0]||{};
-    setDone(d=>Object.assign({},d,{saving:false,sent:!r.err,stored:r.stored!==false,err:r.err?r.err.message:""}));   // the Debrief shows a banner
+    setDone(d=>Object.assign({},d,{saving:false,m1:mNow.current,sent:!r.err,stored:r.stored!==false,err:r.err?r.err.message:""}));   // the Debrief shows a banner
     if(onSaved)onSaved();
   }
   function quit(){
@@ -278,6 +357,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     const f=e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||MENU_OPEN)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
       if(document.querySelector("dialog[open]"))return;   // Esc in the lightbox or the question sheet closes only that
       if(done||!cur||needRev)return;const k=e.key.toLowerCase();
+      if(grp){if(k==="enter"&&!e.repeat&&!(t&&t.tagName==="BUTTON")){e.preventDefault();seeErr();}else if(k==="escape"){e.preventDefault();quit();}return;}
       if(k==="v"||k==="f"){e.preventDefault();if(e.repeat||Date.now()<pickFrom.current)return;pick(k==="v"?"V":"F");}
       else if(k==="e"){e.preventDefault();window.dispatchEvent(new Event("en-toggle"));}
       else if(k==="m"){if(canMark){e.preventDefault();toggleMarks();}}
@@ -296,12 +376,18 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     const list=done.wrong.filter(r=>r.q).map(r=>({qi:B.byQid[r.q[5]],w:1})).filter(x=>x.qi!==undefined);
     const steps=onNext?endSteps(B,m,plan,sugg,list,{saving:done.saving,next:onNext,back:()=>onEnd(done),pick:xpick,cycle:()=>setXpick(x=>x+1)}):
       [{state:"now",title:"Back to Today",btns:[{label:"Back to Today",run:()=>onEnd(done)}]}];
-    body=h(Debrief,{B,m,spec,exam,done,prefs,setTag:setTagQ,steps,list,onNext,onRevise});
+    body=h(Debrief,{B,m,spec,exam,done,prefs,setTag:setTagQ,steps,list,onNext,onRevise,vkey:"droute:"+sid.current});
   }else if(!cur){body=h(EmptyState,{title:"Nothing to answer",action:{label:"Back to Today",run:()=>{liveClear();onEnd(null);}}});}
   else if(needRev){
     body=h(Revision,{B,m,savePrefs,target:Object.assign({why:blk.why},blk.revise),doneLabel:"Start practice",skipLabel:"Skip, test me cold",
       onDone:ms=>{revMs.current+=ms;lastAct.current=Date.now();savePrefs({revised:{["ch:"+blk.revise.ch]:lday()}});setRevDone(x=>Object.assign({},x,{[cur.bi]:true}));setShown(Date.now());setNow(Date.now());pickFrom.current=Date.now()+200;toTop();},
       onSkip:()=>{lastAct.current=Date.now();setRevDone(x=>Object.assign({},x,{[cur.bi]:true}));setShown(Date.now());setNow(Date.now());pickFrom.current=Date.now()+200;}});
+  }else if(grp){
+    const laneSt=k=>(k===pos?"cur ":"")+(ans[k]?"done":"");
+    body=h("div.qstage.prac.errstage",null,
+      h(SessionBar,{label:phaseLabel(spec,blk),count:"error "+(grp.idx+1)+" of "+grp.of,quit,mins:minsNow,lane:h(LaneBar,{queue,pos,stateOf:laneSt})}),
+      h(ErrorCard,{key:pos,B,m,grp,cards,prefs,onGo:seeErr}),
+      h("p.hintline",{"aria-hidden":"true"},h("kbd",null,"Enter"),"similar questions · ",h("kbd",null,"Esc"),"stop and save"));
   }else{
     const nAns=Object.keys(ans).length;
     const rightOf=k=>{const it=queue[k];if(it.qi!==undefined)return B.q[it.qi][2]?"V":"F";const c=it.card?cards.find(x=>x.id===it.card):null;return c?c.answer:null;};
@@ -309,6 +395,7 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
     const linked=q?cards.filter(c=>c.qid===q[5]&&c.rule):[];
     const rule=card&&card.rule?card.rule:linked.length?linked[0].rule:null;
     const ok=show&&a.pick===right;
+    const inGrp=blk.id==="errs"?Object.values(egs).find(g=>g.errs.length&&pos>=g.start&&pos<g.start+g.len)||null:null;
     const blkStart=queue.findIndex(x=>x.bi===cur.bi),blkLen=blk.items.length;
     const last=pos>=queue.length-1;
     const text=q?q[1]:card?card.question:null,img=q&&q[3]?bankImg(q[3]):card&&card.img?card.img:null;
@@ -330,7 +417,8 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
         h("span.mbl",null,h("b",null,"Mock exam"),h("span.mbcount",null," · "+nAns+" of "+queue.length+" answered")),
         h("span",{className:"clock num"+(left<120?" low":""),role:"timer","aria-label":"time left "+mmss(left)},left<120?h(Icon,{d:ICON.clock,size:20}):null,mmss(left)),
         h("button.btn.text.leave",{type:"button",onClick:rail.leave},"Leave")):
-      h(SessionBar,{label:blk.label,count:(pos-blkStart+1)+" of "+blkLen+(spec.blocks.length>1?" · block "+(cur.bi+1)+" of "+spec.blocks.length:""),errs,quit,
+      h(SessionBar,{label:phaseLabel(spec,blk),mins:minsNow,errs,quit,
+        count:inGrp?"error "+(inGrp.idx+1)+" of "+inGrp.of+" · "+(pos-inGrp.start+1)+" of "+inGrp.len:spec.blocks.length>1?(pos+1)+" of "+queue.length+" · "+(PART_LABEL[blk.id]||blk.label):(pos-blkStart+1)+" of "+blkLen,
         lane:h(LaneBar,{queue,pos,stateOf:laneState})}),
       h("div",{className:"card qcard"+(exam?" exam":"")+(show?(ok?" ok":" no"):"")},
         h("div.qread",null,
@@ -352,14 +440,17 @@ function Session({B,m,spec,resume,cards,saveCard,saveTest,savePrefs,prefs,say,on
               h("button.iconbtn",{type:"button","aria-label":"Next question",disabled:last,onClick:()=>go(pos+1)},h(Icon,{d:ICON["chevron-right"]}))):null,
             readBlk&&!a?h("p.locknote",null,lockLeft?"Read first. The buttons unlock in a moment.":"Tap the words you think are traps, then answer."):null,
             text?h(Answers,{key:"a"+pos,exam,a,right,show,locked:lockLeft>0,pick,rb:readBlk&&!a}):h("button.btn",{type:"button",onClick:next},"Skip"),
+            exam&&nAns>=queue.length&&narrow()&&!confirm?h("div.mfin",null,h("button.btn.big",{type:"button","data-primary":"",onClick:askFinish},"Finish the mock")):null,
             show?h("div.pnext",null,h("button.btn.big",{type:"button",onClick:next},last?"Finish":["Next",h(Icon,{key:"i",d:ICON["chevron-right"],size:18})])):null)),
         exam?h("div.qlearn.mockrail",null,h(MockRail,rail)):h("div.qlearn",null,show?h(Verdict,{key:pos,vref:verdictRef,B,q,qi:cur.qi,card,right,a,rule,prefs,savePrefs,marks:mMode==="on",why:cur.why,
           stopNote:stopNote&&stopNote.pos===pos?stopNote.text:null,cause,found:readBlk&&text?foundLine(picked,text):null,tagOrder,setTagQ,last,onNext:next}):null)),
       h("p.hintline",{"aria-hidden":"true"},hint.map(([k,t],i)=>h(React.Fragment,{key:k},i?" · ":null,h("kbd",null,k),t))),
       exam&&sheet?h(QSheet,{rail,onClose:()=>{setSheet(false);setConfirm(null);}}):null);
   }
-  return h("div",null,h("div",{ref:top,style:{scrollMarginTop:8}}),h("div.sr-only",{role:"status"},announce),body);
+  return h("div",null,h("div",{ref:top}),h("div.sr-only",{role:"status"},announce),body);
 }
+// the bottom of the sticky app bar (and the top tab row on a phone): what scrolled content must stay below
+function barBottom(){const b=document.querySelector(".appbar");if(!b)return 0;const r=b.getBoundingClientRect();return Math.max(0,r.bottom);}
 const mockPace=(secs,n)=>n&&secs?Math.round(secs/n):null;   // average seconds per question of a mock
 /* what the wrong statements contained: a trap word (non, sempre, solo…) or not. It says what was in the sentence, not why */
 function causeSplit(rows){
@@ -369,17 +460,34 @@ function causeSplit(rows){
   return{n:rows.length,trap,plain:rows.length-trap,words:Object.keys(words).sort((a,b)=>words[b]-words[a])};
 }
 /* the end of a session or a mock: the result in one line, then the route (revise or not, what next, when to stop), then the errors */
-function Debrief({B,m,spec,exam,done,prefs,setTag,steps,list,onNext,onRevise}){
+const debRangeOf=m=>{const r=m&&m.ready;if(!r)return null;let lo=Math.round(r.Elo),hi=Math.round(r.Ehi);if(hi<lo)hi=lo;return{lo,hi};};
+const debRangeTxt=r=>r?(r.lo===r.hi?String(r.lo):r.lo+"–"+r.hi):"–";
+// the error chips of one debrief row behind one button, so the list is one Tab stop per error
+function TagFold({qid,tg,setTag}){
+  const [op,setOp]=useState(false),id=useUid();
+  return h("div.tagfold",null,h("button.btn.text.tagbtn",{type:"button","aria-expanded":String(op),"aria-controls":id,onClick:()=>setOp(x=>!x)},
+      tg?"Why you missed it: "+TAG_SHORT[tg]:"Tag why you missed it"),
+    op?h("div.tagchips",{id,role:"group","aria-label":"How did you miss it?"},TAG_ORDER.map(t=>h("button.chip",{key:t,type:"button","aria-pressed":String(tg===t),title:TAG_DESC[t],
+      onClick:()=>{setTag(qid,t);setOp(false);}},TAG_SHORT[t]))):null);
+}
+function Debrief({B,m,spec,exam,done,prefs,setTag,steps,list,onNext,onRevise,vkey}){
   const nw=done.wrong.length,pass=nw<=EXAM_MAX;
-  const dueTomorrow=m.open.filter(it=>it.due<=addDays(m.today,1)).length;
+  const dueTomorrow=m.open.filter(it=>it.due<=addDays(m.today,1)).length,reTomorrow=Math.min(10,dueTomorrow);
+  // the route waits for the saved session to reach the model (or 2 s), so it never shows the day before this session
+  // the model holds this session: its last answer, and for a mock its test (the log and the tests can arrive in two reloads)
+  const pr=done.probe,fresh=!done.saving&&!!done.m1&&m!==done.m1&&(!pr||m.ev.some(e=>e[5]===pr[5]&&e[0]===pr[0]))&&(!exam||!done.name||(m.tests||[]).some(t=>t.id===done.name)),[late,setLate]=useState(false);
+  useEffect(()=>{if(done.saving||fresh)return;const t=setTimeout(()=>setLate(true),2000);return()=>clearTimeout(t);},[done.saving,fresh]);
+  const showRoute=!done.saving&&(fresh||late);
+  const resRef=useRef(null);
+  useEffect(()=>{window.scrollTo({top:0,behavior:"auto"});if(resRef.current)resRef.current.focus({preventScroll:true});},[]);
   const saveTxt=done.saving?"saving…":done.sent?"saved":"kept on this device";
   const cs=causeSplit(done.wrong.filter(r=>r.a));
   const causeTxt=!cs.n?null:!cs.trap?(cs.n===1?"Your error had no trap word (non, sempre, solo…)":"None of your "+cs.n+" errors had a trap word (non, sempre, solo…)"):
     cs.trap===cs.n?(cs.n===1?"Your error had a trap word ("+cs.words.join(", ")+")":"All "+cs.n+" of your errors had a trap word ("+cs.words.join(", ")+")"):
     cs.trap+" of your "+cs.n+" errors had a trap word ("+cs.words.join(", ")+") · "+cs.plain+" did not";
-  const mocks=scoredTests(m.tests).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.order||0)-(b.order||0)).slice(-3);
+  const mocks=fresh?appMocks(m.tests).slice(-3):[],nMocks=fresh?appMocks(m.tests).length:0;   // app mocks only, as in where you stand
+  const R1=debRangeOf(m),R0=done.R0,rMoved=fresh&&R0&&R1&&(R0.lo!==R1.lo||R0.hi!==R1.hi);
   const avgS=exam?mockPace(done.secs,done.rows.length):null;
-  const dE=done.E0-m.E;
   const gs=focusGroups(B,list||[]);
   const tags=prefs.tags||{};
   const [fo,setFo]=useState(false),foId=useUid();
@@ -389,28 +497,28 @@ function Debrief({B,m,spec,exam,done,prefs,setTag,steps,list,onNext,onRevise}){
         "Not sent, and this device's storage is full: keep this page open until the connection is back.":
         "Saved on this device; it is sent when the server answers."):null,
       exam&&done.timeUp?h(Banner,{tone:"warn"},"Time is up"+(done.blanks?": "+done.blanks+" question"+(done.blanks===1?" was":"s were")+" not answered and count"+(done.blanks===1?"s":"")+" as errors.":".")):null,
-      h("div.resultline",null,
-        h("span.eyebrow",null,(exam?done.name||"Mock exam":spec.title||"Session")+" · "+done.mins+" min · "+saveTxt),
+      h("div.resultline",{ref:resRef,tabIndex:-1},
+        h("span.eyebrow",null,(exam?"Mock exam · "+mmss(done.secs):(spec.title||"Session")+" · "+done.mins+" min")+" · "+saveTxt),
         h("p.resnum",null,exam?[String(nw),h("small",{key:"s"},nw===1?"error":"errors")]:[nw+" wrong ",h("small",{key:"s"},"of "+done.counted.length)],
           exam?h("span",{className:"badge "+(pass?"pass":"fail")},h(Icon,{d:pass?ICON.check:ICON.cross,size:16}),pass?"Pass":"Not a pass · limit "+EXAM_MAX):null),
         exam?h("p.resline",null,mmss(done.secs)+" used of 20:00"+(avgS?" · average "+avgS+" s per question":"")):null,
-        exam&&done.aided?h("p.resline",null,"English opened on "+done.enN+" of "+done.rows.length+", so this mock was easier than the exam and does not count toward your last 3."):null,
+        exam&&done.aided?h("p.resline",null,"English opened on "+done.enN+" of "+done.rows.length+", so this mock does not count toward where you stand or booking."):null,
         causeTxt?h("p.resline",null,causeTxt+"."):null,
-        exam&&mocks.length>=2?h("p.resline",null,"Your last "+mocks.length+" scored mocks: "+mocks.map(t=>t.errors).join(", ")+"."):null),
+        exam&&mocks.length>=2?h("p.resline",null,(nMocks>mocks.length?"Your last "+mocks.length+" app mocks: ":"Your app mocks so far: ")+mocks.map(t=>t.errors).join(", ")+"."):null),
       h("div.statline",null,
-        h(Stat,{k:"Expected exam errors",v:m.E.toFixed(1),d:Math.abs(dE)>=0.2?done.E0.toFixed(1)+" → "+m.E.toFixed(1):null}),
-        h(Stat,{k:"Reviews by tomorrow",v:dueTomorrow}),
+        h(Stat,{k:"Expected errors in a mock",v:debRangeTxt(fresh?R1:R0),d:rMoved?"was "+debRangeTxt(R0):null}),
+        h(Stat,{k:"Re-asks tomorrow",v:reTomorrow,d:dueTomorrow>reTomorrow?dueTomorrow+" waiting · 10 come into each practice":null}),
         exam?h(Stat,{k:"Changed answers",v:done.changed,d:done.changed?done.hurt+" went from right to wrong":"you kept every first answer"}):null,
         !exam&&done.enN&&(prefs.en||"tap")!=="always"?h(Stat,{k:"English opened on",v:done.enN+" of "+done.counted.length}):null,
         done.markN?h(Stat,{k:"Word marks used on",v:done.markN+" of "+done.counted.length}):null)),
-    h("div.droute",null,h(Route,{steps})),
+    h("div.droute",null,showRoute?h(Route,{steps,vkey}):h("p.note.dwait",{role:"status"},"Saving, then the next step…")),
     nw?h("div.derr",null,h("h3",null,"Your "+nw+" error"+(nw===1?"":"s")),
       done.wrong.map(r=>{const tg=r.q?tags[r.q[5]]:null;
         return h(StatementRow,{key:r.k,q:r.q,card:r.card,marks:marksPref(prefs)!=="off",
           sub:[(r.a?"You said "+vf(r.a.pick):"Not answered")+" · it is ",h("b",{key:"b"},vf(r.right)),
             r.a&&r.a.first!==r.a.pick&&r.a.first===r.right?" · your first answer was right":""]},
           r.q?h(WhyLine,{qid:r.q[5]}):null,
-          r.q?h("div.tagchips",{role:"group","aria-label":"How did you miss it?"},TAG_ORDER.map(t=>h("button.chip",{key:t,type:"button","aria-pressed":String(tg===t),title:TAG_DESC[t],onClick:()=>setTag(r.q[5],t)},t+" · "+TAG_SHORT[t]))):null);})):
+          r.q?h(TagFold,{qid:r.q[5],tg,setTag}):null);})):
       h("div.derr0",null,h(EmptyState,{tone:"ok",title:"No errors in this round"})),
     gs.length&&onNext?h("div.dfold",null,h("button.foldbtn",{type:"button","aria-expanded":String(fo),"aria-controls":foId,onClick:()=>setFo(x=>!x)},h(Chev),"Optional: practise this session's errors again"),
       h("div",{id:foId,className:"fold"+(fo?" open":""),inert:fo?undefined:""},h("div",null,h(FocusAreas,{B,m,groups:gs,onStart:onNext,onRevise,primary:false,unit:"error"})))):null);
@@ -421,10 +529,33 @@ const dayKey=k=>{try{const x=JSON.parse(localStorage.getItem(k)||"null");return 
 const setDayKey=(k,v)=>{try{localStorage.setItem(k,JSON.stringify({day:lday(),v}));}catch(e){}};
 const mockSpec=(B,m,title)=>({title:title||"Mock exam",mode:"x",exam:true,blocks:[{label:"Mock exam",mode:"x",items:examDraw(B,m).map(qi=>({qi,mode:"x"}))}]});
 const fmtMins=n=>n>=60?Math.floor(n/60)+" h"+(n%60?" "+(n%60)+" min":""):n+" min";
+/* today's error review, cut to about 12 minutes (EVALUATION-MODEL "Final decision"): the costliest rules first
+   (missed in 2 of the last 5 mocks, then exam quota × risk); errors made in the review itself are not reviewed again today.
+   The rest are open mistakes and come back as re-asks. Returns the block with n (errors kept), all (errors today), or null */
+const ERR_MINS=12,ERR_RULES=5;
+function capErrs(B,m,errs){
+  if(!errs)return null;
+  // once a review was started today, only the rules picked then, and errors made after it (a second mock), are reviewed today
+  const pk=dayKey("patente-errpick"),picked=pk&&pk.sks?new Set(pk.sks):null;
+  const today=m.open.filter(it=>it.today&&it.qi>=0&&!fromReview(it)&&(!picked||picked.has(subKey(B.q[it.qi][0],B.q[it.qi][4]))||it.lastWrong[5]>pk.ts));
+  const rec={};appMocks(m.tests).slice(-5).forEach(t=>(t.missedSubs||[]).forEach(k=>{rec[k]=(rec[k]||0)+1;}));
+  const bySk={};today.forEach(it=>{const q=B.q[it.qi],k=subKey(q[0],q[4]),x=bySk[k]||(bySk[k]={k,n:0,score:0});
+    x.n++;x.score=Math.max(x.score,(B.quota[q[0]]||1)*(typeof it.risk==="number"?it.risk:0.5));});
+  const items={},order=[];errs.items.forEach(it=>{if(it.qi===undefined)return;const k=subKey(B.q[it.qi][0],B.q[it.qi][4]);
+    if(!bySk[k])return;if(!items[k]){items[k]=[];order.push(k);}items[k].push(it);});
+  const rank=order.map(k=>bySk[k]).sort((a,b)=>((rec[b.k]||0)>=2)-((rec[a.k]||0)>=2)||b.score-a.score);
+  const keep=new Set();let nItems=0,nErr=0;
+  for(const x of rank){if(keep.size>=ERR_RULES)break;
+    const mins=(nItems+items[x.k].length)*m.secs/60+2*(nErr+x.n);
+    if(keep.size&&mins>ERR_MINS)break;keep.add(x.k);nItems+=items[x.k].length;nErr+=x.n;}
+  if(!keep.size)return null;
+  const all=Object.values(bySk).filter(x=>items[x.k]).reduce((a,x)=>a+x.n,0);
+  return Object.assign({},errs,{items:order.filter(k=>keep.has(k)).reduce((a,k)=>a.concat(items[k]),[]),n:nErr,all,sks:[...keep]});
+}
 function guideCtx(B,m,plan){   // where the day stands: the stage, the next round cut to the time left, the extras after the budget
   const mins=m.clock.today,budget=plan?plan.budget:BUDGET_DEFAULT;
   const skipMock=dayKey("patente-skipmock")===1;
-  const mock=plan&&!skipMock?plan.blocks.find(b=>b.exam):null,errs=plan?plan.blocks.find(b=>b.id==="errs"):null;
+  const mock=plan&&!skipMock?plan.blocks.find(b=>b.exam):null,errs=plan?capErrs(B,m,plan.blocks.find(b=>b.id==="errs")):null;
   const prac=plan?plan.blocks.filter(b=>b.id==="rev"||b.id==="sida"||b.id==="fresh"):[];
   const pracN=m.ev.filter(e=>e[4]!=="sd"&&e[4]!=="x"&&e[4]!=="s"&&lday(e[5])===m.today).length;
   const left=Math.max(0,PRACTICE_N-pracN);
@@ -435,8 +566,11 @@ function guideCtx(B,m,plan){   // where the day stands: the stage, the next roun
   const stage=mock?"mock":errs?"errs":rest.length&&!atCap?"practice":atCap?"cap":"extra";
   const mt=mocksToday(m),lastMock=mt[mt.length-1]||null;
   const tomorrow=m.open.filter(it=>it.due<=addDays(m.today,1)).length;
+  const rmins=Math.max(1,Math.round(nq*m.secs/60)),emins=errs?Math.max(1,Math.round(errs.items.length*m.secs/60)+2*errs.n):0;
+  // what the stops still ahead take: the mock, the review, the practice
+  const ahead=(stage==="mock"?20:0)+(stage==="mock"||stage==="errs"?emins:0)+(stage==="mock"||stage==="errs"||stage==="practice"?(rest.length?rmins:0):0);
   return{mins,budget,over,atCap,done:stage==="cap"||stage==="extra",stage,mock,errs,rest,nq,pracN,left,skipMock,lastMock,
-    rmins:Math.max(1,Math.round(nq*m.secs/60)),emins:errs?Math.max(1,Math.round(errs.items.length*m.secs/60)+2*errs.n):0,extras,tomorrow,
+    rmins,emins,ahead,extras,tomorrow,
     breakDue:!atCap&&mins>=BREAK_EVERY&&Math.floor(mins/BREAK_EVERY)>(dayKey("patente-break")||0),
     stop:{title:"Stop for today",detail:"come back tomorrow: a cold mock first"+(tomorrow?", then the "+tomorrow+" mistake"+(tomorrow>1?"s":"")+" due again":"")+". Short daily sessions stick better than one long one."}};
 }
@@ -447,27 +581,30 @@ function daySteps(B,m,gc,a){
   const steps=[];
   steps.push(st(0)==="now"?{state:"now",title:"Cold mock",detail:"30 questions · 20 minutes · no English, no revision first",
       note:!m.ready.k?"Your first mock is M0. No preparation: it shows where you really are.":"",
-      btns:busy||[{label:"Start the mock · 20 min",run:()=>a.startMock()},{label:"Skip the mock today",text:true,run:a.skipMock}].concat(back)}:
+      btns:busy||[{label:"Start the mock",run:()=>a.startMock()},{label:"Skip the mock today",text:true,run:a.skipMock}].concat(back)}:
     {state:st(0),title:gc.lastMock?"Mock: "+gc.lastMock.errors+" error"+(gc.lastMock.errors===1?"":"s"):gc.skipMock?"Mock skipped today":"Cold mock",
       detail:gc.lastMock?"taken today":gc.skipMock?"tomorrow it comes first again":"30 questions · 20 minutes"});
-  steps.push(st(1)==="now"?{state:"now",title:"Review today's "+gc.errs.n+" error"+(gc.errs.n>1?"s":""),
-      detail:"For each: the rule, the words, 3 similar questions · about "+gc.emins+" min",
-      btns:busy||[{label:"Start the review",run:()=>a.start({title:"Review · today's errors",mode:"t",blocks:[gc.errs]})}].concat(back)}:
-    {state:st(1),title:st(1)==="done"?"Errors reviewed":"Review today's errors",detail:"the rule and 3 similar questions for each error"});
-  steps.push(st(2)==="now"?{state:"now",title:"Practice · "+(gc.pracN?gc.pracN+" of "+PRACTICE_N+" done":PRACTICE_N+" questions"),
-      detail:gc.nq+" questions · about "+gc.rmins+" min"+(gc.over?" · your "+gc.budget+" minutes are done, this is optional":gc.mins?" · "+gc.mins+" of "+gc.budget+" min done today":""),
+  const eAll=gc.errs?gc.errs.all||gc.errs.n:0,eLeft=gc.errs?eAll-gc.errs.n:0;
+  steps.push(st(1)==="now"?{state:"now",title:eLeft>0?"Review the "+gc.errs.n+" costliest of "+eAll+" errors":"Review today's "+gc.errs.n+" error"+(gc.errs.n>1?"s":""),
+      detail:"For each: the rule, the words, 3 similar questions · about "+gc.emins+" min"+(eLeft>0?" · the other "+eLeft+" come back tomorrow":""),
+      btns:busy||[{label:"Review the "+gc.errs.n+" error"+(gc.errs.n>1?"s":""),run:()=>{const o=dayKey("patente-errpick");
+        setDayKey("patente-errpick",{ts:Date.now(),sks:[...new Set(((o&&o.sks)||[]).concat(gc.errs.sks||[]))]});
+        a.start({title:"Review · today's errors",mode:"t",blocks:[Object.assign({},gc.errs,{sks:undefined,all:undefined})]});}}].concat(back)}:
+    {state:st(1),title:st(1)==="done"?(gc.lastMock&&!gc.lastMock.errors?"No mock errors to review":"Errors reviewed"):"Review today's errors",detail:"the rule and 3 similar questions for each error"});
+  steps.push(st(2)==="now"?{state:"now",title:"Practice · "+gc.nq+" question"+(gc.nq===1?"":"s"),
+      detail:(gc.pracN?gc.pracN+" of "+PRACTICE_N+" done · ":"")+"about "+gc.rmins+" min"+(gc.over?" · your "+gc.budget+" minutes are done, this is optional":gc.mins?" · "+gc.mins+" of "+gc.budget+" min done today":""),
       parts:partsOf(gc.rest),
       btns:busy||[{label:gc.pracN?"Continue":"Start practice",run:()=>a.start({title:"Practice",mode:"t",blocks:gc.rest})}].concat(back)}:
-    {state:st(2),title:st(2)==="done"?"Practice done · "+gc.pracN+" questions today":"Practice · "+PRACTICE_N+" questions",
+    {state:st(2),title:st(2)==="done"?"Practice done · "+gc.pracN+" questions today":"Practice · up to "+PRACTICE_N+" questions",
       detail:st(2)==="done"?"":"re-asks due, old SIDA mistakes, new questions"});
   if(S==="cap")steps.push({state:"now",title:"Stop for today",detail:fmtMins(DAY_CAP)+" is the limit. More today will not stick."});
   else if(S==="extra"&&gc.extras.length){const x=gc.extras[(a.pick||0)%gc.extras.length];
     steps.push({state:"now",title:"15 more minutes: "+x.label.charAt(0).toLowerCase()+x.label.slice(1),
       detail:cap(x.why)+(gc.over?" · or stop here: your "+gc.budget+" minutes are done":""),
-      btns:busy||[{label:x.mock?"Start the mock · 20 min":"Start · 15 min",run:()=>x.mock?a.startMock("Second mock"):a.start(x.spec)},
+      btns:busy||[{label:x.mock?"Start the mock":"Start · 15 min",run:()=>x.mock?a.startMock("Second mock"):a.start(x.spec)},
         gc.extras.length>1?{label:"Offer something else",text:true,run:a.next}:null].filter(Boolean).concat(a.back?back:[])});}
   else if(S==="extra")steps.push({state:"now",title:"Stop for today",detail:cap(gc.stop.detail),btns:a.back?[{label:"Back to Today",run:a.back}]:null});
-  else steps.push({state:"next",title:"Then stop, or add 15 minutes",detail:"after about "+Math.max(5,gc.budget-gc.mins)+" more minutes"});
+  else steps.push({state:"next",title:"Then stop, or add 15 minutes",detail:gc.ahead?"after the practice · about "+gc.ahead+" more minutes":"after the practice"});
   return steps;
 }
 function endSteps(B,m,plan,sugg,list,a){   // the end of a session: the same walk as Today, from where the day stands now
