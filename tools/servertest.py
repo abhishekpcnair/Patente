@@ -19,9 +19,14 @@ def check(name, ok):
         fails.append(name)
 
 
-def serve(server_py, port, db_json):
+def serve(server_py, port, db_json, tools=True):
     d = tempfile.mkdtemp(prefix="patente-st-")
     shutil.copy(server_py, os.path.join(d, "server.py"))
+    if tools:   # /api/stats/fit loads tools/fitcheck.py next to server.py
+        os.makedirs(os.path.join(d, "tools"))
+        shutil.copy(os.path.join(HERE, "tools", "fitcheck.py"), os.path.join(d, "tools"))
+        os.makedirs(os.path.join(d, "bank"))   # qid -> chapter for the chapter term
+        shutil.copy(os.path.join(HERE, "bank", "quiz.json"), os.path.join(d, "bank"))
     shutil.copy(os.path.join(HERE, "patente-web.html"), d)
     os.makedirs(os.path.join(d, "data"))
     shutil.copy(db_json, os.path.join(d, "data", "db.json"))
@@ -93,6 +98,41 @@ ts = [threading.Thread(target=post, args=(i,)) for i in range(20)]
 d = call(NEW_PORT, "GET", "/api/log?since=2026-12-23")[1]
 check("20 parallel sessions all kept", len(d) == 1 and len(d[0]["sessions"]) == 20 and len(d[0]["events"]) == 20)
 
+# /api/stats/fit: the fit gate on the live log, cached per (logVersion, tests)
+def timed(path):
+    t = time.time(); c, r = call(NEW_PORT, "GET", path); return c, r, time.time() - t
+
+c, r, dt = timed("/api/stats/fit")
+check("fit: answers 200 with a decision (%.2f s)" % dt, c == 200 and r.get("decision") in ("wait", "keep", "switch") and "error" not in r)
+check("fit: has counts, log-loss, AUC, calibration, reliability",
+      all(k in r for k in ("own_non_mock", "gate_n", "with_logged_risk", "logged_all", "logged_last7", "backtest", "decision_line"))
+      and all(k in r["logged_all"] for k in ("n", "log_loss", "auc", "cal_slope", "cal_intercept", "reliability")))
+check("fit: first call under 2 s", dt < 2)
+c2, r2, dt2 = timed("/api/stats/fit")
+check("fit: second call is cached and fast (%.3f s)" % dt2, c2 == 200 and r2.get("cached") is True and dt2 < 0.5
+      and r2["decision"] == r["decision"] and r2["version"] == r["version"])
+# 600 more own answers over 10 days: the gate opens and a backtest is returned
+for k in range(10):
+    call(NEW_PORT, "POST", "/api/log", {"day": "2026-12-%02d" % (24 + k // 4) if k < 8 else "2027-01-0%d" % (k - 7),
+                                        "session": {"id": "fit-%d" % k, "activeMs": 1},
+                                        "events": [["fq%d" % ((k * 60 + i) % 150), int((i * 7 + k) % 3 != 0), 9000, 0, "s",
+                                                    1766600000000 + k * 86400000 + i * 60000, 0.3] for i in range(60)]})
+c3, r3, dt3 = timed("/api/stats/fit")
+check("fit: a new answer drops the cache", r3.get("cached") is False and r3.get("logVersion", 0) > r["logVersion"])
+check("fit: backtest once there are 500 own answers (%d, %.2f s)" % (r3.get("own_non_mock", 0), dt3),
+      r3.get("own_non_mock", 0) >= 500 and isinstance(r3.get("backtest"), dict) and r3["decision"] in ("keep", "switch") and dt3 < 2)
+call(NEW_PORT, "POST", "/api/prefs/me", {"textSize": "large"})
+c4, r4, _ = timed("/api/stats/fit")
+check("fit: a prefs save keeps the cache", c4 == 200 and r4.get("cached") is True)
+# 45 own answers in one chapter of the bank: the chapter term switches on, as in questionRisk
+bank = json.load(open(os.path.join(HERE, "bank", "quiz.json"), encoding="utf-8"))["q"]
+ch0 = [q[5] for q in bank if q[0] == 0][:45]
+call(NEW_PORT, "POST", "/api/log", {"day": "2027-01-04", "session": {"id": "fit-ch", "activeMs": 1},
+                                    "events": [[q, int(i % 4 != 0), 9000, 0, "p", 1767500000000 + i * 60000] for i, q in enumerate(ch0)]})
+c5, r5, _ = timed("/api/stats/fit")
+check("fit: a chapter with 40+ own answers turns the chapter term on",
+      c5 == 200 and r5.get("chapter_term", {}).get("bank") is True and r5["chapter_term"].get("chapters_at_need", 0) >= 1)
+
 # cards: put, delete
 call(NEW_PORT, "PUT", "/api/cards/st-card", {"q": "test"})
 check("card saved", any(c["id"] == "st-card" for c in call(NEW_PORT, "GET", "/api/cards")[1]))
@@ -118,5 +158,15 @@ check("a restart does not migrate again", b"migrated" not in open(os.path.join(n
       and os.path.getmtime(os.path.join(nd, "data", "db.json.pre-sqlite")) == pre)
 stop(p)
 shutil.rmtree(nd, ignore_errors=True)
+
+# error path: without tools/fitcheck.py the endpoint answers 503 with a reason, caches it, the server keeps working
+ep, ed = serve(os.path.join(HERE, "server.py"), 8793, SRC, tools=False)
+c, r = call(8793, "GET", "/api/stats/fit")
+check("fit: a missing tool answers 503 {error, reason: missing_tool}",
+      c == 503 and isinstance(r.get("error"), str) and r.get("reason") == "missing_tool" and "decision" not in r)
+c, r = call(8793, "GET", "/api/stats/fit")
+check("fit: the failure is cached, not re-run", c == 503 and r.get("cached") is True)
+check("fit: the server still answers after the failure", call(8793, "GET", "/health")[0] == 200)
+stop(ep); shutil.rmtree(ed, ignore_errors=True)
 print("all ok" if not fails else "%d failed" % len(fails))
 sys.exit(1 if fails else 0)

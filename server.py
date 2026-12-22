@@ -9,7 +9,7 @@ data/db.json is an export in the old shape (written every 10 minutes when someth
 GitHub backup and for rollback. On the first start without patente.db, db.json is migrated into it.
 Reachable from your phone on the same Wi-Fi at http://<this-mac's-ip>:8765
 """
-import datetime, json, os, re, sys, socket, sqlite3, threading, tempfile, time
+import datetime, hashlib, json, os, re, sys, socket, sqlite3, threading, tempfile, time
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, unquote
 
@@ -349,6 +349,67 @@ def append_log(body):
         return 200, {"logVersion": v, "dup": False}
 
 
+FIT = os.path.join(HERE, "tools", "fitcheck.py")
+FIT_LOCK = threading.Lock()   # one analysis at a time; never held together with LOCK
+FIT_CACHE = {"key": None, "out": None, "err": None, "err_at": 0.0}
+FIT_ERR_TTL = 30.0   # seconds a failure is served from cache before the analysis is tried again
+
+
+class FitMissing(RuntimeError):
+    pass
+
+
+def load_fitcheck():
+    """tools/fitcheck.py as a module, loaded by path; no .pyc is written (the app folder may be read-only)."""
+    mod = sys.modules.get("patente_fitcheck")
+    if mod is None:
+        import importlib.util
+        sys.dont_write_bytecode = True
+        spec = importlib.util.spec_from_file_location("patente_fitcheck", FIT)
+        if spec is None or spec.loader is None or not os.path.exists(FIT):
+            raise FitMissing("tools/fitcheck.py not found")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        sys.modules["patente_fitcheck"] = mod
+    return mod
+
+
+def fit_stats():
+    """GET /api/stats/fit -> (status, body): the fit gate of tools/fitcheck.py on the live answer log.
+
+    Only the log and the tests feed the result, so the cache key is (logVersion, hash of tests); prefs or card
+    saves do not trigger a recompute. The log and tests are copied by reference under LOCK (writes replace those
+    dicts and lists, never change them in place), so the analysis runs outside the lock on a snapshot that cannot
+    move. A failure is 503 {"error", "reason"} (reason "missing_tool" or "failed"), kept for FIT_ERR_TTL seconds
+    per key so a broken setup is not re-run on every visit. Never raises."""
+    key = None
+    try:
+        with LOCK:
+            tests = STATE["tests"]
+            snap = {"log": STATE["log"], "tests": tests}
+            version, lv = STATE.get("version", 0), STATE.get("logVersion", 0)
+        th = hashlib.sha1(json.dumps(tests, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
+        key = (lv, th)
+        with FIT_LOCK:
+            if FIT_CACHE["key"] == key:
+                if FIT_CACHE["err"] is not None and time.time() - FIT_CACHE["err_at"] < FIT_ERR_TTL:
+                    return 503, dict(FIT_CACHE["err"], cached=True)
+                if FIT_CACHE["out"] is not None:
+                    return 200, dict(FIT_CACHE["out"], version=version, cached=True)
+            t = time.time()
+            rep = load_fitcheck().analyse(snap)
+            out = dict(rep, logVersion=lv, testsHash=th, computed_ms=round((time.time() - t) * 1000, 1))
+            json.dumps(out, allow_nan=False)   # fail here, not half-way through the reply
+            FIT_CACHE.update(key=key, out=out, err=None)
+            return 200, dict(out, version=version, cached=False)
+    except Exception as e:
+        missing = isinstance(e, FitMissing)
+        err = {"error": "fit check failed: %s: %s" % (type(e).__name__, e), "reason": "missing_tool" if missing else "failed"}
+        with FIT_LOCK:
+            FIT_CACHE.update(key=key, out=None, err=err, err_at=time.time())
+        return 503, dict(err, cached=False)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "patente/1"
 
@@ -417,6 +478,8 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/api/" + k:
                 with LOCK:
                     return self._json(200, list(STATE[k].values()))
+        if p == "/api/stats/fit":
+            return self._json(*fit_stats())
         if p == "/health":     return self._json(200, {"ok": True, "version": STATE["version"], "store": "sqlite"})
         if p == "/api/export":
             try:
