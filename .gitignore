@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 *.tmp
 patente-web.v1-vanilla.bak.html
+data/patente.db*
+data/db.json.pre-sqlite

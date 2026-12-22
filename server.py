@@ -4,16 +4,20 @@
     python3 server.py            # http://localhost:8765
     python3 server.py --port 9000
 
-Serves the page and a tiny JSON API backed by data/db.json.
+Serves the page and a tiny JSON API backed by SQLite (data/patente.db).
+data/db.json is an export in the old shape (written every 10 minutes when something changed), kept for the
+GitHub backup and for rollback. On the first start without patente.db, db.json is migrated into it.
 Reachable from your phone on the same Wi-Fi at http://<this-mac's-ip>:8765
 """
-import datetime, json, os, re, sys, socket, threading, tempfile
+import datetime, json, os, re, sys, socket, sqlite3, threading, tempfile, time
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, unquote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "patente-web.html")
-DATA = os.path.join(HERE, "data", "db.json")
+DATA = os.path.join(HERE, "data", "db.json")          # export / migration source
+DB = os.path.join(HERE, "data", "patente.db")
+EXPORT_EVERY = 600
 LOCK = threading.Lock()
 COLLECTIONS = ("cards", "tests", "chapters", "seen", "log", "prefs")
 # chapters: chapter-drill results; seen: old answer log of the first Quiz tab (kept, no longer written)
@@ -31,7 +35,7 @@ SHELL_HEAD = ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
 SHELL_TAIL = "</body></html>"
 
 
-def load():
+def load_json():
     if not os.path.exists(DATA):
         return {"version": 1, **{k: {} for k in COLLECTIONS}}
     with open(DATA, encoding="utf-8") as fh:
@@ -42,15 +46,17 @@ def load():
     return d
 
 
-def save(state):
-    os.makedirs(os.path.dirname(DATA), exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(DATA), suffix=".tmp")
+def save(state, path=None):
+    """Write the whole state as JSON, atomically (the export and the rollback copy)."""
+    path = path or DATA
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             json.dump(state, fh, ensure_ascii=False, indent=1)
             fh.flush()
             os.fsync(fh.fileno())
-        os.replace(tmp, DATA)      # atomic: a crash mid-write never corrupts db.json
+        os.replace(tmp, path)      # atomic: a crash mid-write never corrupts the file
     except BaseException:
         try:
             os.unlink(tmp)
@@ -59,20 +65,176 @@ def save(state):
         raise
 
 
-def commit(kind, coll, bump="version"):
-    """Write a changed collection to disk first, then make it live (call under LOCK).
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS docs(coll TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(coll, id));
+CREATE TABLE IF NOT EXISTS sessions(sid TEXT PRIMARY KEY, day TEXT NOT NULL, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS events(n INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT NOT NULL, qid TEXT NOT NULL, ok INTEGER NOT NULL,
+  ms REAL NOT NULL, changed INTEGER NOT NULL, mode TEXT NOT NULL, ts INTEGER NOT NULL, risk REAL);
+CREATE INDEX IF NOT EXISTS events_sid ON events(sid);
+CREATE INDEX IF NOT EXISTS events_qid ON events(qid);
+CREATE INDEX IF NOT EXISTS sessions_day ON sessions(day);
+"""
+DOC_COLLS = tuple(k for k in COLLECTIONS if k != "log")
 
-    If the write fails, memory still matches the file, so a retry is not mistaken for a duplicate."""
-    new = dict(STATE)
-    new[kind] = coll
-    new[bump] = STATE.get(bump, 0) + 1
-    save(new)
+
+def connect(path):
+    con = sqlite3.connect(path, check_same_thread=False, isolation_level=None)   # used only under LOCK
+    con.execute("PRAGMA journal_mode=WAL")
+    con.execute("PRAGMA synchronous=FULL")
+    con.executescript(SCHEMA)
+    return con
+
+
+def num_out(x):
+    return int(x) if isinstance(x, float) and x.is_integer() else x
+
+
+def read_db(con):
+    """The whole state, in the same shape db.json had."""
+    st = {k: {} for k in COLLECTIONS}
+    for k, v in con.execute("SELECT k, v FROM meta"):
+        st[k] = v
+    st.setdefault("version", 1)
+    for coll, i, body in con.execute("SELECT coll, id, body FROM docs ORDER BY rowid"):
+        st.setdefault(coll, {})[i] = json.loads(body)
+    log = st["log"]
+    for sid, day, body in con.execute("SELECT sid, day, body FROM sessions ORDER BY rowid"):
+        doc = log.setdefault("d-" + day, {"id": "d-" + day, "day": day, "sessions": {}, "events": []})
+        doc["sessions"][sid] = json.loads(body)
+    days = {sid: "d-" + day for sid, day in con.execute("SELECT sid, day FROM sessions")}
+    for sid, qid, ok, ms, ch, mode, ts, risk in con.execute(
+            "SELECT sid, qid, ok, ms, changed, mode, ts, risk FROM events ORDER BY n"):
+        e = [qid, ok, num_out(ms), ch, mode, ts, sid]
+        if risk is not None:
+            e.append(risk)
+        log[days[sid]]["events"].append(e)
+    return st
+
+
+def write_session(con, day, sid, sess, events):
+    con.execute("INSERT INTO sessions(sid, day, body) VALUES(?,?,?)", (sid, day, json.dumps(sess, ensure_ascii=False)))
+    con.executemany("INSERT INTO events(sid, qid, ok, ms, changed, mode, ts, risk) VALUES(?,?,?,?,?,?,?,?)",
+                    [(sid, e[0], e[1], e[2], e[3], e[4], e[5], e[7] if len(e) > 7 else None) for e in events])
+
+
+def canon(st):
+    return json.dumps({k: st.get(k) for k in ("version", "logVersion", *COLLECTIONS)}, sort_keys=True, ensure_ascii=False)
+
+
+def migrate(src, path):
+    """db.json -> SQLite in one go; the result must read back identical, or nothing is kept."""
+    tmp = path + ".new"
+    for f in (tmp, tmp + "-wal", tmp + "-shm"):
+        if os.path.exists(f):
+            os.unlink(f)
+    con = connect(tmp)
+    try:
+        con.execute("BEGIN")
+        for k in ("version", "logVersion"):
+            if k in src:
+                con.execute("INSERT INTO meta VALUES(?,?)", (k, src[k]))
+        for coll in DOC_COLLS:
+            for i, body in src[coll].items():
+                con.execute("INSERT INTO docs VALUES(?,?,?)", (coll, i, json.dumps(body, ensure_ascii=False)))
+        for doc in src["log"].values():
+            by = {}
+            for e in doc["events"]:
+                by.setdefault(e[6], []).append(e)
+            for sid, sess in doc["sessions"].items():
+                con.execute("INSERT INTO sessions(sid, day, body) VALUES(?,?,?)", (sid, doc["day"], json.dumps(sess, ensure_ascii=False)))
+            # events keep their order within the day
+            con.executemany("INSERT INTO events(sid, qid, ok, ms, changed, mode, ts, risk) VALUES(?,?,?,?,?,?,?,?)",
+                            [(e[6], e[0], e[1], e[2], e[3], e[4], e[5], e[7] if len(e) > 7 else None) for e in doc["events"]])
+        con.execute("COMMIT")
+        back = read_db(con)
+        if canon(back) != canon(src):
+            raise RuntimeError("migration check failed: the database does not read back the same as db.json")
+        con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        con.close()
+    except BaseException:
+        con.close()
+        for f in (tmp, tmp + "-wal", tmp + "-shm"):
+            if os.path.exists(f):
+                os.unlink(f)
+        raise
+    os.replace(tmp, path)
+    return back
+
+
+def open_store():
+    os.makedirs(os.path.dirname(DB), exist_ok=True)
+    if not os.path.exists(DB):
+        src = load_json()
+        n = sum(len(d["events"]) for d in src["log"].values())
+        migrate(src, DB)
+        if os.path.exists(DATA):
+            save(src, DATA + ".pre-sqlite")
+        print("  migrated db.json -> patente.db (%d cards, %d log days, %d answers)" % (len(src["cards"]), len(src["log"]), n))
+    con = connect(DB)
+    return con, read_db(con)
+
+
+def commit(kind, doc_id, doc, bump="version"):
+    """Write one changed document to the database first, then make it live (call under LOCK).
+
+    If the write fails, memory still matches the database, so a retry is not mistaken for a duplicate."""
+    v = STATE.get(bump, 0) + 1
+    CON.execute("BEGIN")
+    try:
+        if doc is None:
+            CON.execute("DELETE FROM docs WHERE coll=? AND id=?", (kind, doc_id))
+        else:
+            CON.execute("INSERT INTO docs VALUES(?,?,?) ON CONFLICT(coll, id) DO UPDATE SET body=excluded.body",
+                        (kind, doc_id, json.dumps(doc, ensure_ascii=False)))
+        CON.execute("INSERT INTO meta VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", (bump, v))
+        CON.execute("COMMIT")
+    except BaseException:
+        CON.execute("ROLLBACK")
+        raise
+    coll = dict(STATE[kind])
+    if doc is None:
+        coll.pop(doc_id, None)
+    else:
+        coll[doc_id] = doc
     STATE[kind] = coll
-    STATE[bump] = new[bump]
-    return new[bump]
+    STATE[bump] = v
+    DIRTY.set()
+    return v
 
 
-STATE = load()
+def export(force=False):
+    """db.json in the old shape, for the GitHub backup and rollback."""
+    if not (force or DIRTY.is_set()):
+        return False
+    with LOCK:
+        DIRTY.clear()
+        snap = {k: (dict(v) if isinstance(v, dict) else v) for k, v in STATE.items()}
+    try:
+        save(snap, DATA)
+    except BaseException:
+        DIRTY.set()
+        raise
+    return True
+
+
+def exporter():
+    while True:
+        time.sleep(EXPORT_EVERY)
+        try:
+            export()
+        except Exception as e:
+            sys.stderr.write("export failed: %s\n" % e)
+
+
+DIRTY = threading.Event()
+CON = STATE = None
+
+
+def start():
+    global CON, STATE
+    CON, STATE = open_store()
+    export(force=True)
 
 
 def snapshot(since=None, skip=()):
@@ -90,16 +252,14 @@ def snapshot(since=None, skip=()):
 def upsert(kind, doc_id, body):
     with LOCK:
         body = dict(body); body["id"] = doc_id
-        coll = dict(STATE[kind]); coll[doc_id] = body
-        return commit(kind, coll)
+        return commit(kind, doc_id, body)
 
 
 def remove(kind, doc_id):
     with LOCK:
         if doc_id not in STATE[kind]:
             return False
-        coll = dict(STATE[kind]); coll.pop(doc_id)
-        commit(kind, coll)
+        commit(kind, doc_id, None)
         return True
 
 
@@ -127,8 +287,7 @@ def merge_prefs(doc_id, patch):
                 cur[k] = m
             else:
                 cur[k] = v
-        coll = dict(STATE["prefs"]); coll[doc_id] = cur
-        return 200, {"version": commit("prefs", coll), "prefs": cur}
+        return 200, {"version": commit("prefs", doc_id, cur), "prefs": cur}
 
 
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -157,6 +316,8 @@ def append_log(body):
                 and e[1] in (0, 1) and num(e[2]) and e[2] >= 0 and e[3] in (0, 1, 2)
                 and isinstance(e[4], str) and len(e[4]) <= 4 and num(e[5]) and e[5] > 0):
             return 400, {"error": "an event is [qid, ok 0/1, ms, changed 0/1/2, mode, ts]: %s" % json.dumps(e)[:120]}
+        if len(e) > 6 and e[6] is not None and not (num(e[6]) and 0 <= e[6] <= 1):
+            return 400, {"error": "the 7th field of an event is a risk between 0 and 1: %s" % json.dumps(e)[:120]}
     if not num(sess.get("activeMs", 0)):
         return 400, {"error": "session.activeMs must be a number"}
     with LOCK:
@@ -165,12 +326,27 @@ def append_log(body):
         sid = str(sess["id"])[:80]
         if sid in old.get("sessions", {}):
             return 200, {"logVersion": STATE.get("logVersion", 0), "dup": True}
+        if CON.execute("SELECT 1 FROM sessions WHERE sid=?", (sid,)).fetchone():
+            return 200, {"logVersion": STATE.get("logVersion", 0), "dup": True}
+        # the 7th field ties an answer to its session; an optional risk the page predicted comes 8th
+        evs = [e[:6] + [sid] + ([e[6]] if len(e) > 6 and e[6] is not None else []) for e in events]
+        s_body = dict(sess, id=sid, n=len(events))
+        v = STATE.get("logVersion", 0) + 1   # a separate version: a new answer must not make every device download the deck again
+        CON.execute("BEGIN")
+        try:
+            write_session(CON, day, sid, s_body, evs)
+            CON.execute("INSERT INTO meta VALUES('logVersion',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", (v,))
+            CON.execute("COMMIT")
+        except BaseException:
+            CON.execute("ROLLBACK")
+            raise
         doc = dict(old, sessions=dict(old.get("sessions", {})), events=list(old.get("events", [])))
-        doc["sessions"][sid] = dict(sess, id=sid, n=len(events))
-        doc["events"].extend([e[:6] + [sid] for e in events])   # the 7th field ties an answer to its session
+        doc["sessions"][sid] = s_body
+        doc["events"].extend(evs)
         coll = dict(STATE["log"]); coll[doc_id] = doc
-        # a separate version: a new answer must not make every device download the deck again
-        return 200, {"logVersion": commit("log", coll, bump="logVersion"), "dup": False}
+        STATE["log"] = coll; STATE["logVersion"] = v
+        DIRTY.set()
+        return 200, {"logVersion": v, "dup": False}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -241,7 +417,13 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/api/" + k:
                 with LOCK:
                     return self._json(200, list(STATE[k].values()))
-        if p == "/health":     return self._json(200, {"ok": True, "version": STATE["version"]})
+        if p == "/health":     return self._json(200, {"ok": True, "version": STATE["version"], "store": "sqlite"})
+        if p == "/api/export":
+            try:
+                export(force=True)
+            except Exception as e:
+                return self._json(500, {"error": "export failed: %s" % e})
+            return self._json(200, {"ok": True, "file": "data/db.json"})
         if p in ("/bank/quiz.json", "/bank/notes.json", "/bank/en.json", "/bank/gloss.json", "/bank/why.json"):   # revalidated: a rebuilt bank shows up at once
             return self._file(os.path.join(HERE, "bank", p.rsplit("/", 1)[1]), "application/json; charset=utf-8", revalidate=True)
         m = re.fullmatch(r"/bank/img/(\d{1,5})\.png", p)
@@ -302,14 +484,18 @@ if __name__ == "__main__":
     port = 8765
     if "--port" in sys.argv:
         port = int(sys.argv[sys.argv.index("--port") + 1])
+    start()
+    threading.Thread(target=exporter, daemon=True).start()
     srv = ThreadingHTTPServer(("0.0.0.0", port), Handler)
     ip = lan_ip()
     print("Patente Revenge Round")
     print("  this computer : http://localhost:%d" % port)
     if ip: print("  phone (same Wi-Fi): http://%s:%d" % (ip, port))
-    print("  data          : %s   (%d cards, %d tests, %d chapter results, %d log days)" % (DATA, len(STATE["cards"]), len(STATE["tests"]), len(STATE["chapters"]), len(STATE["log"])))
+    print("  data          : %s   (%d cards, %d tests, %d chapter results, %d log days)" % (DB, len(STATE["cards"]), len(STATE["tests"]), len(STATE["chapters"]), len(STATE["log"])))
     print("  stop with Ctrl-C")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         print("\nstopped")
+    finally:
+        export()
