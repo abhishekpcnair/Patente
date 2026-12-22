@@ -441,9 +441,8 @@ function App(){
   const ent=k=>({className:entRef.current&&entRef.current.v===k?entRef.current.c:undefined,
     onAnimationEnd:e=>{if(e.target!==e.currentTarget)return;e.currentTarget.classList.remove("enter","loaded");entRef.current=null;}});
   main=[
-    h("section",Object.assign({key:"t",id:"panel-today",hidden:view!=="today",role:"tabpanel","aria-labelledby":"tab-today"},ent("today")),skel("today")||h(React.Fragment,null,logBanner,h(Today,{B:bank,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress:()=>go("progress"),
+    h("section",Object.assign({key:"t",id:"panel-today",hidden:view!=="today",role:"tabpanel","aria-labelledby":"tab-today"},ent("today")),skel("today")||h(React.Fragment,null,logBanner,h(Today,{B:bank,m,plan,sugg,startPlan,openPractice:true,openRev,savePrefs,prefs,goProgress:()=>go("progress"),
       live:session?null:live,resumeLive,endLive,start,reloadLog,openMile}))),
-    h("section",Object.assign({key:"p",id:"panel-practice",hidden:view!=="practice",role:"tabpanel","aria-labelledby":"tab-practice"},ent("practice")),skel("cards")||h(Practice,{B:bank,m,start,openRev})),
     h("section",Object.assign({key:"m",id:"panel-mistakes",hidden:view!=="mistakes",role:"tabpanel","aria-labelledby":"tab-mistakes"},ent("mistakes")),skel("rows")||h(Mistakes,{B:bank,m,start,openRev,saveCard,say,prefs,savePrefs})),
     h("section",Object.assign({key:"g",id:"panel-progress",hidden:view!=="progress",role:"tabpanel","aria-labelledby":"tab-progress"},ent("progress")),skel("cards")||h(CoachProgress,{B:bank,m,prefs,openSettings:()=>setSettingsOpen(true),avg,recentN:recent.length,ready,openMile})),
     h("section",Object.assign({key:"d",id:"panel-deck",hidden:view!=="deck",role:"tabpanel","aria-labelledby":"tab-deck"},ent("deck")),
