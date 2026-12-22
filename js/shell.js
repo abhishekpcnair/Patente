@@ -393,7 +393,7 @@ function Milestones({miles,compact,sel,onSel,onOpen}){
     stone(x,i,{"aria-pressed":String(sel===x.id),onClick:()=>onSel(x.id)}),
     h("span.mlab",{"aria-hidden":"true"},x.id)))));
 }
-const TABS=[["today","Today","route"],["mistakes","Mistakes","list-x"],["progress","Progress","bars"],["deck","Deck","cards"]];
+const TABS=[["today","Today","route"],["mistakes","Mistakes","list-x"],["progress","Progress","bars"],["stats","Stats","target"],["deck","Deck","cards"]];
 function StatusDot({link,save,pending}){
   const st=save==="failed"?"bad":link==="error"?"off":save==="saving"?"saving":link==="connecting"?"conn":link==="local"?"local":"live";
   const word={bad:"not saved",off:"offline",saving:"saving",conn:"connecting",local:"this browser",live:"live"}[st];
