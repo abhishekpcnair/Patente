@@ -426,6 +426,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"ok": True, "file": "data/db.json"})
         if p in ("/bank/quiz.json", "/bank/notes.json", "/bank/en.json", "/bank/gloss.json", "/bank/why.json"):   # revalidated: a rebuilt bank shows up at once
             return self._file(os.path.join(HERE, "bank", p.rsplit("/", 1)[1]), "application/json; charset=utf-8", revalidate=True)
+        m = re.fullmatch(r"/(js|css)/([a-z0-9-]{1,40})\.(js|css)", p)
+        if m and m.group(1) == m.group(3):   # the page's own scripts and styles, checked on every load so a release shows at once
+            return self._file(os.path.join(HERE, m.group(1), m.group(2) + "." + m.group(3)),
+                              ("text/javascript" if m.group(1) == "js" else "text/css") + "; charset=utf-8", revalidate=True)
         m = re.fullmatch(r"/bank/img/(\d{1,5})\.png", p)
         if m:
             return self._file(os.path.join(HERE, "bank", "img", m.group(1) + ".png"), "image/png")
