@@ -4,7 +4,7 @@ try{var de=document.documentElement,th=localStorage.getItem("patente-theme"),tx=
   if(th)de.setAttribute("data-theme",th);if(tx&&tx!=="normal")de.setAttribute("data-text",tx);if(mo==="reduced")de.setAttribute("data-motion","reduced");}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/readiness.css"><link rel="stylesheet" href="css/today.css"><link rel="stylesheet" href="css/mistakes.css"><link rel="stylesheet" href="css/progress.css"><link rel="stylesheet" href="css/session.css">
 
 <div id="root"><div class="wrap"><header class="appbar"><span class="brand">Revenge Round</span></header><div class="examroad wait"><p class="ercap">Loading…</p></div><main><div class="skel" aria-busy="true"><i class="sk w30"></i><i class="sk h30 w60"></i><i class="sk bar"></i><i class="sk stop"></i><i class="sk stop"></i></div></main></div></div>
 
@@ -14,6 +14,7 @@ try{var de=document.documentElement,th=localStorage.getItem("patente-theme"),tx=
 <script src="js/model.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/session.js"></script>
+<script src="js/readiness.js"></script>
 <script src="js/today.js"></script>
 <script src="js/mistakes.js"></script>
 <script src="js/progress.js"></script>
