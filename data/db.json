@@ -73687,6 +73687,15 @@
      "mode": "t",
      "title": "Review · today's errors",
      "n": 4
+    },
+    "clk-mxyy0xvhu108": {
+     "id": "clk-mxyy0xvhu108",
+     "start": 1797958421568,
+     "end": 1797958426571,
+     "activeMs": 5003,
+     "mode": "clk",
+     "title": "Time in the app · today",
+     "n": 0
     }
    },
    "events": [
@@ -74327,5 +74336,5 @@
   }
  },
  "version": 548,
- "logVersion": 324
+ "logVersion": 325
 }
