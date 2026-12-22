@@ -75,6 +75,11 @@ Open, needs the owner:
   mocks (Limiti 31 vs 18, Norme di circolazione 25 vs 12, Alcool 31 vs 15). A SIDA mistake answered right in a later SIDA
   mock is closed (1,018 -> 898 to check). A chapter with under 60 weighted SIDA answers and under 10 own is "too little to
   judge" and gets a subject test before a mock.
+- Storage is SQLite since 22/12/2026 (`data/patente.db`, stdlib sqlite3, WAL). `server.py` migrates `db.json` on the first start
+  without `patente.db` (reads back and compares the whole state, else keeps nothing) and keeps `db.json.pre-sqlite`. `db.json`
+  is now an export in the old shape, written at start, every 10 minutes when changed and on `GET /api/export`, so the backup
+  cron is unchanged. Rollback: old `server.py` + latest `db.json`. Events may carry a risk at index 7 (after the session id).
+  Check: `python3 tools/servertest.py <copy of db.json> <old server.py>`.
 - Notes are thin on insurance (RCA, Fondo vittime, massimali, bonus-malus) and crossing figures.
 
 ## Official sources
