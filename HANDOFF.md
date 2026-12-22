@@ -169,3 +169,10 @@ Open decisions: go for step 0; go for step 1; word help only after the answer pl
 - Each round's questions carry the model's risk; it is logged with the answer (event index 7) and the reason shows after answering (not in mocks).
 - Clock: `useClock` in `js/app.js` saves `clk-` sessions (no answers) every 5 min and when the page hides; Today shows a clock chip.
 - `tools/fitcheck.py <db.json>`: the fit gate (needs 500 own answers; 230 now). `tools/school_overlap.py`: school sheets are made from mock errors (selection, not an import error), so they stay out (`SCHOOL_OK=false`); their import date 2026-06-01 is a placeholder.
+
+## Release 3: GUI redesign (22 Dec 2026)
+- Tabs: Today, Mistakes, Progress, Deck (Practice is "More practice" inside Today, open after the day's mock).
+- One file per screen: `js/shell.js` (shared UI, road, app bar), `js/session.js` (rounds, debrief, day walk), `js/readiness.js` (ReadinessCard, RangeBar, BookingChecklist, TimeCard), `js/today.js`, `js/mistakes.js`, `js/progress.js`, each with `css/<name>.css`.
+- Today: the walk on the left, readiness card and time on the right (one column on a phone). Mistakes: Due / Old SIDA (queue order, with why) / Your words. Progress: readiness with the app-mock chart, time, milestones, chapters (40 own answers each); calibration from 500 answers.
+- Built by five parallel builders, reviewed on screenshots by six (UX, front-end, HCI, SME, PO, QA; 83 findings, 2 blockers), fixed, then QA passed.
+- Defaults: budget 45 min, booking buffer 21 days.

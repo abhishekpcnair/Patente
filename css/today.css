@@ -1,0 +1,65 @@
+/* Today (Release 3): walk on the left, sticky rail on the right at >=1100 px; one column below.
+   DOM order is walk, rail, More practice (the focus order in the spec); the grid puts More practice under the walk. */
+.today{row-gap:var(--s-6)}
+@media (min-width:1100px){.today{grid-template-rows:auto 1fr}}
+.today>.tleft,.today>.tright,.today>#more-practice{min-width:0}
+@media (min-width:1100px){
+  .today>.tleft{grid-column:1;grid-row:1}
+  .today>.tright{grid-column:2;grid-row:1 / span 2;align-self:start}
+  .today>.tright.stick{position:sticky;top:var(--s-5)}
+  .today>#more-practice{align-self:start}
+  .today>#more-practice{grid-column:1;grid-row:2}
+}
+#more-practice{margin-bottom:var(--s-6)}
+
+/* day header: past the budget the bar is rescaled to 150 min and the budget tick moves to the budget */
+.daybar.past::after{right:auto;left:calc(var(--tick,100%) - 1px)}
+/* within the plan the bar's full width is the plan: no tick, the end is labelled instead */
+.dayhead .daybar:not(.past)::after{display:none}
+.dayend{display:flex;justify-content:flex-end;margin-top:var(--s-1);font-size:var(--fs-meta);color:var(--ink-2)}
+.dayshort{margin:var(--s-2) 0 0}
+.daybar i.over{transition:width var(--t-3) var(--e-out)}
+.tstatus:empty{display:none}
+.tstatus .banner{animation:fade-in var(--t-2) var(--e-out) both}
+
+/* rail: time line */
+.tline{display:grid;gap:var(--s-3)}
+.tlstats{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5)}
+.tls{display:flex;flex-direction:column}
+.tls .k{font-size:var(--fs-min);color:var(--ink-3)}
+.tls b{font-size:var(--fs-title);font-weight:600;white-space:nowrap}
+.tlleft{margin:0;font-size:var(--fs-meta);color:var(--ink-2);line-height:1.45}
+.tlleft.ok{color:var(--verde);font-weight:600}
+.alsocard .frows .frow:first-child{border-top:0}
+
+/* More practice: a fold, summary 44 px tall with a chevron */
+details.morep{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-1)}
+details.morep>summary{list-style:none;display:flex;align-items:center;gap:var(--s-3);min-height:44px;padding:var(--s-3) var(--s-4);
+  cursor:pointer;color:var(--ink);font-size:var(--fs-body);font-weight:400;border-radius:var(--r-3)}
+details.morep>summary::-webkit-details-marker{display:none}
+details.morep>summary .chev{color:var(--ink-2);line-height:0;align-self:center;flex:none;transition:transform var(--t-2) var(--e-out)}
+details.morep>summary .chev svg{width:20px;height:20px}
+details.morep[open]>summary .chev{transform:rotate(90deg)}
+.mpt2{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--s-2);flex:1 1 auto;min-width:0}
+.mpt2 b{font-size:var(--fs-title);font-weight:600}
+.mps{font-size:var(--fs-meta);color:var(--ink-3)}
+.mplock{flex-basis:100%;font-size:var(--fs-meta);color:var(--ink-2)}
+.mpbody{padding:0 var(--s-4) var(--s-4)}
+.mpbody>.note{margin-top:0}
+details.morep[open] .mpbody{animation:fade-in var(--t-2) var(--e-out) both}
+.morep .secthead{margin-top:var(--s-2)}
+.morep .secthead .eyebrow{margin:0}
+.morep .chrow2{background:var(--panel-2)}
+@media (max-width:719px){
+  .morep .secthead .seg{min-width:0;width:100%}
+  .mpbody{padding:0 var(--s-3) var(--s-3)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .daybar i.over,.tstatus .banner,details.morep[open] .mpbody,details.morep>summary .chev{animation:none!important;transition:none!important}
+}
+:root[data-motion="reduced"] .daybar i.over,:root[data-motion="reduced"] .tstatus .banner,
+:root[data-motion="reduced"] details.morep[open] .mpbody{animation:none!important;transition:none!important}
+/* the chapters sit in the left column: at most two across, whatever the window */
+.morep .chgrid{grid-template-columns:minmax(0,1fr)}
+@media (min-width:720px){.morep .chgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}

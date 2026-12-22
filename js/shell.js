@@ -40,9 +40,12 @@ const LASTVAL=new Map();
 function useChanged(key,value){
   const prev=LASTVAL.get(key);
   const [v,setV]=useState(prev===undefined||REDUCED()?value:prev);
+  // v is in the deps: any committed mismatch between the painted and the real value schedules the catch-up again,
+  // so a cancelled frame (a re-render, a view transition) can never leave the old value painted
   useEffect(()=>{LASTVAL.set(key,value);if(v===value)return;if(REDUCED()){setV(value);return;}
     let id2=0;const id=requestAnimationFrame(()=>{id2=requestAnimationFrame(()=>setV(value));});
-    return()=>{cancelAnimationFrame(id);cancelAnimationFrame(id2);};},[key,value]);   // eslint-disable-line
+    const safety=setTimeout(()=>setV(value),400);   // rAF can stall in a hidden tab or during a transition
+    return()=>{cancelAnimationFrame(id);cancelAnimationFrame(id2);clearTimeout(safety);};},[key,value,v]);   // eslint-disable-line
   return REDUCED()?value:v;
 }
 // an entrance class is dropped once its keyframes end, so showing a hidden tab panel again does not replay them
@@ -160,7 +163,7 @@ function Route({steps,vkey}){   // Enter: the App-level handler clicks the [data
   const painted=useChanged(vkey||"route:"+uid,steps.map(s=>s.state).join(",")).split(",");
   const prevP=useRef(painted.join(",")),chg=useRef([]);
   if(prevP.current!==painted.join(",")){const was=prevP.current.split(",");chg.current=painted.map((st,i)=>st==="done"&&st!==was[i]);prevP.current=painted.join(",");}
-  return h("ol.route2",null,steps.map((s,i)=>{const isNow=s.state==="now",pst=painted[i]||s.state,pNow=pst==="now";
+  return h("ol.route2",null,steps.map((s,i)=>{const isNow=s.state==="now",pst=isNow?"now":(painted[i]||s.state),pNow=isNow;   // the lagging paint never hides the live active stop
     const wi=isNow&&s.parts?lastWhy.current:-1,wTxt=wi>=0&&s.parts[wi]&&s.parts[wi].why?cap(s.parts[wi].why)+".":"";
     return h("li",{key:i,className:"stop "+pst+(chg.current[i]?" chg":""),"aria-current":isNow?"step":undefined,
         onAnimationEnd:e=>{if(e.animationName==="draw")e.currentTarget.classList.remove("chg");}},
@@ -208,14 +211,14 @@ function PaceCard({m,full}){
       " Exam "+fmtDate(t.booked.date)+" · "+t.booked.daysLeft+" days left. ",
       t.booked.onTrack?"On track, about "+fmtHours(t.booked.ahead)+" to spare.":"Behind by about "+fmtHours(-t.booked.ahead)+": study about "+Math.ceil(t.booked.need)+" min a day.")):null;
   if(!full)return h("div.pace",null,
-    h("p",null,"Exam about ",h("b.big",null,fmtDate(t.exam))," · at "+paceTxt+", "+fmtHours(0.8*t.H)+"–"+fmtHours(1.5*t.H)+" more."),booked);
+    h("p",null,"Book for about ",h("b.big",null,examRange(m))," · at "+paceTxt+", "+fmtHours(0.8*t.H)+"–"+fmtHours(1.5*t.H)+" more, then "+bufTxt(t)+" to the exam."),booked);
   return h("div.pace",null,
     h("p",null,"At "+paceTxt+": about ",h("b",null,fmtHours(0.8*t.H)+"–"+fmtHours(1.5*t.H))," more, ready ",
-      h("b",null,fmtDate(t.lo)+" – "+fmtDate(t.hi)),". Exam about ",h("b.big",null,fmtDate(t.exam)),
-      m.miles[4].done?".":" (firm once your mocks pass)."),
+      h("b",null,fmtDate(t.lo)+" – "+fmtDate(t.hi)),". Book for about ",h("b.big",null,examRange(m)),
+      ", "+bufTxt(t)+" after you are ready"+(m.miles[4].done?".":" (firm once your mocks pass).")),
     t.note?h("p.note",null,"Note: "+t.note+"."):null,
     booked,
-    h("div.whatif",null,t.whatIf.map(w=>h("span",{key:w.mins},w.mins+" min a day → exam about ",h("b",null,fmtDate(w.exam))))),
+    h("div.whatif",null,whatIfs(m).map(w=>h("span",{key:w.mins},w.mins+" min a day → exam about ",h("b",null,fmtDate(w.exam))))),
     h("details.how",null,h("summary",null,"How is this worked out?"),
       h("p.note",null,"Answers still needed (chapters below 40 answers of your own, "+m.open.length+" open mistakes × 3"+(m.checks.length?", "+m.checks.length+" old SIDA mistakes to check × 1":"")+
       ") × your "+Math.round(m.secs)+" s per answer, plus "+t.mocksNeeded+" mocks and about "+fmtHours(t.gapH)+" for the gap between your expected mock errors and 2.5 = "+fmtHours(t.H_model)+". "+
@@ -304,11 +307,24 @@ function mileAction(m,id){
   if(id==="M4"||id==="M5"||(id==="M1"&&m.miles[0].done&&!m.miles[1].done&&m.reading.examN<60))return{kind:"mock",label:"Take a timed mock"};
   return{kind:"round",label:"Start the next round"};
 }
+// the booking date: the ready range plus the booking buffer. A range while fewer than 5 mocks back the estimate, so one mock does not move "the" date
+function examRange(m){
+  const t=m.time,from=nextWeekday(addDays(t.lo,t.buffer));
+  return m.ready.k<5&&from<t.exam?fmtDate(from)+" – "+fmtDate(t.exam):fmtDate(t.exam);
+}
+const bufTxt=t=>t.buffer>=14?Math.round(t.buffer/7)+" weeks":t.buffer===7?"a week":t.buffer+" days";
 function examLine(m){
   const t=m.time;if(!t)return"";
   if(t.booked&&!t.booked.past)return"Exam booked "+fmtDate(t.booked.date);
   if(t.ready)return"Ready to book the exam";
-  return m.R.raw>=30?"Exam about "+fmtDate(t.exam):"";
+  return m.R.raw>=30?"Book for about "+examRange(m)+" ("+bufTxt(t)+" after you are ready)":"";
+}
+// what-if lines from your own pace up: your pace, twice it, 150 min (the day cap)
+function whatIfs(m){
+  const t=m.time,base=Math.max(5,Math.round(t.pace)),out=[];
+  [base,Math.min(DAY_CAP,2*base),DAY_CAP].forEach(mins=>{if(out.some(w=>w.mins===mins))return;
+    out.push({mins,exam:nextWeekday(addDays(addDays(m.today,Math.ceil(1.5*t.H*60/mins)),t.buffer))});});
+  return out;
 }
 // a stretch of the road: the fill and the "You are here" pin grow only when the value changed since it was last shown (none on first render)
 function RoadFill({id,v,pin}){
@@ -317,16 +333,22 @@ function RoadFill({id,v,pin}){
     pin?h("span",{className:"erpin"+(p>0.5?" r":""),style:{left:w}},h("span.erpintag",null,pin)):null);
 }
 function ExamRoad({m,onOpen}){
+  const [foc,setFoc]=useState(-1);   // roving tabindex: the road is one Tab stop; Left/Right/Home/End move along it
   if(!m)return h("div.examroad.wait",null,h("ol.erstops",{"aria-hidden":"true"},["M0","M1","M2","M3","M4","M5"].map((id,i)=>
       h("li",{key:id,className:"erstop later"},h("span.erseg",null),h("span.erbtn",null,h("span.erkm",null,i),h("span.erlab",null,h("b",null,id)," "+MILE_SHORT[id]))))),
     h("p.ercap",null,"The road to the exam: six milestones. It fills in once your answers load."));
   const miles=m.miles,cur=currentMile(miles),ci=cur?miles.indexOf(cur):miles.length,nx=cur?miles.slice(ci+1).find(x=>!x.done)||null:null,ex=examLine(m);
+  const tab=foc>=0&&foc<miles.length?foc:Math.min(ci,miles.length-1);
+  const key=e=>{const n=miles.length,k=e.key;let j=-1;
+    if(k==="ArrowRight"||k==="ArrowDown")j=(tab+1)%n;else if(k==="ArrowLeft"||k==="ArrowUp")j=(tab+n-1)%n;else if(k==="Home")j=0;else if(k==="End")j=n-1;
+    if(j<0)return;e.preventDefault();e.stopPropagation();setFoc(j);
+    const bs=e.currentTarget.closest("ol").querySelectorAll("button.erbtn");if(bs[j])bs[j].focus();};
   return h("nav.examroad",{"aria-label":"Road to the exam"},
     h("ol.erstops",null,miles.map((x,i)=>{const st=x.done?"done":i===ci?"now":"later",fill=x.done?1:i===ci?x.progress:0;
       const lab=x.id+" "+x.name+": "+(x.done?"reached":st==="now"?"you are here, "+mileNow(x):"later")+". Show what it takes";
       return h("li",{key:x.id,className:"erstop "+st,"aria-current":st==="now"?"step":undefined},
         h("span.erseg",{"aria-hidden":"true"},h(RoadFill,{id:x.id,v:fill,style:{width:Math.round(100*fill)+"%"},pin:st==="now"?"You are here · "+mileNow(x):null})),
-        h("button.erbtn",{type:"button","aria-label":lab,title:x.id+" "+x.name,onClick:e=>onOpen(x.id,e.currentTarget)},
+        h("button.erbtn",{type:"button","aria-label":lab,title:x.id+" "+x.name,tabIndex:i===tab?0:-1,onKeyDown:key,onFocus:()=>setFoc(i),onClick:e=>onOpen(x.id,e.currentTarget)},
           h("span.erkm",{"aria-hidden":"true"},x.done?h(Icon,{d:ICON.check,size:14}):i),
           h("span.erlab",{"aria-hidden":"true"},h("b",null,x.id),h("span.lab-name",null," "+MILE_SHORT[x.id]))));})),
     h("p.ercap",null,cur?["You are at ",h("b",{key:"b"},cur.id+" "+cur.name),": "+mileToGo(cur,m)+".",nx?" Next: "+nx.id+" "+nx.name+".":""]:"Every milestone is reached.",
@@ -403,7 +425,7 @@ function SettingsSheet({prefs,savePrefs,theme,setTheme,onClose}){
   const pend=useRef({}),timer=useRef(null),alive=useRef(true);
   const tick=k=>{if(!alive.current)return;setTicks(t=>Object.assign({},t,{[k]:1}));setTimeout(()=>{if(alive.current)setTicks(t=>{const n=Object.assign({},t);delete n[k];return n;});},1500);};
   const save=(patch,k)=>Promise.resolve(savePrefs(patch)).then(()=>tick(k),()=>{});
-  const clampV=(k,v)=>k==="budget"?Math.max(5,+v||25):k==="buffer"?Math.max(0,+v||0):(v||null);
+  const clampV=(k,v)=>k==="budget"?Math.max(5,+v||BUDGET_DEFAULT):k==="buffer"?Math.max(0,+v||0):(v||null);
   const flush=()=>{clearTimeout(timer.current);const p=pend.current;pend.current={};const ks=Object.keys(p);if(!ks.length)return;
     const patch={};ks.forEach(k=>{patch[k]=clampV(k,p[k]);});ks.forEach(k=>save(patch,k));};
   const flushRef=useRef(flush);flushRef.current=flush;

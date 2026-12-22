@@ -1,0 +1,93 @@
+/* ---- Readiness (release 3, spec 3-4): ReadinessCard, RangeBar, BookingChecklist, TimeCard. Builds on .standcard (app.css) ---- */
+.readycard .standhead{font-size:var(--fs-stop);line-height:var(--lh-tight);letter-spacing:-.015em}
+.readycard .note{margin-top:0}
+.rmain{display:grid;gap:var(--s-3);align-content:start;min-width:0}
+.chance{margin:0;font-size:var(--fs-body);color:var(--ink-2)}
+.chance b{color:var(--ink);font-size:var(--fs-title)}
+
+/* the range bar: 0-10 errors */
+.rangebar{padding:6px 0 0}
+.rbtrack{position:relative;height:8px;border-radius:var(--r-pill);background:var(--sunk)}
+.rbtrack>i{position:absolute;display:block}
+.rangebar .zone{left:0;top:0;bottom:0;background:var(--verde-w);border-radius:var(--r-pill) 0 0 var(--r-pill);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--verde) 22%,transparent)}
+.rangebar .rng{top:0;bottom:0;background:var(--rb);border-radius:var(--r-pill);
+  transition:left var(--t-3) var(--e-out),width var(--t-3) var(--e-out)}
+.rangebar .tick{top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.rangebar .dot{top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--panel);border:4px solid var(--rb);
+  box-shadow:var(--shadow-1);transition:left var(--t-3) var(--e-out)}
+.rbscale{position:relative;height:calc(var(--fs-min)*1.5);margin-top:8px;font-size:var(--fs-min);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.rbscale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.rbscale span:first-child{transform:none}
+.rbscale span:last-child{transform:translateX(-100%)}
+.rbscale .pass{color:var(--ink);font-weight:600}
+/* only the September prior: a hatched range, the dot hollow */
+.rangebar.prior .rng{background:repeating-linear-gradient(135deg,var(--ink-2) 0 2px,transparent 2px 6px);box-shadow:inset 0 0 0 1.5px var(--ink-2)}
+.rangebar.prior .dot{border-color:var(--ink-2);border-width:3px}
+
+/* booking checklist (rows reuse ul.mpchecks from app.css) */
+.booking{display:grid;gap:var(--s-2);container-type:inline-size}
+.booking h3{font-size:var(--fs-title);line-height:var(--lh-tight)}
+.booking h3 .num{color:var(--ink-2)}
+.bkbar{position:relative;height:4px;border-radius:var(--r-pill);background:var(--sunk);overflow:hidden}
+.booking ul.mpchecks{margin-top:var(--s-1)}
+.booking ul.mpchecks li:first-child{border-top:0}
+.booking .mpic .ico{display:block}
+.booking .mpv{max-width:8.5em;text-wrap:balance}
+.booking .mpt{min-width:0}
+/* narrow (rail, phone): the value goes under its rule, so the rule text keeps its width */
+@container (max-width:420px){
+  .booking ul.mpchecks li{grid-template-columns:20px minmax(0,1fr);row-gap:2px}
+  .booking .mpv{grid-column:2;text-align:left;max-width:none}
+}
+.booking .pace{margin:var(--s-2) 0 0;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--verde);background:var(--verde-w)}
+.booking .pace .ico{vertical-align:-3px;color:var(--verde)}
+.booking .note{margin-top:var(--s-1)}
+.rfull .booking .mpv{white-space:nowrap;max-width:none}
+/* rail (Today): the heading opens the rows */
+.bkfold h3 .foldbtn{min-height:44px;justify-content:space-between;font-size:inherit;font-weight:inherit;color:var(--ink);border-radius:var(--r-2)}
+.bkfold .fold>div{display:grid;gap:var(--s-2)}
+.bkfold>.fold:not(.open){margin-top:calc(-1*var(--s-2))}
+
+/* compact (375 px): headline + bar, the rest folds */
+.rcompact .rfoldbtn{justify-self:start;display:inline-flex;align-items:center;gap:var(--s-1);padding-left:0;min-height:44px}
+.rcompact .chance b{font-size:var(--fs-body)}
+.rcompact>.note{font-size:var(--fs-meta)}
+.rfoldin{display:grid;gap:var(--s-3);padding-top:var(--s-2)}
+.rcompact>.fold:not(.open){margin-top:calc(-1*var(--s-3))}   /* closed: no empty grid gap under the button */
+
+/* full (Progress): the mock chart beside it from 1100 px */
+.progress .rfull{grid-column:1/-1}
+.rchart{display:grid;gap:var(--s-2);align-content:start;min-width:0}
+.rchart .mockchart{max-width:none}
+.rchart .note{margin-top:0}
+@media (max-width:1099px){.rchart{padding-top:var(--s-4);border-top:1px solid var(--line)} .rchart .mockchart{max-width:520px}}
+@media (min-width:1100px){
+  .readycard.rfull:not(.nochart){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--s-7);align-items:start}
+  .rfull .rchart{padding-left:var(--s-6);border-left:1px solid var(--line)}
+}
+
+/* full, no app mock yet: no chart, the checklist beside the headline from 720 px */
+.rstand{display:grid;gap:var(--s-3);align-content:start;min-width:0}
+@media (min-width:720px){
+  .rfull.nochart .rmain{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--s-7);align-items:start}
+  .rfull.nochart .booking{padding-left:var(--s-6);border-left:1px solid var(--line)}
+}
+@media (max-width:719px){.rfull.nochart .booking{padding-top:var(--s-4);border-top:1px solid var(--line)}}
+
+/* the time card on Progress */
+.timecard{display:grid;gap:var(--s-3);align-content:start}
+.timecard .statline{margin:0}
+.timecard .statline .stat b{font-size:var(--fs-stop)}
+@media (max-width:719px){.timecard .statline{grid-template-columns:repeat(3,auto);justify-content:space-between;gap:var(--s-3)} .timecard .statline .stat b{font-size:var(--fs-title)}}
+.tleft{margin:0;font-size:var(--fs-body);line-height:1.5}
+.tbook{margin:0;font-size:var(--fs-meta)} .tbook .ico{vertical-align:-3px}
+.tbook.ontrack{color:var(--verde)} .tbook.behind{color:var(--rosso)}
+.timecard .whatif{margin-top:0;padding:10px 12px;border-radius:var(--r-2);background:var(--panel-2);border:1px solid var(--line)}
+.timecard .whatif b{white-space:nowrap}
+.timecard .wlab{font-weight:600;color:var(--ink-2)}
+.timecard .note{margin-top:0}
+.timecard details.how summary{cursor:pointer;color:var(--blu);font-weight:600;min-height:32px}
+@media (pointer:coarse){.timecard details.how summary{min-height:44px;display:flex;align-items:center}}
+
+@media (prefers-reduced-motion:reduce){.rangebar .rng,.rangebar .dot{transition:none}}
+:root[data-motion="reduced"] .rangebar .rng,:root[data-motion="reduced"] .rangebar .dot{transition:none}
