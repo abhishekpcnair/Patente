@@ -73651,6 +73651,15 @@
      "mode": "clk",
      "title": "Time in the app · stats",
      "n": 0
+    },
+    "clk-mxyo13qj2csj": {
+     "id": "clk-mxyo13qj2csj",
+     "start": 1797941569508,
+     "end": 1797941581690,
+     "activeMs": 12182,
+     "mode": "clk",
+     "title": "Time in the app · today",
+     "n": 0
     }
    },
    "events": [
@@ -74061,5 +74070,5 @@
   }
  },
  "version": 548,
- "logVersion": 320
+ "logVersion": 321
 }
