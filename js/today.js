@@ -149,6 +149,10 @@ function Today({B,m,plan,sugg,startPlan,openRev,savePrefs,prefs,goProgress,live,
   return h("div.today",null,
     h("div.tleft",null,
       h(DayHeader,{state:st,mins:gc.mins,budget:goal,short:goal>gc.budget?gc.budget:0,date:m.today,stage:gc.stage,week:m.clock.week}),
+      (()=>{const bl=bookLine(m.time),c=m.course;if(!bl)return null;
+        const st=c?c.stages.find(x=>x.id===c.stage):null;
+        const txt=(st?st.label+" stage until "+fmtDate(st.to)+": "+st.what+". ":"")+(bl.tone!=="ok"?bl.text:"");
+        return txt?h("p",{className:"daybook "+bl.tone,role:"status"},h(Icon,{d:ICON.clock,size:18})," "+txt):null;})(),
       h("div.tstatus",{role:"status"},
         breakNow?h(Banner,{tone:"info",action:{label:"I'm back",run:()=>{setDayKey("patente-break",Math.floor(gc.mins/BREAK_EVERY));bump(x=>x+1);}}},
           fmtMins(Math.floor(gc.mins/BREAK_EVERY)*BREAK_EVERY)+" in. Take 5 minutes away from the screen."):null),

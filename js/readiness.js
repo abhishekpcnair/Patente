@@ -103,20 +103,27 @@ function TimeCard({m}){
     h("div.pace.ok",null,h("p",null,h(Icon,{d:ICON.check,size:18})," ",h("b",null,"Ready to book."),
       " Book the exam and keep one mock every two days until then.")));
   const paceTxt=t.planned?"at "+t.pace+" min a day":"at your pace ("+Math.round(t.pace)+" min a day)";
-  const bk=t.booked;
+  const bl=bookLine(t),dated=!!(t.booked&&!t.booked.past);   // a date is set: no "book about" dates, the plan works to it
   return h("section.card.timecard",{"aria-labelledby":id},h("span.eyebrow",{id},"Time"),stats,
     h("p.tleft",null,"About ",h("b.num",null,hoursRange(0.8*t.H,1.5*t.H))," left · ready ",
-      h("b.num",null,fmtDate(t.lo)+" – "+fmtDate(t.hi))," "+paceTxt+" · exam about ",h("b.num",null,fmtDate(t.exam))),
+      h("b.num",null,fmtDate(t.lo)+" – "+fmtDate(t.hi))," "+paceTxt,dated?".":[" · exam about ",h("b.num",{key:"x"},fmtDate(t.exam))]),
     t.note?h("p.note",null,"Note: "+t.note+"."):null,
-    bk?h("p",{className:"tbook "+(bk.past||!bk.onTrack?"behind":"ontrack")},h(Icon,{d:!bk.past&&bk.onTrack?ICON.check:ICON.clock,size:18}),
-      bk.past?" The exam date you set ("+fmtDate(bk.date)+") has passed. Set the new one in Settings.":
-      " Exam "+fmtDate(bk.date)+" · "+bk.daysLeft+" days left. "+(bk.onTrack?"On track, about "+fmtHours(bk.ahead)+" to spare.":
-        "Behind by about "+fmtHours(-bk.ahead)+": study about "+Math.ceil(bk.need)+" min a day.")):null,
-    h("div.whatif",null,h("span.wlab",null,"If you study more"),
+    m.course?h(CourseStrip,{c:m.course}):null,
+    bl?h("p",{className:"tbook "+(bl.tone==="ok"?"ontrack":"behind")},h(Icon,{d:bl.tone==="ok"?ICON.check:ICON.clock,size:18})," "+bl.text):null,
+    dated?null:h("div.whatif",null,h("span.wlab",null,"If you study more"),
       t.whatIf.map(w=>h("span",{key:w.mins},w.mins+" min a day → exam about ",h("b.num",null,fmtDate(w.exam))))),
     h("details.how",null,h("summary",null,"How is this worked out?"),
       h("p.note",null,"Answers still needed (chapters below 40 of your own, "+m.open.length+" open mistakes × 3"+
         (m.checks.length?", "+m.checks.length+" old SIDA mistakes × 1":"")+") × your "+Math.round(m.secs)+" s per answer, plus "+
         t.mocksNeeded+" mocks and about "+fmtHours(t.gapH)+" to bring expected errors to 2.5. Shown as 0.8× to 1.5×. "+
         "The exam date adds a "+t.buffer+"-day booking buffer.")));
+}
+
+// the road to a set exam date: three stages with their dates, the current one marked, and what is practical
+function CourseStrip({c}){
+  const cur=c.stages.findIndex(s=>s.id===c.stage);
+  return h("div.course",null,
+    h("ol.cstages",{"aria-label":"Your plan to the exam date"},c.stages.map((s,i)=>h("li",{key:s.id,className:i<cur?"done":i===cur?"now":"next","aria-current":i===cur?"step":undefined},
+      h("b",null,s.label),h("span.cdates",null,fmtDate(s.from)+" – "+fmtDate(s.to)),h("span.cwhat",null,s.what)))),
+    h("p",{className:"cpract "+(c.fits?"ok":"tight")},c.practical));
 }
