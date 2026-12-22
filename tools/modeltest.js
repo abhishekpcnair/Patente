@@ -1,142 +1,246 @@
-// Model checks with synthetic logs: run the page's pure functions in Node.
-const fs=require('fs'),path=process.argv[2],bankPath=process.argv[3];
-const html=fs.readFileSync(path,'utf8');
-const js=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
+// Model checks with synthetic logs: run the page's pure functions (js/model.js) in Node.
+// node tools/modeltest.js patente-web.html bank/quiz.json   (exit code 1 on any failure)
+// The model is docs/EVALUATION-MODEL.md, "Final decision": readiness from app mocks only, question risk, closing rules, today's plan.
+const fs=require('fs'),bankPath=process.argv[3];
+const js=require('./pagejs')(process.argv[2]);
 const start=js.indexOf('/* ============ Coach:'),end=js.indexOf('/* ============ Coach screens');
+if(start<0||end<0){console.log('FAIL model block not found in the page script');process.exit(1);}
 const pre=js.slice(js.indexOf('function shuffle'),js.indexOf('function matchFilter'))+js.slice(js.indexOf('const MONTHS'),js.indexOf('function fmtDay'))+
   'const isChapter=t=>/^CH[-_ ]/i.test(t.id||"");const examTests=ts=>ts.filter(t=>!isChapter(t));';
-const ctx={};new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{smartDraw,weakSubs,mockBefore,chapterBefore,weakRules,examDraw,DOUBLE,indexBank,buildModel,passChance,todayPlan,revisionSuggestions,lday,addDays,EXAM_N,scoredTests,timeLeft});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
+const ctx={};
+new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{indexBank,buildModel,readiness,questionRisk,chapterRates,subValue,'+
+  'buildMistakes,sidaQueue,todayPlan,extraBlocks,bookingChecks,milestones,examDraw,timeLeft,DOUBLE,EXAM_N,SCHOOL_OK,lday,addDays});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
 const B=ctx.indexBank(JSON.parse(fs.readFileSync(bankPath,'utf8')),{words:[]});
-let fails=0;const check=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(info!==undefined?'  ('+info+')':''));if(!ok)fails++;};
-const flat=p=>B.chapters.map(()=>p);
-{const sum=B.quota.reduce((a,b)=>a+b,0);check('quota follows the ministry table (30, doubles on 5 chapters)',sum===30&&ctx.DOUBLE.every(c=>B.quota[c]===2),ctx.DOUBLE.map(c=>B.chapters[c].name).join(', '));
- let ok=true;for(let r=0;r<200;r++){const d=ctx.examDraw(B),c=B.chapters.map(()=>0);d.forEach(i=>c[B.q[i][0]]++);if(d.length!==30||c.some((n,i)=>n!==B.quota[i]))ok=false;}
- check('200 mocks: exactly the ministry count per chapter',ok);}
-check('E=6 (all 20%) gives about 12% pass',Math.abs(ctx.passChance(B,flat(0.2))-0.123)<0.02,ctx.passChance(B,flat(0.2)).toFixed(3));
-check('E=1.8 (all 6%) gives about 89% pass',Math.abs(ctx.passChance(B,flat(0.06))-0.89)<0.03,ctx.passChance(B,flat(0.06)).toFixed(3));
-const now=Date.now(),day=864e5;
-const mkEv=(qi,ok,ago,mode)=>[B.q[qi][5],ok,20000,0,mode||'p',now-ago*day,'x'];
-const doc=ev=>[{day:'2026-12-18',sessions:{x:{id:'x',activeMs:60000}},events:ev}];
-const prefs={revise:true,budget:30,buffer:7,hidden:{},revised:{},tags:{}};
-// empty: E = 6
-let m=ctx.buildModel(B,doc([]),[],[],[],prefs);
-check('no answers: E is 6',Math.abs(m.E-6)<0.01,m.E.toFixed(2));
-// a chapter answered all wrong moves its rate up; an unseen subtopic follows its chapter
-const c0=B.byCh[0].slice(0,30).map(qi=>mkEv(qi,0,1));
-m=ctx.buildModel(B,doc(c0),[],[],[],prefs);
-const s0=B.q[B.byCh[0][0]][4],unseen=B.chapters[0].subs.findIndex((_,s)=>!m.R.sub['0:'+s]);
-check('30 wrong in chapter 0: its rate rises above 60%',m.R.pc[0]>0.6,m.R.pc[0].toFixed(2));
-check('a subtopic never answered follows its chapter',unseen<0||Math.abs((m.R.sub['0:'+unseen]?m.R.sub['0:'+unseen].p:m.R.pc[0])-m.R.pc[0])<1e-9);
-// decay: the same errors 63 days ago weigh 1/8
-const old=B.byCh[0].slice(0,30).map(qi=>mkEv(qi,0,63));
-const mo=ctx.buildModel(B,doc(old),[],[],[],prefs);
-check('errors 63 days old weigh less',mo.R.pc[0]<m.R.pc[0],mo.R.pc[0].toFixed(2)+' < '+m.R.pc[0].toFixed(2));
-// review answers do not move the estimate
-const rv=B.byCh[0].slice(0,30).map(qi=>mkEv(qi,0,1,'r'));
-const mr=ctx.buildModel(B,doc(rv),[],[],[],prefs);
-check('review answers leave the estimate alone',Math.abs(mr.E-6)<0.01,mr.E.toFixed(2));
-check('…but they become mistakes',mr.M.items.length===30,mr.M.items.length);
-// plan: slots sum to about N and include reviews
-const pl=ctx.todayPlan(B,mr);
-check('plan fills the budget',Math.abs(pl.total-pl.N)<=2,pl.total+' of '+pl.N);
-check('reviews at most 40%',pl.blocks.filter(b=>b.mode==='r').reduce((a,b)=>a+b.items.length,0)<=Math.floor(pl.N*0.4)+2);
-check('baseline before M0',pl.blocks.some(b=>b.mode==='d'));
-// after baseline: weak blocks appear, mistakes closed after spaced right answers
-const base=[];B.chapters.forEach((c,ci)=>B.byCh[ci].slice(0,6).forEach((qi,k)=>base.push(mkEv(qi,k===0&&ci<5?0:1,2))));
-const mb=ctx.buildModel(B,doc(base),[],[],[],prefs);
-check('M0 done after 150 answers',mb.miles[0].done,mb.R.raw);
-check('no mock for 7 days after the baseline: a mock is planned',ctx.todayPlan(B,mb).blocks.some(b=>b.exam));
-const recentMock=[{id:'MOCK-1',date:ctx.addDays(ctx.lday(),-1),errors:5,order:1}];
-const mbm=ctx.buildModel(B,doc(base),[],[],recentMock,prefs);
-const pb=ctx.todayPlan(B,mbm);
-check('mock yesterday: weak-spot blocks instead',pb.blocks.filter(b=>b.mode==='w').length===2&&!pb.blocks.some(b=>b.exam),pb.blocks.map(b=>b.mode).join(','));
-check('3 answers barely move the estimate',(()=>{const e=ctx.buildModel(B,doc([mkEv(B.byCh[5][0],0,0),mkEv(B.byCh[6][0],0,0),mkEv(B.byCh[7][0],1,0)]),[],[],[],prefs).E;return [e<7.5,e.toFixed(2)];})()[0],'E after 2 wrong, 1 right (was 9.4)');
-const qi=B.byCh[3][0];
-const closing=[mkEv(qi,0,20),mkEv(qi,1,15),mkEv(qi,1,10),mkEv(qi,1,5)];
-const mc=ctx.buildModel(B,doc(closing),[],[],[],prefs);
-check('3 right on days 5+ apart closes a mistake',mc.M.items[0].closed);
-const notyet=[mkEv(qi,0,3),mkEv(qi,1,2),mkEv(qi,1,2),mkEv(qi,1,1)];
-check('3 right within 2 days does not',!ctx.buildModel(B,doc(notyet),[],[],[],prefs).M.items[0].closed);
-// time: a faster pace gives an earlier exam date
-const t=mb.time;check('never 0 hours before the end',t.H>=1,t.H.toFixed(1));check('what-if dates move the right way',t.whatIf[0].exam>=t.whatIf[1].exam&&t.whatIf[1].exam>=t.whatIf[2].exam,t.whatIf.map(w=>w.exam).join(' '));
-const pBooked=Object.assign({},prefs,{examDate:ctx.addDays(ctx.lday(),10)});
-const mk=ctx.buildModel(B,doc(base),[],[],recentMock,pBooked);
-check('booked date gives on track / behind',mk.time.booked&&typeof mk.time.booked.onTrack==='boolean'&&mk.time.booked.daysLeft===10,JSON.stringify(mk.time.booked&&{need:Math.round(mk.time.booked.need),ahead:mk.time.booked.ahead.toFixed(1)}));
-// trend: E falling over study days gives H_emp
-const days=[];for(let d=6;d>=0;d--){B.chapters.forEach((c,ci)=>B.byCh[ci].slice(d*8,d*8+8).forEach((qi,k)=>days.push([B.q[qi][5],k<Math.max(0,d-2)?0:1,20000,0,'p',now-d*day-3600e3,'s'+d])));}
-const dd=[];for(let d=6;d>=0;d--)dd.push({day:ctx.lday(now-d*day-3600e3),sessions:{['s'+d]:{id:'s'+d,activeMs:3600e3}},events:days.filter(e=>e[6]==='s'+d)});
-const mt=ctx.buildModel(B,dd,[],[],[],prefs);
-check('7 study days with errors falling: trend estimate exists',mt.trend==='improving'&&mt.H_emp!==null,'slope '+(mt.slope&&mt.slope.toFixed(3))+' H_emp '+(mt.H_emp&&mt.H_emp.toFixed(1)));
-check('real pace used after 3 study days',!mt.time.planned,Math.round(mt.time.pace)+' min/day');
-{const old=dd.map(x=>Object.assign({},x,{day:ctx.addDays(x.day,-90),events:x.events.map(e=>e.slice(0,5).concat([e[5]-90*day,e[6]]))}));
- const mo=ctx.buildModel(B,old,[],[],[],prefs);check('study days 3 months old: plan pace, not 0 min',mo.time.planned&&mo.time.pace===(+prefs.budget||25),mo.time.pace+' min/day');}
-// revision suggestions: 2 open mistakes in one subtopic -> suggestion; hidden -> gone; off -> none
-const sub=B.bySub[Object.keys(B.bySub).find(k=>B.bySub[k].length>5&&k.startsWith('11:'))];
-const two=[mkEv(sub[0],0,1),mkEv(sub[1],0,1)];
-let ms=ctx.buildModel(B,doc(two),[],[],[],prefs);let sg=ctx.revisionSuggestions(B,ms).filter(x=>x.kind==='errors');
-check('2 open mistakes in a subtopic suggest revising it',sg.length>=1,sg.map(x=>x.name+': '+x.why).join(' / '));
-const ph=Object.assign({},prefs,{hidden:{[sg[0].key]:'never'}});
-check("don't suggest removes it",!ctx.revisionSuggestions(B,ctx.buildModel(B,doc(two),[],[],[],ph)).some(x=>x.key===sg[0].key));
-check('revision off: no suggestions',ctx.revisionSuggestions(B,ctx.buildModel(B,doc(two),[],[],[],Object.assign({},prefs,{revise:false}))).length===0);
-// SIDA import: a hint, not a backlog
-{const sd=[];const qs=B.byCh[2].filter(i=>B.q[i][6]).slice(0,40);
- const tsS=now-100*day;qs.forEach((qi,k)=>sd.push([B.q[qi][5],k<20?0:1,0,0,'sd',tsS+k,'SIDA-X']));
- const sdoc=[{day:ctx.lday(tsS),sessions:{'SIDA-X':{id:'SIDA-X',activeMs:0}},events:sd}];
- const m0=ctx.buildModel(B,sdoc,[],[],[],prefs);
- check('SIDA mistakes are checks, not open reviews',m0.checks.length===20&&m0.open.length===0,m0.checks.length+' checks, '+m0.open.length+' open');
- check('SIDA answers do not count for the baseline',m0.R.raw===0&&m0.miles[0].progress===0);
- check('first session: no SIDA check block',!ctx.todayPlan(B,m0).blocks.some(b=>b.id==='sida'));
- const fr=[];const q0=qs[0],q1=qs[1];
- fr.push([B.q[q0][5],1,5000,0,'p',now-3*3600e3,'f1']);fr.push([B.q[q1][5],0,5000,0,'p',now-3*3600e3+1,'f1']);
- const fdoc=sdoc.concat([{day:ctx.lday(now-3*3600e3),sessions:{f1:{id:'f1',activeMs:6e5}},events:fr}]);
- const m1=ctx.buildModel(B,fdoc,[],[],[],prefs);const it0=m1.M.byQi[q0],it1=m1.M.byQi[q1];
- check('right once in the coach closes a SIDA mistake',it0.closed&&!it0.check);
- check('wrong again makes it a normal mistake',!it1.closed&&!it1.check&&m1.open.indexOf(it1)>-1);
- // SIDA answers never fade: chapter 2 was half wrong there, so it starts out weaker than the others
- check('SIDA sets the starting point, 100 days later',m0.R.pc[2]>1.2*m0.R.pc[1],m0.R.pc[2].toFixed(3)+' vs '+m0.R.pc[1].toFixed(3));
- check('own answers take over from SIDA',(()=>{const own=B.byCh[2].slice(40,70).map((qi,k)=>[B.q[qi][5],1,5000,0,'p',now-2*3600e3+k,'o1']);const mo=ctx.buildModel(B,sdoc.concat([{day:ctx.lday(now-2*3600e3),sessions:{o1:{id:'o1',activeMs:6e5}},events:own}]),[],[],[],prefs);return mo.R.pc[2]<m0.R.pc[2]/2;})());
- check('every chapter can come up in smart practice',(()=>{const seen=new Set();for(let i=0;i<60;i++)ctx.smartDraw(B,m0,-1,30).forEach(qi=>seen.add(B.q[qi][0]));return seen.size===B.chapters.length;})());
- check('chapter practice brings back SIDA mistakes',ctx.smartDraw(B,m0,2,30).some(qi=>m0.checks.some(it=>it.qi===qi)));
- check('SIDA proves reading: M1 done with no traps worse than plain',(()=>{const sd2=[];B.q.forEach((q,i)=>{if(sd2.length<1800&&B.q[i][6])sd2.push([q[5],i%5?1:0,0,0,'sd',tsS+i,'SIDA-R']);});return ctx.buildModel(B,[{day:ctx.lday(tsS),sessions:{'SIDA-R':{id:'SIDA-R'}},events:sd2}],[],[],[],prefs).miles[1].done;})());
- check('before a mock: baseline first',ctx.mockBefore(B,m0).items[0].kind==='base');
- check('chapter half wrong on SIDA: revise its weak rules first',(()=>{const t=ctx.chapterBefore(B,m0,2);return t&&t.subs.length>0;})());
- check('revised today: no revise-first for 3 days',!ctx.chapterBefore(B,ctx.buildModel(B,sdoc,[],[],[],Object.assign({},prefs,{revised:{'ch:2':ctx.lday()}})),2));
- check('topic sheets count less than mocks',(()=>{const mk=(sid,bad)=>B.byCh[3].filter(i=>B.q[i][6]).slice(0,60).map((qi,k)=>[B.q[qi][5],k<bad?0:1,0,0,'sd',tsS+k,sid]);
-   const base=B.byCh[4].filter(i=>B.q[i][6]).slice(0,200).map((qi,k)=>[B.q[qi][5],k%5?1:0,0,0,'sd',tsS+k,'SIDA-A1']);
-   const r=sid=>ctx.buildModel(B,[{day:ctx.lday(tsS),sessions:{},events:base.concat(mk(sid,30))}],[],[],[],prefs).R.pc[3];return r('SIDA-T-C*1')<r('SIDA-B2');})());
- check('wrong on a topic sheet, right later in a SIDA mock: not a mistake to check',(()=>{const qi=B.byCh[5].filter(i=>B.q[i][6])[0],q=B.q[qi][5];
-   const mm=ctx.buildModel(B,[{day:ctx.lday(tsS),sessions:{},events:[[q,0,0,0,'sd',tsS,'SIDA-T-E*1'],[q,1,0,0,'sd',tsS+864e5,'SIDA-C3']]}],[],[],[],prefs);return !mm.checks.some(it=>it.qi===qi);})());
- // after a baseline of 120 fresh answers, at most 10 checks in the plan
- const bl=[];let k=0;B.chapters.forEach((c,ci)=>B.byCh[ci].filter(i=>B.q[i][6]&&qs.indexOf(i)<0).slice(0,5).forEach(qi=>bl.push([B.q[qi][5],1,20000,0,'p',now-5*3600e3+(k++),'b1'])));
- const bdoc=sdoc.concat([{day:ctx.lday(now-5*3600e3),sessions:{b1:{id:'b1',activeMs:36e5}},events:bl}]);
- const m2=ctx.buildModel(B,bdoc,[],[],[],prefs),pl=ctx.todayPlan(B,m2),sb=pl.blocks.find(b=>b.id==='sida');
- check('after the baseline: SIDA checks come 10 a session',m2.R.raw>=120&&sb&&sb.items.length>0&&sb.items.length<=10,sb?sb.items.length+' in plan of '+pl.N:'none');}
-// release 3: a mock where English was opened ("aided") is practice: not in the last 3, not in M4 / M5, still a mock for the gap
-{const d=k=>ctx.addDays(ctx.lday(),-k);
- const five=[1,2,3,4,5].map(i=>({id:'MOCK-'+i,date:d(12-2*i),errors:1,order:i,secs:900}));
- const aided={id:'MOCK-6',date:d(1),errors:8,order:6,secs:900,aided:true};
- const plain=Object.assign({},aided,{aided:undefined});delete plain.aided;
- check('scoredTests leaves out aided mocks',ctx.scoredTests(five.concat([aided])).length===5&&ctx.scoredTests(five.concat([plain])).length===6);
- const base2=[];B.chapters.forEach((c,ci)=>B.byCh[ci].slice(0,6).forEach(qi=>base2.push(mkEv(qi,1,2))));
- const ma=ctx.buildModel(B,doc(base2),[],[],five.concat([aided]),prefs),mp=ctx.buildModel(B,doc(base2),[],[],five.concat([plain]),prefs);
- check('an aided 8-error mock does not undo M4 Mock form',ma.miles[4].done,ma.miles[4].detail);
- check('the same mock without English does',!mp.miles[4].done,mp.miles[4].detail);
- check('M5 reads the last 3 scored mocks only',ma.miles[5].detail===ctx.buildModel(B,doc(base2),[],[],five,prefs).miles[5].detail,ma.miles[5].detail);
- check('an aided mock yesterday still counts as a mock for the gap (no mock planned)',!ctx.todayPlan(B,ma).blocks.some(b=>b.exam));
- // the road to the exam (shell) is drawn from m.miles: six stops, the labels and the current fill come from it
- const scr=js.slice(js.indexOf('const MILE_SHORT'),js.indexOf('/* what a milestone takes'));
- const cm=js.slice(js.indexOf('const currentMile='),js.indexOf(';',js.indexOf('const currentMile='))+1);
- const el=(tag,props,...kids)=>({tag,props:props||{},kids});
- const R={};new Function('R','h','Icon','ICON','React','B',pre+js.slice(start,end)+scr+';Object.assign(R,{ExamRoad,mileChecks,MILE_SHORT});')(R,el,{},{check:'c',dot:'d'},{Fragment:'f'},B);
- const walk=(n,out)=>{if(!n||typeof n!=='object')return out;if(Array.isArray(n)){n.forEach(x=>walk(x,out));return out;}if(n.tag)out.push(n);(n.kids||[]).forEach(k=>walk(k,out));return out;};
- const mm=ctx.buildModel(B,doc(base),[],[],[],prefs),road=walk(R.ExamRoad({m:mm,onOpen:()=>{}}),[]);
- const btns=road.filter(n=>n.tag==='button.erbtn'),stops=road.filter(n=>n.tag==='li');
- check('the road has one stop per milestone in m.miles',btns.length===mm.miles.length&&mm.miles.every((x,i)=>btns[i].props['aria-label'].indexOf(x.id+' '+x.name)===0),btns.map(b=>b.props.title).join(' | '));
- const ci=mm.miles.findIndex(x=>!x.done),fills=road.filter(n=>n.tag==='span.erseg').map(n=>n.kids[0].props.style.width);
- check('stops before the current one are full, the current one shows its progress',fills.slice(0,ci).every(w=>w==='100%')&&fills[ci]===Math.round(100*mm.miles[ci].progress)+'%'&&stops[ci].props['aria-current']==='step',fills.join(' '));
- const mm2=Object.assign({},mm,{miles:mm.miles.map((x,i)=>i<3?Object.assign({},x,{done:true,progress:1}):x)});
- const cur2=walk(R.ExamRoad({m:mm2,onOpen:()=>{}}),[]).filter(n=>n.tag==='li').findIndex(n=>n.props['aria-current']==='step');
- check('change m.miles and the road follows',cur2===mm2.miles.findIndex(x=>!x.done)&&cur2!==ci,'current stop '+cur2);
- check('every milestone has its conditions with your numbers',mm.miles.every(x=>R.mileChecks(B,mm,x.id).length>0&&R.MILE_SHORT[x.id]));
- check('the M4 conditions read scored mocks only',R.mileChecks(B,ma,'M4')[0].v==='5 of 5'&&R.mileChecks(B,ma,'M4')[2].ok);}
+let fails=0,count=0;const check=(name,ok,info)=>{count++;console.log((ok?'ok   ':'FAIL ')+name+(info!==undefined?'  ('+info+')':''));if(!ok)fails++;};
+const safe=(name,f)=>{try{f();}catch(e){check(name+' (threw)',false,e.stack.split('\n').slice(0,2).join(' | '));}};
+
+const now=Date.now(),day=864e5,T0=Date.parse(ctx.lday(now)+'T00:00:00');
+const tToday=(k=0)=>now-Math.min(60000,(now-T0)/2)+k;           // a moment earlier today, even just after midnight
+const today=ctx.lday(now),dAgo=k=>ctx.addDays(today,-k);
+const qid=qi=>B.q[qi][5],sk=qi=>B.q[qi][0]+':'+B.q[qi][4];
+const ev=(qi,ok,ts,mode,sid)=>[qid(qi),ok,20000,0,mode||'p',ts,sid||'s1'];
+const own=(qi,ok,ago)=>ev(qi,ok,ago===0?tToday():now-ago*day,'p','s1');
+const sida=(qi,ok,ago,sid)=>ev(qi,ok,now-ago*day,'sd',sid||'SIDA-T-B1');
+// events -> one log document per day (sessions with their minutes), oldest first
+const docs=(events,extraSes)=>{const by={};events.forEach(e=>{const d=ctx.lday(e[5]);const x=by[d]||(by[d]={day:d,sessions:{},events:[]});x.events.push(e);
+    if(!x.sessions[e[6]])x.sessions[e[6]]={id:e[6],activeMs:e[4]==='sd'?0:60000,estimated:e[4]==='sd'||undefined};});
+  (extraSes||[]).forEach(s=>{const d=s.day||today;const x=by[d]||(by[d]={day:d,sessions:{},events:[]});x.sessions[s.id]=s;});
+  return Object.values(by).sort((a,b)=>a.day.localeCompare(b.day));};
+const prefs={budget:45,buffer:21,hidden:{},revised:{},tags:{}};
+const model=(events,tests,extraSes,cards)=>ctx.buildModel(B,docs(events,extraSes),[],cards||[],tests||[],prefs);
+const mock=(i,date,errors,x)=>Object.assign({id:'MOCK-'+i,date,errors,order:i,secs:900,fresh:true,timed:true,missed:[],missedSubs:[]},x||{});
+// checked questions handed out once each, so the synthetic cases never share a question
+const CK=B.checked.filter(i=>!B.q[i][3]);let cur=0;const fresh=n=>{const a=CK.slice(cur,cur+n);cur+=n;return a;};
+const near=(a,b,eps)=>Math.abs(a-b)<=eps;
+
+/* ---- the bank: ministry quota and mock draw ---- */
+safe('quota',()=>{const sum=B.quota.reduce((a,b)=>a+b,0);
+  check('quota follows the ministry table (30, doubles on 5 chapters)',sum===30&&ctx.DOUBLE.every(c=>B.quota[c]===2),ctx.DOUBLE.map(c=>B.chapters[c].name).join(', '));
+  let ok=true;for(let r=0;r<200;r++){const d=ctx.examDraw(B),c=B.chapters.map(()=>0);d.forEach(i=>c[B.q[i][0]]++);if(d.length!==30||new Set(d).size!==30||c.some((n,i)=>n!==B.quota[i]))ok=false;}
+  check('200 mocks: 30 different questions, exactly the ministry count per chapter',ok);});
+safe('examDraw unseen',()=>{
+  // chapter 0: everything answered today except 3 never-seen and 2 seen 20 days ago; the draw takes its one question from those 5
+  const ch0=B.checked.filter(i=>B.q[i][0]===0),plain=ch0.filter(i=>!B.q[i][3]),keep=plain.slice(0,3),old=plain.slice(3,5);
+  const e=[];ch0.forEach(i=>{if(keep.indexOf(i)>-1)return;e.push(old.indexOf(i)>-1?own(i,1,20):own(i,1,0));});
+  const m=model(e);let ok=true,bad=0;
+  for(let r=0;r<100;r++){const d=ctx.examDraw(B,m),p=d.filter(i=>B.q[i][0]===0);if(d.length!==30||p.length!==1)ok=false;else if(keep.concat(old).indexOf(p[0])<0)bad++;}
+  check('a mock prefers questions not seen in the last 14 days',ok&&bad===0,bad+' of 100 draws took a question seen lately');
+  const all=model(ch0.map(i=>own(i,1,0)));let cnt=0;for(let r=0;r<20;r++)cnt+=ctx.examDraw(B,all).filter(i=>B.q[i][0]===0).length;
+  check('…and still fills the quota when every question was seen lately',cnt===20,cnt+' of 20');});
+
+/* ---- question risk ---- */
+safe('risk',()=>{
+  const [qa,qb,qc,qd]=fresh(4);
+  const m0=model([]),th=m0.theta;
+  check('no mocks: theta is the September prior (0.21)',near(th,0.21,1e-9),th.toFixed(4));
+  const r0=ctx.questionRisk(B,m0,qa);
+  check('unseen question: risk = theta',near(r0.p,th,1e-9)&&/^New/.test(r0.why),r0.p.toFixed(3)+' · '+r0.why);
+  const m1=model([sida(qa,0,100),own(qb,1,0),own(qc,0,0),sida(qd,0,100),own(qd,1,0)]);
+  const ra=ctx.questionRisk(B,m1,qa),rb=ctx.questionRisk(B,m1,qb),rc=ctx.questionRisk(B,m1,qc),rd=ctx.questionRisk(B,m1,qd);
+  check('one SIDA miss: about 0.40',ra.p>0.38&&ra.p<0.44&&/^Missed on SIDA in [A-Z][a-z]{2}$/.test(ra.why),ra.p.toFixed(3)+' · '+ra.why);
+  check('one own right today: 0.07-0.10',rb.p>=0.06&&rb.p<=0.10&&rb.why==='Right 1× here',rb.p.toFixed(3)+' · '+rb.why);
+  check('wrong here raises it above theta',rc.p>th+0.15&&rc.why==='Wrong 1× here',rc.p.toFixed(3)+' · '+rc.why);
+  check('SIDA miss then right here: in between, both reasons',rd.p<ra.p&&rd.p>rb.p&&/Missed on SIDA/.test(rd.why)&&/right 1× here/.test(rd.why),rd.p.toFixed(3)+' · '+rd.why);
+  const m2=model([sida(qa,0,100),sida(qa,0,90,'SIDA-T-C1')]);const r2=ctx.questionRisk(B,m2,qa);
+  check('missed twice on SIDA: the why says so',/\(2 times\)/.test(r2.why),r2.why);
+  const m3=model([own(qc,0,63)]);
+  check('an own error 63 days old weighs 1/8',near(ctx.questionRisk(B,m3,qc).p,1/(1+Math.exp(-(Math.log(th/(1-th))+1.2/8))),1e-6));});
+
+/* ---- school sheets (SIDA-S-*) are dropped while SCHOOL_OK is false ---- */
+safe('school',()=>{
+  const qs=fresh(6),c=B.q[qs[0]][0];
+  const m=model(qs.map((qi,k)=>sida(qi,0,100,'SIDA-S-'+(k+1))));
+  check('SCHOOL_OK is false',ctx.SCHOOL_OK===false);
+  check('school events are not in ev',m.ev.length===0&&m.evAll.length===6,m.ev.length+' of '+m.evAll.length);
+  check('school events are not in the rule rates',Object.values(m.R.sub).every(x=>!x.sn)&&m.R.sidaN.every(n=>n===0));
+  check('school events make no mistakes and no checks',m.M.items.length===0&&m.checks.length===0);
+  check('…and leave the risk at theta',near(ctx.questionRisk(B,m,qs[0]).p,m.theta,1e-9));
+  const R=ctx.chapterRates(B,qs.map((qi,k)=>sida(qi,0,100,'SIDA-S-'+k)),now,0.21);
+  check('chapterRates drops them by itself too',R.sidaN[c]===0);});
+
+/* ---- readiness: beta-binomial on app mocks ---- */
+safe('readiness',()=>{
+  const r0=ctx.readiness([],now);
+  check('no mocks: the prior, E 6.3',near(r0.E,6.3,1e-9)&&r0.prior&&r0.k===0,r0.E.toFixed(2)+' ('+r0.Elo.toFixed(1)+'-'+r0.Ehi.toFixed(1)+')');
+  const five=[1,2,3,4,5].map(i=>mock(i,today,2)),four=five.slice(0,4);
+  const r4=ctx.readiness(four,now),r5=ctx.readiness(five,now);
+  check('4 app mocks: the prior still pulls up',r4.prior&&r4.E>2.05,r4.E.toFixed(2));
+  check('5th app mock: prior weight gone (E = the mocks)',!r5.prior&&near(r5.E,2,1e-9),r5.E.toFixed(3));
+  check('prior fades 0.6 mock per app mock',near(ctx.readiness([mock(1,today,0)],now).a,18.9*2.4/3,1e-9));
+  const extra=[mock(9,today,20,{aided:true}),{id:'SIDA-C3',date:today,errors:20,order:9},{id:'EXAM-3',date:today,errors:20},{id:'CH-1',date:today,errors:20}];
+  const rx=ctx.readiness(four.concat(extra),now);
+  check('aided mocks and non-MOCK tests are ignored',rx.k===4&&near(rx.E,r4.E,1e-9),rx.k+' counted, E '+rx.E.toFixed(2));
+  const old=ctx.readiness([1,2,3,4,5].map(i=>mock(i,dAgo(14),2)).concat([mock(6,today,8)]),now);
+  check('a mock 14 days old weighs about half (age counted from its noon)',near(old.E,30*(5*0.5*2+8)/(5*0.5*30+30),0.1),old.E.toFixed(2));
+  let inRange=true,prev=2,dec=true;const rows=[];
+  for(let e=0;e<=12;e++){const r=ctx.readiness([1,2,3,4,5,6].map(i=>mock(i,dAgo(i),e)),now);
+    if(!(r.Elo<=r.E&&r.E<=r.Ehi&&r.pLo<=r.p+1e-4&&r.p<=r.pHi+1e-4))inRange=false;if(r.p>prev+1e-12)dec=false;prev=r.p;rows.push(r.E.toFixed(1)+':'+r.p.toFixed(2));}
+  check('80% range contains E (errors and pass chance)',inRange&&r0.Elo<=r0.E&&r0.E<=r0.Ehi);
+  check('pass chance falls as E rises',dec,rows.filter((_,i)=>i%3===0).join(' '));
+  check('no mocks: pass chance about 11%',r0.p>0.05&&r0.p<0.2,r0.p.toFixed(3));});
+
+/* ---- chapter levels: own answers only, from 40 ---- */
+safe('chapter level',()=>{
+  const c=3,q39=B.byCh[c].slice(0,39),q40=B.byCh[c].slice(0,40);
+  const m39=model(q39.map(qi=>own(qi,0,1))),m40=model(q40.map(qi=>own(qi,0,1)));
+  check('39 own answers (all wrong): chapter level = theta',m39.R.pc[c]===m39.theta&&m39.R.rawC[c]===39,m39.R.pc[c].toFixed(3));
+  check('40 own answers: own level, shrunk to theta',m40.R.pc[c]>m40.theta&&near(m40.R.pc[c],(39.4+40*0.21)/(79.4+0.6),0.03),m40.R.pc[c].toFixed(3));
+  const rk=ctx.questionRisk(B,m40,B.byCh[c][60]),rk39=ctx.questionRisk(B,m39,B.byCh[c][60]);
+  check('the chapter term enters the risk only from 40',near(rk39.p,m39.theta,1e-9)&&near(rk.p,m40.R.pc[c],1e-9),rk39.p.toFixed(3)+' -> '+rk.p.toFixed(3));
+  const ms=model(B.byCh[2].slice(0,100).map(qi=>sida(qi,0,100)));
+  check('SIDA answers never set a chapter level',ms.R.pc[2]===ms.theta&&ms.R.rawC[2]===0);
+  const mr=model(q40.map(qi=>ev(qi,0,now-day,'r','rv')));
+  check('review answers (r) leave the rates alone',mr.R.rawC[c]===0&&mr.M.items.length===40);});
+
+/* ---- closing old mistakes ---- */
+safe('closing',()=>{
+  const it=(m,qi)=>m.M.byQi[qi];
+  const [a]=fresh(1);
+  check('SIDA miss alone: a check',it(model([sida(a,0,100)]),a).check);
+  const ca=it(model([sida(a,0,100),own(a,1,0)]),a);
+  check('one right here closes an old SIDA miss',ca.closed&&!ca.check);
+  const cw=it(model([sida(a,0,100),own(a,0,0)]),a);
+  check('wrong here instead: a normal open mistake',!cw.closed&&!cw.check&&cw.today);
+  const [b]=fresh(1),aw=[sida(b,0,120),sida(b,0,100,'SIDA-C3')];
+  const b0=it(model(aw),b);
+  check('wrong every time on SIDA: always-wrong, mock origin',b0.always&&b0.origin==='mock'&&b0.check);
+  check('always-wrong: one right is not enough',it(model(aw.concat([own(b,1,0)])),b).check);
+  check('always-wrong: two right the same day are not enough',it(model(aw.concat([own(b,1,0),ev(b,1,tToday(1),'p','s1')])),b).check);
+  check('always-wrong: two right on different days close it',it(model(aw.concat([own(b,1,3),own(b,1,0)])),b).closed);
+  // 4 different questions right in a row on the rule close single misses there
+  const key=Object.keys(B.bySub).find(k=>B.bySub[k].filter(i=>B.q[i][6]&&CK.indexOf(i)>=cur).length>=8);
+  const pool=B.bySub[key].filter(i=>B.q[i][6]&&CK.indexOf(i)>=cur).slice(0,7);pool.forEach(i=>{CK.splice(CK.indexOf(i),1);});
+  const [x,o1,o2,o3,o4,o5]=pool;
+  const run=(oks)=>it(model([sida(x,0,100)].concat([o1,o2,o3,o4,o5].slice(0,oks.length).map((q,k)=>own(q,oks[k],5-k)))),x);
+  check('4 different right in a row on the rule close a single miss',run([1,1,1,1]).closed,key);
+  check('3 right are not enough',run([1,1,1]).check);
+  check('a wrong among the last 4: not closed',run([1,1,0,1]).check);
+  check('wrong first, then 4 right: closed',run([0,1,1,1,1]).closed);
+  const runA=it(model(aw.concat([own(o1,1,4),own(o2,1,3),own(o3,1,2),own(o4,1,1)])),b);
+  check('…but not an always-wrong one',runA.check);
+  const [c,d,e]=fresh(3);
+  const lc=it(model([sida(c,0,100),sida(c,1,90,'SIDA-C7')]),c);
+  check('a later right on SIDA closes it',lc&&lc.closed&&!lc.check);
+  check('a right on SIDA before the miss does not',it(model([sida(c,1,110,'SIDA-C7'),sida(c,0,100)]),c).check);
+  check('a single miss on a group-A topic sheet is closed',it(model([sida(d,0,200,'SIDA-T-A*3')]),d).closed);
+  check('…two misses there are not',it(model([sida(e,0,200,'SIDA-T-A*3'),sida(e,0,190,'SIDA-T-A*4')]),e).check);});
+
+/* ---- order of the old SIDA mistakes ---- */
+safe('sidaQueue',()=>{
+  const [aw,mk,t1,t2,t3]=fresh(5);
+  const m=model([sida(t1,0,200,'SIDA-T-B1'),sida(t2,0,60,'SIDA-T-K2'),sida(t3,0,130,'SIDA-T-F1'),sida(mk,0,100,'SIDA-C9'),sida(aw,0,210,'SIDA-T-C1'),sida(aw,0,205,'SIDA-T-D1')]);
+  const q=ctx.sidaQueue(B,m).map(it=>it.qi);
+  check('always-wrong, then mock origin, then topic sheets latest first',JSON.stringify(q)===JSON.stringify([aw,mk,t2,t3,t1]),q.map(i=>[aw,mk,t1,t2,t3].indexOf(i)).join(','));});
+
+/* ---- today's plan ---- */
+const flatQ=pl=>pl.blocks.reduce((a,b)=>a.concat(b.items.filter(x=>x.qi!==undefined).map(x=>x.qi)),[]);
+safe('todayPlan',()=>{
+  const p0=ctx.todayPlan(B,model([]));
+  check('first day: the mock first, then at least 15 new questions',p0.blocks[0].id==='mock'&&p0.blocks[0].exam&&p0.blocks[1].id==='fresh'&&p0.blocks[1].items.length>=15,p0.blocks.map(b=>b.id+':'+(b.exam?30:b.items.length)).join(' '));
+  check('first day: 30 practice questions',p0.blocks[1].items.length===30,p0.blocks[1].items.length);
+  // rich day: 2 errors today, 15 mistakes due, 20 old SIDA misses
+  const errs=fresh(1).concat(CK.slice(cur).filter(i=>B.q[i][0]!==B.q[CK[cur-1]][0]).slice(0,1));CK.splice(CK.indexOf(errs[1]),1);const due=fresh(15),old=fresh(20);
+  const e=errs.map(qi=>own(qi,0,0)).concat(due.map(qi=>own(qi,0,3)),old.map(qi=>sida(qi,0,100)));
+  const m=model(e),pl=ctx.todayPlan(B,m),ids=pl.blocks.map(b=>b.id),blk=id=>pl.blocks.find(b=>b.id===id)||{items:[]};
+  check('order: mock, today\'s errors, due again, old SIDA, new',JSON.stringify(ids)==='["mock","errs","rev","sida","fresh"]',ids.join(','));
+  const es=blk('errs').items;
+  check('today\'s errors: 3 other questions on each rule',es.length===6&&errs.every(qi=>es.filter(x=>sk(x.qi)===sk(qi)).length===3)&&es.every(x=>errs.indexOf(x.qi)<0),es.length);
+  check('due re-asks: at most 10',blk('rev').items.length===10&&blk('rev').items.every(x=>due.indexOf(x.qi)>-1),blk('rev').items.length);
+  check('old SIDA misses: 10',blk('sida').items.length===10&&blk('sida').items.every(x=>old.indexOf(x.qi)>-1),blk('sida').items.length);
+  const fr=blk('fresh').items,per={};fr.forEach(x=>{per[sk(x.qi)]=(per[sk(x.qi)]||0)+1;});
+  check('new questions: at least 15, none answered here before (old SIDA misses may join), at most 4 per rule',fr.length>=15&&Math.max(...Object.values(per))<=4&&fr.every(x=>!(m.byQ[qid(x.qi)]||[]).some(e=>e[4]!=='sd')),fr.length+' new, max '+Math.max(...Object.values(per))+' per rule');
+  const all=flatQ(pl);
+  check('no question twice across the blocks',new Set(all.map(qid)).size===all.length,all.length+' questions');
+  check('today\'s wrong questions are not asked again today',errs.every(qi=>all.indexOf(qi)<0));
+  const pm=ctx.todayPlan(B,model(e,[mock(1,today,4)]));
+  check('an app mock today: no mock block',!pm.blocks.some(b=>b.exam)&&pm.blocks[0].id==='errs',pm.blocks.map(b=>b.id).join(','));
+  check('an aided mock today counts too',!ctx.todayPlan(B,model(e,[mock(1,today,4,{aided:true})])).blocks.some(b=>b.exam));
+  check('a mock yesterday: mock again today',ctx.todayPlan(B,model(e,[mock(1,dAgo(1),4)])).blocks[0].id==='mock');
+  const few=ctx.todayPlan(B,model(old.slice(0,3).map(qi=>sida(qi,0,100))));
+  check('few re-asks: new questions fill up to 30',few.blocks.find(b=>b.id==='fresh').items.length===27,few.blocks.map(b=>b.id+':'+(b.exam?30:b.items.length)).join(' '));});
+
+/* ---- extra blocks after the daily budget ---- */
+safe('extraBlocks',()=>{
+  const er=CK.slice(cur).find(i=>B.bySub[sk(i)].filter(j=>B.q[j][6]).length>=20);CK.splice(CK.indexOf(er),1);const old=fresh(25);   // a rule with room for siblings and more
+  const rule=Object.keys(B.bySub).find(k=>B.bySub[k].filter(i=>B.q[i][6]).length>=12&&k.split(':')[0]!==String(B.q[er][0]));
+  const e=[own(er,0,0)].concat(old.map(qi=>sida(qi,0,100)));
+  const tests=[mock(1,dAgo(3),4,{missedSubs:[rule]}),mock(2,dAgo(2),3,{missedSubs:[rule]}),mock(3,today,3)];
+  const ses=(endAgoMin,mins)=>[{id:'mx',mode:'x',start:now-endAgoMin*60000-20*60000,end:now-endAgoMin*60000,activeMs:mins*60000}];
+  const run=(t,s)=>{const m=model(e,t,s);return ctx.extraBlocks(B,m,ctx.todayPlan(B,m));};
+  const x1=run(tests,ses(120,60));
+  check('order: today\'s rules, old SIDA, revise mock rules, second mock',JSON.stringify(x1.map(x=>x.id))==='["rules","sida2","revmock","mock2"]',x1.map(x=>x.id).join(','));
+  const m2=x1.find(x=>x.id==='mock2');check('second mock an hour after the first: no wait',m2&&m2.wait===0);
+  const rv=x1.find(x=>x.id==='revmock');check('revmock revises the rule missed in 2 of the last 5 mocks',rv&&rv.revise.ch===+rule.split(':')[0]&&rv.revise.subs[0]===+rule.split(':')[1],rule);
+  const rl=x1.find(x=>x.id==='rules');check('rules block: other questions on today\'s error rule, not the missed one again',rl&&rl.spec.blocks[0].items.every(x=>sk(x.qi)===sk(er)&&x.qi!==er));
+  const w=run(tests,ses(20,60)).find(x=>x.id==='mock2');
+  check('first mock 20 min ago: the second waits 40 min',w&&(w.wait===40||w.wait===41),w&&w.wait);
+  check('less than 30 min left before 150: no second mock',!run(tests,ses(120,125)).some(x=>x.id==='mock2'));
+  check('30 min left exactly: second mock offered',run(tests,ses(120,119)).some(x=>x.id==='mock2'));
+  check('150 min done: nothing more',run(tests,ses(120,150)).length===0);
+  check('two mocks today: no third',!run(tests.concat([mock(4,today,2)]),ses(120,60)).some(x=>x.id==='mock2'));
+  check('no mock today: no second mock',!run(tests.slice(0,2),ses(120,60)).some(x=>x.id==='mock2'));
+  // a small rule (5 checked questions): after the 3 siblings in the plan, the extra block must not bring back today's questions
+  const small=Object.keys(B.bySub).find(k=>{const a=B.bySub[k].filter(i=>B.q[i][6]&&!B.q[i][3]);return a.length===B.bySub[k].length&&a.length>=5&&a.length<=6&&a.every(i=>CK.indexOf(i)>=cur);});
+  if(small){const qs=B.bySub[small],ms=model([own(qs[0],0,0),own(qs[1],1,0)],[mock(3,today,3)],ses(120,60));
+    const xb=ctx.extraBlocks(B,ms,ctx.todayPlan(B,ms)).find(x=>x.id==='rules'),got=xb?xb.spec.blocks[0].items.map(x=>x.qi):[];
+    check('extra blocks never repeat a question answered today',got.indexOf(qs[0])<0&&got.indexOf(qs[1])<0,small+': '+got.length+' drawn, '+got.filter(q=>q===qs[0]||q===qs[1]).length+' answered today');}});
+
+/* ---- booking checks on the last 10 app mocks ---- */
+safe('booking',()=>{
+  const bc=(errs,opt)=>{opt=opt||{};const span=opt.span===undefined?6:opt.span;
+    const ts=errs.map((e,i)=>mock(i+1,dAgo(span-Math.round(i*span/(errs.length-1))),e,{missedSubs:(opt.subs&&opt.subs[i])||[]}));
+    const c=ctx.bookingChecks({ready:ctx.readiness(ts,now),today});return{ok:c.every(x=>x.ok),c:c.map(x=>x.ok?1:0).join('')};};
+  let r=bc([2,2,2,2,2,2,2,2,4,5]);check('10 mocks over 7 days, 8 at <=3, one at 4, one at 5, mean 2.5: book',r.ok,r.c);
+  r=bc([1,1,1,1,1,1,1,1,4,6]);check('one above 5: not yet',!r.ok&&r.c==='1101',r.c);
+  r=bc([1,1,1,1,1,1,1,1,5,5]);check('two above 4: not yet',!r.ok&&r.c==='1101',r.c);
+  r=bc([1,1,1,1,1,1,1,1,4,5],{span:5});check('over 6 days only: not yet',!r.ok&&r.c==='0111',r.c);
+  r=bc([1,1,1,1,1,1,1,4,4,4]);check('7 at <=3: not yet',!r.ok&&r.c==='1011',r.c);
+  r=bc([1,1,1,1,1,1,1,1,1]);check('9 mocks: not yet',!r.ok,r.c);
+  const s=[];s[6]=['3:0'];s[8]=['3:0'];r=bc([1,1,1,1,1,1,1,1,4,5],{subs:s});check('a rule missed twice in the last 5: not yet',!r.ok&&r.c==='1110',r.c);
+  const s2=[];s2[2]=['3:0'];s2[8]=['3:0'];r=bc([1,1,1,1,1,1,1,1,4,5],{subs:s2});check('…missed twice but once before the last 5: fine',r.ok,r.c);});
+
+/* ---- milestones ---- */
+safe('milestones',()=>{
+  const m0=model([]);
+  check('six milestones M0..M5',m0.miles.map(x=>x.id).join('')==='M0M1M2M3M4M5');
+  check('M0 not done before a mock',!m0.miles[0].done);
+  check('M0 done after one app mock',model([],[mock(1,today,6)]).miles[0].done);
+  check('an aided mock is not M0',!model([],[mock(1,today,6,{aided:true})]).miles[0].done);
+  const zero=[1,2,3,4,5].map(i=>mock(i,dAgo(i),0));
+  const per=n=>{const e=[];B.chapters.forEach((_,c)=>B.byCh[c].slice(0,n).forEach(qi=>e.push(own(qi,1,1))));return e;};
+  const m39=model(per(39),zero),m40=model(per(40),zero);
+  check('M2 needs 40 own answers in every chapter',!m39.miles[2].done&&m40.miles[2].done,m39.miles[2].detail+' -> '+m40.miles[2].detail);
+  check('time left never below 1 hour; what-if dates move the right way',m0.time.H>=1&&m0.time.whatIf[0].exam>=m0.time.whatIf[1].exam&&m0.time.whatIf[1].exam>=m0.time.whatIf[2].exam,m0.time.H.toFixed(1)+' h · '+m0.time.whatIf.map(w=>w.exam).join(' '));});
+
+/* ---- speed on the real log (only on this PC) ---- */
+safe('performance',()=>{
+  const live='C:/Users/PayezhiChegattilAbhi/AppData/Local/Temp/claude/s/826878056212/scratchpad/sida/now.json';
+  if(!fs.existsSync(live)){console.log('skip performance: no live copy');return;}
+  const d=JSON.parse(fs.readFileSync(live,'utf8'));
+  const t0=Date.now(),m=ctx.buildModel(B,Object.values(d.log),[],Object.values(d.cards),Object.values(d.tests),Object.values(d.prefs)[0]||{}),ms=Date.now()-t0;
+  check('buildModel on the live log under 300 ms',ms<300,ms+' ms for '+m.evAll.length+' events');
+  const t1=Date.now(),pl=ctx.todayPlan(B,m);ctx.extraBlocks(B,m,pl);
+  check('todayPlan + extraBlocks on the live log under 300 ms',Date.now()-t1<300,(Date.now()-t1)+' ms');});
+
+console.log(count+' checks, '+fails+' failed');
 process.exit(fails?1:0);

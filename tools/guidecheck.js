@@ -2,7 +2,7 @@
 // node tools/guidecheck.js patente-web.html bank/quiz.json bank/notes.json
 const fs=require('fs'),[,,path,bankPath,notesPath]=process.argv;
 const html=fs.readFileSync(path,'utf8');
-const js=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
+const js=require('./pagejs')(process.argv[2]);
 // the same model slice as modeltest.js, plus the notes helpers
 const start=js.indexOf('/* ============ Coach:'),end=js.indexOf('/* ============ Coach screens');
 const pre=js.slice(js.indexOf('function shuffle'),js.indexOf('function matchFilter'))+js.slice(js.indexOf('const MONTHS'),js.indexOf('function fmtDay'))+

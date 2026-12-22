@@ -161,3 +161,11 @@ Open decisions: go for step 0; go for step 1; word help only after the answer pl
 - Shown as "Why:" at the top of the verdict after a wrong answer (a "Why?" button after a right one) and under each wrong statement in the debrief.
 - "This reason looks wrong" saves `prefs.whyFlag[qid]=day`; review those flags and fix `bank/why.json`. Reasons are unverified by a person: some are thin or generic.
 - 2026-12-20: reasons for the 458 questions answered wrong so far were checked against the pictures (opened) and rules; 91 rewritten (change lists in scratch `why/chk/changes*.txt`).
+
+## Release 2: model, daily walk, clock (22 Dec 2026)
+- The page is split: `patente-web.html` (shell), `css/app.css`, `js/app.js` (helpers, storage, App, clock), `js/model.js` (the model), `js/coach.js` (screens), `js/deck.js`. `server.py` serves `/js/*.js` and `/css/*.css` with ETag revalidation. `tools/pagejs.js` joins the scripts for the node tests.
+- Model per `docs/EVALUATION-MODEL.md`: `readiness` (beta-binomial on app `MOCK-*` mocks, September prior fading out by the 5th), `questionRisk`, own-answer chapter rates (40 answers), `subValue`, `sidaQueue`, new closing rules, `bookingChecks`, milestones M0 first mock / M1 wording / M2 40 answers / M5 booking rule.
+- Today is a walk: cold mock (can be skipped for the day), review of today's errors (3 siblings per error), practice 30 (10 re-asks, 10 old SIDA, 15+ new), then 15-minute extras one at a time; break note every 45 min; stop at 2 h 30. Default budget 45 (a saved budget in Settings wins).
+- Each round's questions carry the model's risk; it is logged with the answer (event index 7) and the reason shows after answering (not in mocks).
+- Clock: `useClock` in `js/app.js` saves `clk-` sessions (no answers) every 5 min and when the page hides; Today shows a clock chip.
+- `tools/fitcheck.py <db.json>`: the fit gate (needs 500 own answers; 230 now). `tools/school_overlap.py`: school sheets are made from mock errors (selection, not an import error), so they stay out (`SCHOOL_OK=false`); their import date 2026-06-01 is a placeholder.
