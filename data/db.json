@@ -73606,6 +73606,42 @@
      "mode": "clk",
      "title": "Time in the app · stats",
      "n": 0
+    },
+    "clk-mxyi1plp1ljd": {
+     "id": "clk-mxyi1plp1ljd",
+     "start": 1797931576334,
+     "end": 1797931588105,
+     "activeMs": 11771,
+     "mode": "clk",
+     "title": "Time in the app · stats",
+     "n": 0
+    },
+    "clk-mxyitd7xd4a6": {
+     "id": "clk-mxyitd7xd4a6",
+     "start": 1797932720767,
+     "end": 1797932729163,
+     "activeMs": 8396,
+     "mode": "clk",
+     "title": "Time in the app · stats",
+     "n": 0
+    },
+    "clk-mxyiumcoephq": {
+     "id": "clk-mxyiumcoephq",
+     "start": 1797932880419,
+     "end": 1797932895246,
+     "activeMs": 14827,
+     "mode": "clk",
+     "title": "Time in the app · stats",
+     "n": 0
+    },
+    "clk-mxyixabdb8g6": {
+     "id": "clk-mxyixabdb8g6",
+     "start": 1797932939457,
+     "end": 1797933059462,
+     "activeMs": 120005,
+     "mode": "clk",
+     "title": "Time in the app · stats",
+     "n": 0
     }
    },
    "events": [
@@ -74012,9 +74048,9 @@
      "d": "2026-12-21"
     }
    },
-   "examDate": "2027-01-22"
+   "examDate": "2027-01-23"
   }
  },
- "version": 547,
- "logVersion": 315
+ "version": 548,
+ "logVersion": 319
 }
