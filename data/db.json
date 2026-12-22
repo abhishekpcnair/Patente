@@ -73642,6 +73642,15 @@
      "mode": "clk",
      "title": "Time in the app · stats",
      "n": 0
+    },
+    "clk-mxylmxr9ekhu": {
+     "id": "clk-mxylmxr9ekhu",
+     "start": 1797937509816,
+     "end": 1797937614412,
+     "activeMs": 104596,
+     "mode": "clk",
+     "title": "Time in the app · stats",
+     "n": 0
     }
    },
    "events": [
@@ -74052,5 +74061,5 @@
   }
  },
  "version": 548,
- "logVersion": 319
+ "logVersion": 320
 }
