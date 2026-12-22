@@ -73696,6 +73696,15 @@
      "mode": "clk",
      "title": "Time in the app · today",
      "n": 0
+    },
+    "clk-mxz1celwck1t": {
+     "id": "clk-mxz1celwck1t",
+     "start": 1797963983040,
+     "end": 1797963988218,
+     "activeMs": 5178,
+     "mode": "clk",
+     "title": "Time in the app · today",
+     "n": 0
     }
    },
    "events": [
@@ -74336,5 +74345,5 @@
   }
  },
  "version": 548,
- "logVersion": 325
+ "logVersion": 326
 }
