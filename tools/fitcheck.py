@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import json
 import math
+import operator
+import os
 import random
 import sys
 import time
@@ -30,6 +32,12 @@ THETA_DEFAULT = 0.21
 FIXED = (None, 1.0, 1.2, -1.3)   # intercept = logit(theta); sd miss; faded own wrong; faded own right
 LAMBDA = 1.0
 DAY_MS = 864e5
+CH_NEED = 40          # own answers in a chapter before its own rate counts (chapterRates in js/model.js)
+CH_K = 40.0           # shrink of the chapter rate toward theta
+REVIEW_MODES = {"r", "s", "k"}   # left out of chapter rates, as in js/model.js
+BANK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bank", "quiz.json")
+_BANK_CH = {}
+_DAY_FITS = {}   # training-set fingerprint -> refit coefficients: past days do not change, so a server reuses them
 
 
 def logit(p: float) -> float:
@@ -93,45 +101,55 @@ def solve(A, b):
     return [M[i][n] / M[i][i] for i in range(n)]
 
 
-def logreg(X, ys, prior=None, lam=0.0, iters=50):
-    """Newton-Raphson logistic regression; optional L2 penalty lam/2*||b-prior||^2 (all coefficients)."""
+def logreg(X, ys, prior=None, lam=0.0, iters=50, start=None, offs=None):
+    """Newton-Raphson logistic regression; optional L2 penalty lam/2*||b-prior||^2 (all coefficients).
+
+    `start` warm-starts the search (same optimum, fewer passes): the backtest refits day after day.
+    One pass over the data gives the objective, gradient and Hessian together, so a step that is
+    accepted by the line search is not computed twice. `offs` is a fixed per-row offset added to z."""
     k = len(X[0])
     prior = prior or [0.0] * k
-    b = list(prior) if lam else [0.0] * k
+    b = list(start) if start else (list(prior) if lam else [0.0] * k)
+    pairs = [(i, j) for i in range(k) for j in range(i, k)]
+    # per row: x, y, offset and the products x_i*x_j the Hessian needs (computed once, not once per pass)
+    data = [(x, y, o, [x[i] * x[j] for i, j in pairs])
+            for x, y, o in zip(X, ys, offs if offs is not None else [0.0] * len(ys))]
+    exp, log1p, mul = math.exp, math.log1p, operator.mul
 
-    def objective(bb):
+    def full_pass(bb):
         s = 0.5 * lam * sum((u - v) ** 2 for u, v in zip(bb, prior))
-        for x, y in zip(X, ys):
-            z = sum(u * v for u, v in zip(bb, x))
-            s += math.log1p(math.exp(-abs(z))) + max(z, 0.0) - y * z   # log(1+e^z) - y*z, stable
-        return s
-
-    for _ in range(iters):
-        g = [lam * (b[j] - prior[j]) for j in range(k)]
-        H = [[lam if i == j else 0.0 for j in range(k)] for i in range(k)]
-        for x, y in zip(X, ys):
-            p = sigm(sum(bj * xj for bj, xj in zip(b, x)))
+        g = [lam * (bb[j] - prior[j]) for j in range(k)]
+        h = [0.0] * len(pairs)
+        for x, y, o, xx in data:
+            z = o + sum(map(mul, bb, x))
+            ez = exp(-z if z >= 0 else z)
+            s += log1p(ez) + (z if z > 0 else 0.0) - y * z   # log(1+e^z) - y*z, stable
+            p = 1 / (1 + ez) if z >= 0 else ez / (1 + ez)
             w = p * (1 - p)
-            for i in range(k):
-                g[i] += (p - y) * x[i]
-                wi = w * x[i]
-                for j in range(i, k):
-                    H[i][j] += wi * x[j]
-        for i in range(k):
-            for j in range(i):
-                H[i][j] = H[j][i]
+            r = p - y
+            g = [gi + r * xi for gi, xi in zip(g, x)]
+            h = [hn + w * v for hn, v in zip(h, xx)]
+        H = [[lam if i == j else 0.0 for j in range(k)] for i in range(k)]
+        for n, (i, j) in enumerate(pairs):
+            H[i][j] += h[n]
+            if i != j:
+                H[j][i] += h[n]
+        return s, g, H
+
+    f0, g, H = full_pass(b)
+    for _ in range(iters):
         step = solve(H, g)
         if step is None:
             break
-        f0 = objective(b)
         t = 1.0
         while True:   # step halving keeps Newton from overshooting when predictions saturate
             nb = [bj - t * sj for bj, sj in zip(b, step)]
-            if objective(nb) <= f0 + 1e-12 or t < 1e-6:
+            f1, g1, H1 = full_pass(nb)
+            if f1 <= f0 + 1e-12 or t < 1e-6:
                 break
             t /= 2
         moved = max(abs(x - y) for x, y in zip(nb, b))
-        b = nb
+        b, f0, g, H = nb, f1, g1, H1
         if moved < 1e-8:
             break
     return b
@@ -210,14 +228,35 @@ def theta_at(mocks, now):
     return a / (a + b)
 
 
-def build_rows(ev, mocks):
-    """One row per own non-mock answer: features from history strictly before it (as questionRisk sees it live)."""
+def bank_chapters(path=BANK):
+    """qid -> chapter from bank/quiz.json (q rows: [chapter, text, answer, image, sub, qid, ...]); {} if missing."""
+    if path not in _BANK_CH:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                _BANK_CH[path] = {q[5]: q[0] for q in json.load(fh)["q"] if len(q) > 5}
+        except (OSError, ValueError, KeyError, TypeError, IndexError):
+            _BANK_CH[path] = {}
+    return _BANK_CH[path]
+
+
+def clamp(p, lo=0.01, hi=0.95):
+    return min(hi, max(lo, p))
+
+
+def build_rows(ev, mocks, chapters=None):
+    """One row per own non-mock answer: features from history strictly before it (as questionRisk sees it live).
+
+    Chapter term as questionRisk: once a chapter has CH_NEED own answers (not review, not SIDA, bank questions only),
+    logit(clamp((W + 40*theta)/(N + 40))) - logit(theta) with W, N decayed (half-life 21 d) to the answer time."""
+    chapters = chapters or {}
     hist = {}   # qid -> list of events seen so far
+    chs = {}    # chapter -> [N, W, raw, t] with N, W decayed to time t
     rows = []
     for e, day in ev:
         qid, ok, mode, ts = e[0], bool(e[1]), e[4], e[5]
         if mode == "sd" and is_school(e):
             continue
+        c = chapters.get(qid)
         if mode not in ("sd", "x"):
             h = hist.get(qid, [])
             sd = 1.0 if any(x[4] == "sd" and not x[1] for x in h) else 0.0
@@ -230,16 +269,31 @@ def build_rows(ev, mocks):
                     wr += w
                 else:
                     ww += w
+            th = theta_at(mocks, ts)
+            ch = 0.0
+            st = chs.get(c)
+            if st is not None and st[2] >= CH_NEED:
+                f = 0.5 ** (max(0.0, ts - st[3]) / DAY_MS / HALF_HIST)
+                ch = logit(clamp((st[1] * f + CH_K * th) / (st[0] * f + CH_K))) - logit(th)
             risk = e[7] if len(e) > 7 and isinstance(e[7], (int, float)) else None
-            rows.append({"day": day, "y": 0 if ok else 1, "th": theta_at(mocks, ts),
+            rows.append({"day": day, "y": 0 if ok else 1, "th": th, "ch": ch,
                          "x": (sd, ww, wr), "risk": risk})
+        if c is not None and mode != "sd" and mode not in REVIEW_MODES:
+            st = chs.get(c)
+            if st is None:
+                st = chs[c] = [0.0, 0.0, 0, ts]
+            f = 0.5 ** (max(0.0, ts - st[3]) / DAY_MS / HALF_HIST)
+            st[0] = st[0] * f + 1.0
+            st[1] = st[1] * f + (0.0 if ok else 1.0)
+            st[2] += 1
+            st[3] = max(st[3], ts)
         hist.setdefault(qid, []).append(e)
-    return rows
+    return rows, sum(1 for st in chs.values() if st[2] >= CH_NEED)
 
 
 def fixed_p(r):
     sd, ww, wr = r["x"]
-    return sigm(logit(r["th"]) + FIXED[1] * sd + FIXED[2] * ww + FIXED[3] * wr)
+    return sigm(logit(r["th"]) + r.get("ch", 0.0) + FIXED[1] * sd + FIXED[2] * ww + FIXED[3] * wr)
 
 
 def design(r):
@@ -248,8 +302,10 @@ def design(r):
 
 # ---------------------------------------------------------------- backtest
 def backtest(rows):
-    days = sorted({r["day"] for r in rows})
-    by_day = {d: [r for r in rows if r["day"] == d] for d in days}
+    by_day = {}
+    for r in rows:
+        by_day.setdefault(r["day"], []).append(r)
+    days = sorted(by_day)
     seen = 0
     start = None
     for d in days:
@@ -263,18 +319,29 @@ def backtest(rows):
     P = {"fixed": [], "refit": [], "base": []}
     Y, D = [], []
     coef = prior
+    TX, TY, TO = [], [], []   # training set: every day before d, grown one day at a time
+    fp = [0.0] * 5            # running sums of y, offset and features: with d and n, the fingerprint of the set
     for d in days:
-        if d < start:
-            continue
-        train = [r for r in rows if r["day"] < d]
-        coef = logreg([design(r) for r in train], [r["y"] for r in train], prior=prior, lam=LAMBDA)
-        base = sum(r["y"] for r in train) / len(train)
+        if d >= start:
+            key = (d, len(TY), *(round(v, 9) for v in fp))
+            if key not in _DAY_FITS:
+                if len(_DAY_FITS) > 5000:
+                    _DAY_FITS.clear()
+                _DAY_FITS[key] = logreg(TX, TY, prior=prior, lam=LAMBDA, start=coef, offs=TO)
+            coef = _DAY_FITS[key]
+            base = sum(TY) / len(TY)
+            for r in by_day[d]:
+                P["fixed"].append(fixed_p(r))
+                P["refit"].append(sigm(r.get("ch", 0.0) + sum(b * x for b, x in zip(coef, design(r)))))
+                P["base"].append(base)
+                Y.append(r["y"])
+                D.append(d)
         for r in by_day[d]:
-            P["fixed"].append(fixed_p(r))
-            P["refit"].append(sigm(sum(b * x for b, x in zip(coef, design(r)))))
-            P["base"].append(base)
-            Y.append(r["y"])
-            D.append(d)
+            TX.append(design(r))
+            TY.append(r["y"])
+            TO.append(r.get("ch", 0.0))
+            for i, v in enumerate((r["y"], r.get("ch", 0.0), *r["x"])):
+                fp[i] += v
     last7 = set(sorted(set(D))[-7:])
     idx7 = [i for i, d in enumerate(D) if d in last7]
     res = {"start_day": start, "days": len(set(D)), "n": len(Y)}
@@ -283,7 +350,7 @@ def backtest(rows):
         ps7, y7 = [ps[i] for i in idx7], [Y[i] for i in idx7]
         s, c = calibration(ps7, y7)
         res[k]["last7"] = {"n": len(y7), "log_loss": log_loss(ps7, y7), "auc": auc(ps7, y7), "cal_slope": s, "cal_intercept": c}
-    full = logreg([design(r) for r in rows], [r["y"] for r in rows], prior=prior, lam=LAMBDA)
+    full = logreg(TX, TY, prior=prior, lam=LAMBDA, start=coef, offs=TO)
     res["coefficients"] = dict(zip(["intercept", "sida_miss", "own_wrong", "own_right"], full))
     return res
 
@@ -292,9 +359,10 @@ def decide(n_own, bt):
     if n_own < GATE_N or bt is None:
         return "wait", f"not enough answers: {n_own} of {GATE_N}"
     a, b = bt["fixed"], bt["refit"]
-    d_ll = (b["log_loss"] - a["log_loss"]) if None not in (a["log_loss"], b["log_loss"]) else None
-    d_auc = (b["auc"] - a["auc"]) if None not in (a["auc"], b["auc"]) else None
-    slope = b["last7"]["cal_slope"]
+    a7, b7 = a["last7"], b["last7"]   # the switch rule is judged on the last 7 backtest days only
+    d_ll = (b7["log_loss"] - a7["log_loss"]) if None not in (a7["log_loss"], b7["log_loss"]) else None
+    d_auc = (b7["auc"] - a7["auc"]) if None not in (a7["auc"], b7["auc"]) else None
+    slope = b7["cal_slope"]
     alert = a["auc"] is not None and a["auc"] < 0.60
     ok = d_ll is not None and d_auc is not None and slope is not None and d_ll <= -0.01 and d_auc >= 0.02 and 0.8 <= slope <= 1.2
     tail = " | ALERT: fixed-model AUC %.3f < 0.60, fall back to fixed queue + Leitner" % a["auc"] if alert else ""
@@ -305,14 +373,16 @@ def decide(n_own, bt):
     return "keep", "keep fixed model" + tail
 
 
-def analyse(db, today=None):
+def analyse(db, today=None, chapters=None):
     ev = load_events(db)
-    rows = build_rows(ev, mock_list(db.get("tests")))
+    chapters = bank_chapters() if chapters is None else chapters
+    rows, ch40 = build_rows(ev, mock_list(db.get("tests")), chapters)
     n_own = len(rows)
     logged = [r for r in rows if r["risk"] is not None]
     days = sorted({r["day"] for r in rows})
     last7 = set(days[-7:])
     rep = {"own_non_mock": n_own, "gate_n": GATE_N, "with_logged_risk": len(logged),
+           "chapter_term": {"bank": bool(chapters), "need": CH_NEED, "chapters_at_need": ch40},
            "logged_all": summary([r["risk"] for r in logged], [r["y"] for r in logged]),
            "logged_last7": summary([r["risk"] for r in logged if r["day"] in last7], [r["y"] for r in logged if r["day"] in last7])}
     bt = backtest(rows) if n_own >= GATE_N else None
@@ -384,6 +454,46 @@ def synth_db(true_coef, n=1200, per_day=50, seed=1):
     return {"log": log, "tests": {}}
 
 
+def selftest_chapter():
+    """questionRisk parity: the chapter term starts at 40 own answers (review modes and SIDA left out, mocks in)."""
+    t0 = datetime(2026, 10, 1, 12, tzinfo=timezone.utc).timestamp() * 1000
+    chapters = {f"c{i}": 3 for i in range(80)}
+    ev, rng = [], random.Random(7)
+    for i in range(60):
+        mode = "r" if i % 10 == 9 else ("x" if i % 10 == 4 else "p")
+        ev.append(([f"c{i}", int(rng.random() < 0.6), 9000, 0, mode, t0 + i * 3 * 3600e3, "s"], "d"))
+    ev.append((["c0", 0, 0, 0, "sd", t0 - 50 * DAY_MS, "SIDA-T-1"], "d"))   # SIDA: not a chapter answer
+    ev.sort(key=lambda t: t[0][5])
+    rows, ch40 = build_rows(ev, [], chapters)
+    ok = True
+    th = THETA_DEFAULT
+    scored = [e for e, _ in ev if e[4] not in ("sd", "x")]
+    for r, e in zip(rows, scored):   # recompute each row the way chapterRates + questionRisk do at that time
+        prev = [x for x, _ in ev if x[5] < e[5] and x[4] != "sd" and x[4] not in REVIEW_MODES]
+        N = sum(0.5 ** ((e[5] - x[5]) / DAY_MS / 21) for x in prev)
+        W = sum(0.5 ** ((e[5] - x[5]) / DAY_MS / 21) for x in prev if not x[1])
+        want = logit(min(0.95, max(0.01, (W + 40 * th) / (N + 40)))) - logit(th) if len(prev) >= 40 else 0.0
+        ok &= abs(r["ch"] - want) < 1e-9
+    on = sum(1 for r in rows if r["ch"] != 0.0)
+    ok &= on > 0 and rows[0]["ch"] == 0.0 and ch40 == 1
+    print(f"[{'PASS' if ok else 'FAIL'}] chapter term matches questionRisk ({on} of {len(rows)} rows past 40)")
+    return ok
+
+
+def selftest_decide():
+    """The switch rule reads the last 7 days, not the whole backtest."""
+    def bt(fa, ra, f7, r7, slope=1.0):
+        return {"fixed": {"log_loss": fa[0], "auc": fa[1], "last7": {"log_loss": f7[0], "auc": f7[1], "cal_slope": 1.0}},
+                "refit": {"log_loss": ra[0], "auc": ra[1], "last7": {"log_loss": r7[0], "auc": r7[1], "cal_slope": slope}},
+                "coefficients": {"intercept": -1.3, "sida_miss": 1.0, "own_wrong": 1.2, "own_right": -1.3}}
+    whole_only = decide(600, bt((0.60, 0.65), (0.55, 0.70), (0.60, 0.65), (0.60, 0.65)))[0]
+    last7_only = decide(600, bt((0.60, 0.65), (0.60, 0.65), (0.60, 0.65), (0.55, 0.70)))[0]
+    bad_slope = decide(600, bt((0.60, 0.65), (0.60, 0.65), (0.60, 0.65), (0.55, 0.70), slope=1.4))[0]
+    ok = (whole_only, last7_only, bad_slope) == ("keep", "switch", "keep")
+    print(f"[{'PASS' if ok else 'FAIL'}] decide uses last 7 days: whole-only {whole_only}, last7-only {last7_only}, slope 1.4 {bad_slope}")
+    return ok
+
+
 def selftest():
     cases = [("match", (logit(THETA_DEFAULT), 1.0, 1.2, -1.3), "keep"),
              ("differ", (logit(0.30), -0.5, 2.5, 0.3), "switch")]
@@ -399,6 +509,8 @@ def selftest():
         print(f"   fixed LL {f(bt['fixed']['log_loss'])} AUC {f(bt['fixed']['auc'])} | refit LL {f(bt['refit']['log_loss'])} "
               f"AUC {f(bt['refit']['auc'])} slope7 {f(bt['refit']['last7']['cal_slope'], 2)} | base LL {f(bt['base']['log_loss'])}")
         print("   " + rep["decision_line"])
+    ok_all &= selftest_chapter()
+    ok_all &= selftest_decide()
     print("selftest " + ("passed" if ok_all else "FAILED"))
     return 0 if ok_all else 1
 

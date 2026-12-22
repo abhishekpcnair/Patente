@@ -59,8 +59,8 @@ function useProgNarrow(q){
 /* does the risk the model gave an answer match how often you were wrong? from own answers that logged it */
 function calibrationBins(m){
   const bins=[[0,0.1],[0.1,0.2],[0.2,0.35],[0.35,1.01]].map(([a,b])=>({a,b,n:0,p:0,w:0}));
-  for(const e of m.evAll||m.ev||[]){if(e[4]==="sd"||typeof e[6]!=="number")continue;
-    const x=bins.find(b=>e[6]>=b.a&&e[6]<b.b);if(x){x.n++;x.p+=e[6];x.w+=e[1]?0:1;}}
+  for(const e of m.evAll||m.ev||[]){if(e[4]==="sd"||typeof e[7]!=="number")continue;
+    const x=bins.find(b=>e[7]>=b.a&&e[7]<b.b);if(x){x.n++;x.p+=e[7];x.w+=e[1]?0:1;}}
   return bins;
 }
 function Calibration({m}){
