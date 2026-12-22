@@ -445,6 +445,7 @@ function App(){
       live:session?null:live,resumeLive,endLive,start,reloadLog,openMile}))),
     h("section",Object.assign({key:"m",id:"panel-mistakes",hidden:view!=="mistakes",role:"tabpanel","aria-labelledby":"tab-mistakes"},ent("mistakes")),skel("rows")||h(Mistakes,{B:bank,m,start,openRev,saveCard,say,prefs,savePrefs})),
     h("section",Object.assign({key:"g",id:"panel-progress",hidden:view!=="progress",role:"tabpanel","aria-labelledby":"tab-progress"},ent("progress")),skel("cards")||h(CoachProgress,{B:bank,m,prefs,openSettings:()=>setSettingsOpen(true),avg,recentN:recent.length,ready,openMile})),
+    h("section",Object.assign({key:"st",id:"panel-stats",hidden:view!=="stats",role:"tabpanel","aria-labelledby":"tab-stats"},ent("stats")),skel("cards")||(view==="stats"&&typeof StatsScreen==="function"?h(StatsScreen,{B:bank,m,plan,prefs,start}):null)),
     h("section",Object.assign({key:"d",id:"panel-deck",hidden:view!=="deck",role:"tabpanel","aria-labelledby":"tab-deck"},ent("deck")),
       h("div.deckhead",null,h("h2",null,"Deck"),
         h("div.road",{"aria-hidden":"true"},
