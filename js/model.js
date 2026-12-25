@@ -228,7 +228,7 @@ function flatten(docs,outbox){
    about three times more likely to be missed again, while chapter levels from SIDA proved to be noise. */
 const SCHOOL_OK=false;   // SIDA school sheets are left out until the overlap check explains them (tools/school_overlap.py)
 const isSchool=e=>e[4]==="sd"&&/^SIDA-S-/.test(e[6]||"");
-const READY_BEFORE=3,BUDGET_DEFAULT=45,DAY_CAP=150,BREAK_EVERY=45,EXTRA_MIN=15,PRACTICE_N=30;
+const FRESH_MORE=20,READY_BEFORE=3,BUDGET_DEFAULT=45,DAY_CAP=150,BREAK_EVERY=45,EXTRA_MIN=15,PRACTICE_N=30;
 // late chapters SIDA barely covered: they come first among new questions until they have a few answers (Distanza di sicurezza needs 25)
 const UNKNOWN_CH=[11,20,21,22,14,15,17,23,8,18];
 const unknownLeft=(R,c)=>UNKNOWN_CH.indexOf(c)>-1?Math.max(0,(c===11?25:15)-R.rawC[c]):0;
@@ -664,6 +664,11 @@ function extraBlocks(B,m,plan){
   if(errSubs.length){const qs=freshDraw(B,m,n,new Set(used),avoid,known,errSubs);
     if(qs.length)out.push({id:"rules",label:"New questions on today's error rules",why:qs.length+" questions on the "+errSubs.length+" rule"+(errSubs.length>1?"s":"")+" you missed today",
       spec:{title:"More · today's rules",mode:"t",blocks:[{id:"rules",label:"Today's error rules",mode:"f",items:qs.map(qi=>({qi,mode:"f",why:"Same rule as today's error"}))}]}});}
+  // 20 more new questions from the whole bank: most mock errors come from questions never missed (replay: 72-79%)
+  {const u2=new Set(used);out.forEach(x=>x.spec&&x.spec.blocks.forEach(b=>b.items.forEach(it=>u2.add(B.q[it.qi][5]))));
+    const qs=freshDraw(B,m,FRESH_MORE,u2,avoid,known);
+    if(qs.length)out.push({id:"fresh2",label:qs.length+" more new questions",why:"most mock errors come from questions you have never missed",
+      spec:{title:"More · new questions",mode:"t",blocks:[{id:"fresh2",label:"New questions",mode:"f",items:qs.map(qi=>({qi,mode:"f",why:freshWhy(B,m,qi)}))}]}});}
   const sq=sidaQueue(B,m).filter(it=>!used.has(B.q[it.qi][5])&&!avoid.has(B.q[it.qi][5])).slice(0,10);
   if(sq.length)out.push({id:"sida2",label:"10 more old SIDA mistakes",why:m.checks.length+" still to check",
     spec:{title:"More · old SIDA mistakes",mode:"t",blocks:[{id:"sida",label:"Old SIDA mistakes",mode:"r",items:sq.map(it=>({qi:it.qi,mode:"r",why:SIDA_WHY(it)}))}]}});

@@ -11,6 +11,9 @@
   (rule + glossary + 3 sibling items, same subtopic/sign, unseen first); training 30 q: due re-asks max 10 (Leitner 1/3/7/14, wrong resets),
   old SIDA misses 10 (95 always-wrong, Sept mock misses, late topic, early topic, school), fresh unseen >= 15 by v_s, late chapters first,
   max 4 per subtopic, interleaved. Subject test only for a subtopic missed in 2 of last 5 mocks, after the mock.
+- Extras after the plan (15 min each, stop at 2 h 30): new questions on today's error rules; 20 more new questions from the whole bank
+  (same order as the daily fresh block; added 25 Dec 2026 because 72-79% of mock errors in the replay were on questions never missed);
+  10 more old SIDA misses; revise the rules recent mocks hit; a second mock (30+ min left, max 2 a day, 1 h apart; first outside Build).
 - Risk: logit p = logit(theta) + 1.0*[missed on SIDA topic sheet or mock] + sum 0.5^(days/21)*(+1.2 own wrong, -1.3 own right);
   unseen p = theta; chapter term 0 until 40 own answers, then own rate shrunk k=40. Fresh value v_s = quota_c*(n_s/n_c)*p_s,
   p_s=(wrong_s+2)/(answers_s+10) over own + SIDA topic/mock.
