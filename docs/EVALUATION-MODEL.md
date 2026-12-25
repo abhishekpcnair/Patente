@@ -10,7 +10,10 @@
 - Session 45 min, 6 days: cold mock 20 min (quota, unseen first, timed, no English, no revision before); error review ~12 min
   (rule + glossary + 3 sibling items, same subtopic/sign, unseen first); training 30 q: due re-asks max 10 (Leitner 1/3/7/14, wrong resets),
   old SIDA misses 10 (95 always-wrong, Sept mock misses, late topic, early topic, school), fresh unseen >= 15 by v_s, late chapters first,
-  max 4 per subtopic, interleaved. Subject test only for a subtopic missed in 2 of last 5 mocks, after the mock.
+  max 4 per subtopic, interleaved. Within a rule (fresh and sibling draws), unseen first, then harder for learners in general more likely:
+  weighted draw without replacement, weight exp(z), z = (b0 - mean)/max(sd, 0.2) within the candidates, b0 from Via Libera (bank/difficulty.json; the 0.2 floor keeps rules of near-equal difficulty close to random;
+  added 25 Dec 2026: in the replay b0 ranked errors better, SIDA mock AUC 0.594 -> 0.620, own 0.571 -> 0.583, but did not lower
+  log-loss, so it is used for selection only, never in risk, readiness or expected errors). Subject test only for a subtopic missed in 2 of last 5 mocks, after the mock.
 - Extras after the plan (15 min each, stop at 2 h 30): new questions on today's error rules; 20 more new questions from the whole bank
   (same order as the daily fresh block; added 25 Dec 2026 because 72-79% of mock errors in the replay were on questions never missed);
   10 more old SIDA misses; revise the rules recent mocks hit; a second mock (30+ min left, max 2 a day, 1 h apart; first outside Build).

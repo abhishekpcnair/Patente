@@ -10,7 +10,7 @@ const pre=js.slice(js.indexOf('function shuffle'),js.indexOf('function matchFilt
 const ctx={};
 new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{indexBank,buildModel,readiness,questionRisk,chapterRates,subValue,'+
   'buildMistakes,sidaQueue,todayPlan,extraBlocks,bookingChecks,bookLine,milestones,examDraw,timeLeft,DOUBLE,EXAM_N,SCHOOL_OK,lday,addDays,'+
-  'sidaPrior,betaBinomQuant,romeDay});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
+  'sidaPrior,betaBinomQuant,romeDay,pickFrom,siblings,hardOrder});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
 const B=ctx.indexBank(JSON.parse(fs.readFileSync(bankPath,'utf8')),{words:[]});
 let fails=0,count=0;const check=(name,ok,info)=>{count++;console.log((ok?'ok   ':'FAIL ')+name+(info!==undefined?'  ('+info+')':''));if(!ok)fails++;};
 const safe=(name,f)=>{try{f();}catch(e){check(name+' (threw)',false,e.stack.split('\n').slice(0,2).join(' | '));}};
@@ -319,6 +319,30 @@ safe('mock day',()=>{
   check('extras: no question repeats the plan or another extra',items.every(it=>!inPlan.has(it.qi)&&!other.has(it.qi))&&new Set(items.map(it=>it.qi)).size===items.length);
   const ids=ex.map(x=>x.id),iR=ids.indexOf('rules'),iF=ids.indexOf('fresh2'),iS=ids.indexOf('sida2');
   check('extras: after the error rules, before old SIDA misses',iF>=0&&(iR<0||iR<iF)&&(iS<0||iF<iS),ids.join(' > '));}
+
+safe('harder first within a rule',()=>{
+  const B2=ctx.indexBank(JSON.parse(fs.readFileSync(bankPath,'utf8')),{words:[]});
+  B2.b0=JSON.parse(fs.readFileSync(require('path').join(require('path').dirname(bankPath),'difficulty.json'),'utf8')).b0;
+  const d=i=>B2.b0[B2.q[i][5]]||0,mean=a=>a.reduce((x,i)=>x+d(i),0)/a.length;
+  const k=Object.keys(B2.bySub).find(k=>B2.bySub[k].filter(i=>B2.q[i][6]).length>=30),pool=B2.bySub[k].filter(i=>B2.q[i][6]);
+  const none=new Set(),picks=[];for(let r=0;r<3000;r++)picks.push(ctx.pickFrom(B2,pool,1,none,none)[0]);
+  const pm=mean(pool),km=mean(picks),distinct=new Set(picks).size,psd=Math.sqrt(pool.reduce((x,i)=>x+(d(i)-pm)**2,0)/pool.length);
+  check('difficulty file covers the bank',Object.keys(B2.b0).length>6500,Object.keys(B2.b0).length);
+  check('new question: harder ones drawn more often',km>pm+0.5*psd,'pool '+pm.toFixed(2)+', picked '+km.toFixed(2));
+  check('new question: still varies between draws',distinct>=pool.length/3,distinct+' of '+pool.length);
+  const top=pool.slice().sort((x,y)=>d(y)-d(x))[0],seen=new Set([B2.q[top][5]]);let hit=0;
+  for(let r=0;r<500;r++)if(ctx.pickFrom(B2,pool,1,none,seen)[0]===top)hit++;
+  check('new question: unseen still before seen, however hard',hit===0,hit);
+  const flat=Object.assign({},B2,{b0:{}}),fm=[];for(let r=0;r<3000;r++)fm.push(ctx.pickFrom(flat,pool,1,none,none)[0]);
+  check('no difficulty file: plain random draw',Math.abs(mean(fm)-pm)<0.06,mean(fm).toFixed(2)+' vs '+pm.toFixed(2));
+  const near=Object.assign({},B2,{b0:{}});pool.forEach((i,j)=>{near.b0[B2.q[i][5]]=j<pool.length/2?0.01:-0.01;});let hi=0;
+  for(let r=0;r<4000;r++)if(near.b0[B2.q[ctx.pickFrom(near,pool,1,none,none)[0]][5]]>0)hi++;
+  check('nearly equal difficulty in a rule: close to plain random',hi/4000<0.58,(hi/4000).toFixed(2)+' from the harder half');
+  const qi=pool[0],sib=[];let other=0;for(let r=0;r<800;r++){const s=ctx.siblings(B2,qi,3,none,null);sib.push(...s);if(s.some(i=>B2.q[i][2]!==B2.q[qi][2]))other++;}
+  const sp=pool.filter(i=>i!==qi);
+  check('siblings: harder ones more often',mean(sib)>mean(sp)+0.3*psd,mean(sp).toFixed(2)+' -> '+mean(sib).toFixed(2));
+  check('siblings: still one with the other answer',other===800||!sp.some(i=>B2.q[i][2]!==B2.q[qi][2]),other);
+});
 
 console.log(count+' checks, '+fails+' failed');
 process.exit(fails?1:0);
