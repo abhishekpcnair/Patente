@@ -78028,6 +78028,15 @@
      "mode": "t",
      "title": "Practice",
      "n": 30
+    },
+    "clk-my394tvpcezx": {
+     "id": "clk-my394tvpcezx",
+     "start": 1798218781727,
+     "end": 1798218801731,
+     "activeMs": 20004,
+     "mode": "clk",
+     "title": "Time in the app · today",
+     "n": 0
     }
    },
    "events": [
@@ -79250,5 +79259,5 @@
   }
  },
  "version": 630,
- "logVersion": 367
+ "logVersion": 368
 }
