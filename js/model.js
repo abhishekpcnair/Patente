@@ -92,8 +92,10 @@ function loadBank(){
       // "no-cache": the old server let browsers keep quiz.json a day, and an old copy lacks subtopics and ids
       fetch("bank/quiz.json?v=2",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
         .then(d=>{if(!d.chapters||!d.chapters[0]||!d.chapters[0].subs||!d.q[0]||!d.q[0][5])throw new Error("the question list is an old copy: reload the page");return d;}),
-      fetch("bank/notes.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{rules:[],words:[],reading:""}).catch(()=>({rules:[],words:[],reading:""}))])
-    .then(([d,n])=>{NOTES=n;BANK=indexBank(d,n);return BANK;}).catch(e=>{BANKP=null;throw e;}));
+      fetch("bank/notes.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{rules:[],words:[],reading:""}).catch(()=>({rules:[],words:[],reading:""})),
+      // how hard each question is for learners in general (selection only); without it the draw is plain random
+      fetch("bank/difficulty.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))])
+    .then(([d,n,h])=>{NOTES=n;BANK=indexBank(d,n);BANK.b0=(h&&h.b0)||{};return BANK;}).catch(e=>{BANKP=null;throw e;}));
 }
 /* English meaning of each statement (bank/en.json, qid -> text); loaded once, only when first shown */
 let EN=null,ENP=null,EN_MODE="tap";
@@ -539,8 +541,16 @@ function examDraw(B,m){
   for(const i of order(B.checked)){if(pick.size>=EXAM_N)break;add(i);}
   return shuffle(Array.from(pick)).slice(0,EXAM_N);
 }
-function pickFrom(B,pool,n,avoid,prefer){   // prefer: questions never answered; avoid: qids answered lately
-  const a=shuffle(pool.filter(i=>!avoid.has(B.q[i][5])));
+// a random order that puts questions hard for learners in general first: weighted draw without replacement (Efraimidis-Spirakis).
+// b0 is standardised within the candidates, as the spread inside one rule is small: weight exp(HARD_K*z), z=(b0-mean)/max(sd,HARD_SD_MIN), so a question 1 sd harder is e times as likely
+// HARD_SD_MIN: rules whose questions are nearly equal in difficulty stay close to a plain random draw (small differences are mostly noise)
+const HARD_K=1,HARD_SD_MIN=0.2;
+function hardOrder(B,a){
+  const d=B.b0||{},v=a.map(i=>d[B.q[i][5]]||0),n=v.length,mu=v.reduce((x,y)=>x+y,0)/(n||1),sd=Math.sqrt(v.reduce((x,y)=>x+(y-mu)*(y-mu),0)/(n||1));
+  return a.map((i,j)=>({i,k:Math.log(Math.random()||1e-12)/Math.exp(HARD_K*(v[j]-mu)/Math.max(sd,HARD_SD_MIN))})).sort((x,y)=>y.k-x.k).map(x=>x.i);
+}
+function pickFrom(B,pool,n,avoid,prefer){   // prefer: questions never answered; avoid: qids answered lately; harder first within each group
+  const a=hardOrder(B,pool.filter(i=>!avoid.has(B.q[i][5])));
   const fresh=a.filter(i=>!prefer.has(B.q[i][5])),old=a.filter(i=>prefer.has(B.q[i][5]));
   return fresh.concat(old).slice(0,n);
 }
@@ -550,12 +560,12 @@ function answeredSet(B,m){   // questions to draw last: answered before, except 
 function siblings(B,qi,n,avoid,answered){   // questions on the same rule, unseen first, at least one with the other answer
   const q=B.q[qi],pool=(B.bySub[subKey(q[0],q[4])]||[]).filter(i=>i!==qi&&B.q[i][6]&&!avoid.has(B.q[i][5]));
   const unseen=i=>!(answered&&answered.has(B.q[i][5]));
-  const srt=a=>shuffle(a).sort((x,y)=>unseen(y)-unseen(x));
+  const srt=a=>hardOrder(B,a).sort((x,y)=>unseen(y)-unseen(x));
   const other=srt(pool.filter(i=>B.q[i][2]!==q[2])),same=srt(pool.filter(i=>B.q[i][2]===q[2]));
   const out=[];if(other.length)out.push(other[0]);for(const i of same.concat(other.slice(1))){if(out.length>=n)break;if(out.indexOf(i)<0)out.push(i);}
   return out;
 }
-// new questions: rules drawn in proportion to their value, at most 4 per rule, unseen first
+// new questions: rules drawn in proportion to their value, at most 4 per rule, unseen first, harder ones more likely
 function freshDraw(B,m,n,used,avoid,known,onlySubs){
   const subs=[];for(const k in B.bySub){const[c,s]=k.split(":").map(Number);if(onlySubs&&onlySubs.indexOf(k)<0)continue;const v=subValue(B,m.R,c,s);if(v>0)subs.push({k,c,s,v});}
   const per={},out=[];let sum=subs.reduce((a,x)=>a+x.v,0);
