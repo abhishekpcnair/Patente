@@ -239,20 +239,43 @@ const lbeta=(a,b)=>lgam(a)+lgam(b)-lgam(a+b);
 const lchoose=(n,k)=>lgam(n+1)-lgam(k+1)-lgam(n-k+1);
 function binomCdf(k,n,p){let s=0;for(let i=0;i<=k;i++)s+=Math.exp(lchoose(n,i)+i*Math.log(Math.max(p,1e-12))+(n-i)*Math.log(Math.max(1-p,1e-12)));return Math.min(1,s);}
 function betaBinomCdf(k,n,a,b){let s=0;for(let i=0;i<=k;i++)s+=Math.exp(lchoose(n,i)+lbeta(i+a,n-i+b)-lbeta(a,b));return Math.min(1,s);}
+// the smallest k with P(X <= k) >= q under a beta-binomial(n, a, b): the range of ONE mock, luck of the draw included
+function betaBinomQuant(q,n,a,b){let s=0;for(let i=0;i<=n;i++){s+=Math.exp(lchoose(n,i)+lbeta(i+a,n-i+b)-lbeta(a,b));if(s>=q-1e-9)return i;}return n;}
+// exam days are Rome days, whatever the device clock says (a mock started after midnight on a device clock ahead of Rome belongs to the evening before)
+const ROME_FMT=(()=>{try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"});}catch(e){return null;}})();
+const romeDay=t=>ROME_FMT?ROME_FMT.format(new Date(t)):lday(t);
 function betaQuant(a,b,q){   // by a grid on (0,1): plenty for a range shown to one decimal
   const n=2000,d=[];let tot=0;for(let i=0;i<n;i++){const x=(i+0.5)/n,v=Math.exp((a-1)*Math.log(x)+(b-1)*Math.log(1-x)-lbeta(a,b))/n;d.push(v);tot+=v;}
   let c=0;for(let i=0;i<n;i++){c+=d[i]/tot;if(c>=q)return(i+0.5)/n;}return 1;}
 // app mocks that count: timed, without English (the September SIDA mocks are the prior, not data)
 const appMocks=ts=>scoredTests(ts).filter(t=>/^MOCK-/.test(t.id||"")).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.order||0)-(b.order||0));
-const SEPT_PRIOR=[18.9,71.1];   // 6.3 errors of 30, worth 3 mocks
-function readiness(tests,now){
-  const ms=appMocks(tests),k=ms.length,wp=Math.max(0,3-0.6*k)/3;   // the prior loses 0.6 mock of weight per app mock, gone at the 5th
-  let a=SEPT_PRIOR[0]*wp,b=SEPT_PRIOR[1]*wp;
-  ms.forEach(t=>{const age=Math.max(0,(now-Date.parse((t.date||lday(now))+"T12:00:00"))/864e5),w=Math.pow(0.5,age/14),e=Math.max(0,Math.min(EXAM_N,+t.errors||0));
+const SEPT_PRIOR=[18.9,71.1];   // fallback only (no SIDA mock in the log): 6.3 errors of 30, worth 3 mocks
+const PRIOR_MOCKS=3,PRIOR_HALF=14,PRIOR_FLOOR=1/3;
+/* the starting point before app mocks: your SIDA mocks in the log (a sheet SIDA-X and its second half SIDA-M-X are one mock),
+   the newer ones counting more (half-life 14 days). Worth 3 mocks when fresh, losing half every 14 days down to 1 mock. */
+function sidaPrior(ev,now){
+  const by={};
+  for(const e of ev){if(e[4]!=="sd"||e[5]>=now)continue;const s=e[6]||"";if(!/^SIDA-/.test(s)||/^SIDA-[TS]-/.test(s))continue;
+    const k=s.replace(/^SIDA-M-/,"SIDA-"),x=by[k]||(by[k]={n:0,w:0,ts:Infinity});x.n++;if(!e[1])x.w++;if(e[5]<x.ts)x.ts=e[5];}
+  const ms=Object.values(by).filter(x=>x.n>=23);
+  if(!ms.length){const T=SEPT_PRIOR[0]+SEPT_PRIOR[1];return{a:SEPT_PRIOR[0],b:SEPT_PRIOR[1],n:0,E:EXAM_N*SEPT_PRIOR[0]/T,worth:T/EXAM_N,from:null,to:null,fallback:true};}
+  let last=0,first=Infinity;for(const x of ms){if(x.ts>last)last=x.ts;if(x.ts<first)first=x.ts;}
+  let sw=0,se=0;for(const x of ms){const w=Math.pow(0.5,(last-x.ts)/864e5/PRIOR_HALF);sw+=w;se+=w*x.w/x.n;}
+  const th=Math.min(0.95,Math.max(0.02,se/sw)),worth=PRIOR_MOCKS*Math.max(PRIOR_FLOOR,Math.pow(0.5,Math.max(0,now-last)/864e5/PRIOR_HALF)),T=EXAM_N*worth;
+  return{a:th*T,b:(1-th)*T,n:ms.length,E:EXAM_N*th,worth,from:first,to:last,fallback:false};
+}
+// startOf: test id -> time of its first answer (the mock's day and age come from it, not from the device-dated t.date)
+function readiness(tests,now,prior,startOf){
+  const P=prior||{a:SEPT_PRIOR[0],b:SEPT_PRIOR[1]},S=startOf||{};
+  const ms=appMocks(tests).map(t=>{const t0=S[t.id]||null;return Object.assign({},t,{t0,day:t0?romeDay(t0):t.date});}),k=ms.length,wp=Math.max(0,3-0.6*k)/3;   // the prior loses 0.6 mock of weight per app mock, gone at the 5th
+  let a=P.a*wp,b=P.b*wp;
+  ms.forEach(t=>{const at=t.t0||Date.parse((t.date||lday(now))+"T12:00:00"),age=Math.max(0,(now-at)/864e5),w=Math.pow(0.5,age/14),e=Math.max(0,Math.min(EXAM_N,+t.errors||0));
     a+=w*e;b+=w*(EXAM_N-e);});
   a=Math.max(a,0.5);b=Math.max(b,0.5);
   const theta=a/(a+b),lo=betaQuant(a,b,0.1),hi=betaQuant(a,b,0.9);
-  return{k,a,b,theta,E:EXAM_N*theta,Elo:EXAM_N*lo,Ehi:EXAM_N*hi,p:betaBinomCdf(EXAM_MAX,EXAM_N,a,b),pLo:binomCdf(EXAM_MAX,EXAM_N,hi),pHi:binomCdf(EXAM_MAX,EXAM_N,lo),prior:wp>0,mocks:ms};
+  // Elo/Ehi: where your AVERAGE is (80%); Plo/Phi: what ONE mock will likely give (80%), the range shown as "a mock"
+  return{k,a,b,theta,E:EXAM_N*theta,Elo:EXAM_N*lo,Ehi:EXAM_N*hi,Plo:betaBinomQuant(0.1,EXAM_N,a,b),Phi:betaBinomQuant(0.9,EXAM_N,a,b),
+    p:betaBinomCdf(EXAM_MAX,EXAM_N,a,b),pLo:binomCdf(EXAM_MAX,EXAM_N,hi),pHi:binomCdf(EXAM_MAX,EXAM_N,lo),prior:wp>0,wp,pr:P,mocks:ms};
 }
 function chapterRates(B,ev,now,theta){   // own answers per chapter and subtopic (decayed); SIDA only as raw counts per rule
   const th=theta||0.21,C=B.chapters.length,Nc=new Array(C).fill(0),Wc=new Array(C).fill(0),rawC=new Array(C).fill(0),lastC=new Array(C).fill(0),sub={};
@@ -352,7 +375,9 @@ function buildModel(B,docs,outbox,cards,tests,prefs){
   const all=flatten(docs,outbox),ses=all.ses;
   const ev=SCHOOL_OK?all.ev:all.ev.filter(e=>!isSchool(e));
   const est=ev.filter(e=>!REVIEW_MODES.has(e[4]));
-  const ready=readiness(tests,now),theta=ready.theta;
+  const first={},startOf={};for(const e of all.ev)if(e[6]&&!(first[e[6]]<=e[5]))first[e[6]]=e[5];
+  ses.forEach(s=>{if(s.testId){const t0=first[s.id]||s.start;if(t0&&!(startOf[s.testId]<=t0))startOf[s.testId]=t0;}});
+  const prior0=sidaPrior(ev,now),ready=readiness(tests,now,prior0,startOf),theta=ready.theta;
   const R=chapterRates(B,est,now,theta);
   const byQ={};for(const e of ev)(byQ[e[0]]||(byQ[e[0]]=[])).push(e);
   const M=buildMistakes(B,ev,cards,prefs,now);
@@ -382,7 +407,7 @@ function buildModel(B,docs,outbox,cards,tests,prefs){
     ready.mocks.forEach(t=>{const d=Object.keys(cumAt).filter(x=>x<=(t.date||today_)).pop();series.push([d?cumAt[d]:0,+t.errors||0,t.date]);});}
   if(series.length>=6&&series[series.length-1][0]-series[0][0]>=3){slope=theilSen(series);
     if(slope!==null&&slope<-0.01){trend="improving";H_emp=Math.max(0,(ready.E-2.5)/(-slope));}else trend="flat";}
-  const mdl={now,today:today_,ev,evAll:all.ev,ses,est,R,byQ,theta,ready,E:ready.E,pass:ready.p,M,open,checks,secs,pat,reading,dayMs,clock,spentH,estH,studyDays,pace7,H_emp,slope,trend,series,prefs,tests,cards};
+  const mdl={now,today:today_,ev,evAll:all.ev,ses,est,R,byQ,theta,ready,startOf,E:ready.E,pass:ready.p,M,open,checks,secs,pat,reading,dayMs,clock,spentH,estH,studyDays,pace7,H_emp,slope,trend,series,prefs,tests,cards};
   mdl.miles=milestones(B,mdl);
   mdl.time=timeLeft(B,mdl);
   mdl.course=courseToDate(mdl);
@@ -393,7 +418,7 @@ function buildModel(B,docs,outbox,cards,tests,prefs){
 // the booking rule, checked on your last 10 app mocks
 function bookingChecks(m){
   const l10=m.ready.mocks.slice(-10),n=l10.length,fresh=l10.filter(t=>t.fresh!==false&&t.timed!==false).length;
-  const span=n?daysBetween(l10[0].date||m.today,l10[n-1].date||m.today):0;
+  const span=n?daysBetween(l10[0].day||l10[0].date||m.today,l10[n-1].day||l10[n-1].date||m.today):0;
   const pass=l10.filter(t=>t.errors<=3).length,over4=l10.filter(t=>t.errors>4).length,over5=l10.filter(t=>t.errors>5).length;
   const mean=n?l10.reduce((a,t)=>a+t.errors,0)/n:null;
   const subs={};l10.slice(-5).forEach(t=>(t.missedSubs||[]).forEach(k=>{subs[k]=(subs[k]||0)+1;}));
@@ -422,7 +447,7 @@ function milestones(B,m){
     okC===C,okC/C,okC+" of "+C+" chapters there");
   const m3=m.open.length<=10&&m.E<=2.5;
   add("M3","Mistakes cleared","10 or fewer open mistakes, and 2.5 or fewer errors expected in a mock",
-    m3,0.5*Math.min(1,10/Math.max(10,m.open.length))+0.5*Math.min(1,Math.max(0,(6.3-m.E)/(6.3-2.5))),
+    m3,0.5*Math.min(1,10/Math.max(10,m.open.length))+0.5*Math.min(1,Math.max(0,(m.ready.pr.E-m.E)/Math.max(0.5,m.ready.pr.E-2.5))),
     m.open.length+" open mistakes in "+subsOpen.size+" subtopics · "+m.E.toFixed(1)+" errors expected");
   const good5=last5.filter(t=>t.errors<=3).length,mean5=last5.length?last5.reduce((a,t)=>a+t.errors,0)/last5.length:null;
   const timeOk=last5.every(t=>t.secs===undefined||t.secs<=EXAM_SECS-180);
@@ -585,7 +610,9 @@ const chapterTest=(B,m,c,n)=>({title:B.chapters[c].name,mode:"p",blocks:[{label:
 // rules your recent mocks keep hitting: the subtopics missed in 2 of your last 5 mocks
 function mockRules(B,m){const cnt={};m.ready.mocks.slice(-5).forEach(t=>(t.missedSubs||[]).forEach(k=>{cnt[k]=(cnt[k]||0)+1;}));
   return Object.keys(cnt).filter(k=>cnt[k]>=2&&B.bySub[k]).sort((a,b)=>cnt[b]-cnt[a]);}
-const mocksToday=m=>m.ready.mocks.filter(t=>t.date===m.today).concat(m.tests.filter(t=>t.aided&&/^MOCK-/.test(t.id||"")&&t.date===m.today));
+// a mock's day is the Rome day of its first answer (t.date is the device's day); falls back to t.date for old tests
+const takenToday=(m,t)=>{const t0=(m.startOf||{})[t.id];return t0?romeDay(t0)===romeDay(m.now):t.date===m.today;};
+const mocksToday=m=>m.ready.mocks.filter(t=>takenToday(m,t)).concat(m.tests.filter(t=>t.aided&&/^MOCK-/.test(t.id||"")&&takenToday(m,t)));
 const lastMockTs=m=>{let t=0;for(const s of m.ses)if(s.mode==="x"&&s.end>t)t=s.end;return t;};
 
 /* ---- today's plan: a cold mock, its errors with their rules, then 30 practice questions ---- */

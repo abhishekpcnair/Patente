@@ -460,7 +460,7 @@ function causeSplit(rows){
   return{n:rows.length,trap,plain:rows.length-trap,words:Object.keys(words).sort((a,b)=>words[b]-words[a])};
 }
 /* the end of a session or a mock: the result in one line, then the route (revise or not, what next, when to stop), then the errors */
-const debRangeOf=m=>{const r=m&&m.ready;if(!r)return null;let lo=Math.round(r.Elo),hi=Math.round(r.Ehi);if(hi<lo)hi=lo;return{lo,hi};};
+const debRangeOf=m=>{const r=m&&m.ready;if(!r)return null;let lo=r.Plo,hi=r.Phi;if(hi<lo)hi=lo;return{lo,hi};};
 const debRangeTxt=r=>r?(r.lo===r.hi?String(r.lo):r.lo+"–"+r.hi):"–";
 // the error chips of one debrief row behind one button, so the list is one Tab stop per error
 function TagFold({qid,tg,setTag}){

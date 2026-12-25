@@ -120,7 +120,7 @@ for k in range(10):
 c3, r3, dt3 = timed("/api/stats/fit")
 check("fit: a new answer drops the cache", r3.get("cached") is False and r3.get("logVersion", 0) > r["logVersion"])
 check("fit: backtest once there are 500 own answers (%d, %.2f s)" % (r3.get("own_non_mock", 0), dt3),
-      r3.get("own_non_mock", 0) >= 500 and isinstance(r3.get("backtest"), dict) and r3["decision"] in ("keep", "switch") and dt3 < 2)
+      r3.get("own_non_mock", 0) >= 500 and isinstance(r3.get("backtest"), dict) and (r3["decision"] in ("keep", "switch") or (r3["decision"] == "wait" and "backtest too short" in r3.get("decision_line", ""))) and dt3 < 2)
 call(NEW_PORT, "POST", "/api/prefs/me", {"textSize": "large"})
 c4, r4, _ = timed("/api/stats/fit")
 check("fit: a prefs save keeps the cache", c4 == 200 and r4.get("cached") is True)

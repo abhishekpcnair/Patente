@@ -27,7 +27,10 @@ GATE_N = 500          # own non-mock answers before the gate opens
 WARMUP_N = 300        # answers before the first backtest day
 HALF_HIST = 21.0      # days, history fading in questionRisk
 EXAM_N = 30
-SEPT_PRIOR = (18.9, 71.1)
+SEPT_PRIOR = (18.9, 71.1)   # fallback when the log has no SIDA mock
+PRIOR_MOCKS, PRIOR_HALF, PRIOR_FLOOR = 3.0, 14.0, 1 / 3   # sidaPrior in js/model.js
+GATE_DAYS = 7         # backtest days before the switch rule may say switch (docs/EVALUATION-MODEL.md)
+GATE_BT_N = 900       # held-out answers before the switch rule may say switch
 THETA_DEFAULT = 0.21
 FIXED = (None, 1.0, 1.2, -1.3)   # intercept = logit(theta); sd miss; faded own wrong; faded own right
 LAMBDA = 1.0
@@ -199,27 +202,76 @@ def load_events(db):
     return ev
 
 
-def mock_list(tests):
+def mock_starts(db):
+    """test id -> time of the first answer of its session (readiness ages a mock from it, as js/model.js buildModel)."""
+    first, out = {}, {}
+    for doc in (db.get("log") or {}).values():
+        for e in doc.get("events") or []:
+            if len(e) > 6 and e[6] and (e[6] not in first or e[5] < first[e[6]]):
+                first[e[6]] = e[5]
+    for doc in (db.get("log") or {}).values():
+        for sid, se in (doc.get("sessions") or {}).items():
+            tid = se.get("testId")
+            t0 = first.get(se.get("id", sid), se.get("start"))
+            if tid and isinstance(t0, (int, float)) and (tid not in out or t0 < out[tid]):
+                out[tid] = t0
+    return out
+
+
+def mock_list(tests, starts=None):
     out = []
+    starts = starts or {}
     for t in (tests or {}).values():
         if not str(t.get("id", "")).startswith("MOCK-") or t.get("aided"):
             continue
         try:
             err = float(t.get("errors"))
-            ts = datetime.strptime(t.get("date", ""), "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc).timestamp() * 1000
+            ts = starts.get(t.get("id")) or datetime.strptime(t.get("date", ""), "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc).timestamp() * 1000
         except (TypeError, ValueError):
             continue
         out.append((ts, max(0.0, min(EXAM_N, err))))
     return sorted(out)
 
 
-def theta_at(mocks, now):
-    """readiness() theta from app mocks taken before `now`; 0.21 when there are none."""
+def sida_mocks(ev):
+    """SIDA mocks in the log as (first ts, answers, wrong): SIDA-M-X merged into SIDA-X, topic and school sheets left out."""
+    by = {}
+    for e, _ in ev:
+        s = str(e[6] if len(e) > 6 else "")
+        if e[4] != "sd" or not s.startswith("SIDA-") or s.startswith(("SIDA-T-", "SIDA-S-")):
+            continue
+        k = "SIDA-" + s[7:] if s.startswith("SIDA-M-") else s
+        x = by.setdefault(k, [math.inf, 0, 0])
+        x[0] = min(x[0], e[5])
+        x[1] += 1
+        x[2] += 0 if e[1] else 1
+    return sorted(tuple(x) for x in by.values())
+
+
+def sida_prior(sm, now):
+    """sidaPrior in js/model.js: (a, b) from SIDA mocks before `now`, full mocks only (23+ answers)."""
+    ms = [x for x in sm if x[0] < now and x[1] >= 23]
+    if not ms:
+        return SEPT_PRIOR
+    last = max(x[0] for x in ms)
+    sw = se = 0.0
+    for ts, n, w in ms:
+        k = 0.5 ** ((last - ts) / DAY_MS / PRIOR_HALF)
+        sw += k
+        se += k * w / n
+    th = min(0.95, max(0.02, se / sw))
+    T = EXAM_N * PRIOR_MOCKS * max(PRIOR_FLOOR, 0.5 ** (max(0.0, now - last) / DAY_MS / PRIOR_HALF))
+    return th * T, (1 - th) * T
+
+
+def theta_at(mocks, now, prior=None):
+    """readiness() theta from app mocks taken before `now` and the SIDA prior (a, b); the prior alone when there are none."""
+    pa, pb = prior or SEPT_PRIOR
     ms = [m for m in mocks if m[0] <= now]
     if not ms:
-        return THETA_DEFAULT
+        return pa / (pa + pb) if prior else THETA_DEFAULT
     wp = max(0.0, 3 - 0.6 * len(ms)) / 3
-    a, b = SEPT_PRIOR[0] * wp, SEPT_PRIOR[1] * wp
+    a, b = pa * wp, pb * wp
     for ts, e in ms:
         w = 0.5 ** (max(0.0, (now - ts) / DAY_MS) / 14)
         a += w * e
@@ -252,6 +304,7 @@ def build_rows(ev, mocks, chapters=None):
     hist = {}   # qid -> list of events seen so far
     chs = {}    # chapter -> [N, W, raw, t] with N, W decayed to time t
     rows = []
+    sm = sida_mocks(ev)
     for e, day in ev:
         qid, ok, mode, ts = e[0], bool(e[1]), e[4], e[5]
         if mode == "sd" and is_school(e):
@@ -269,7 +322,7 @@ def build_rows(ev, mocks, chapters=None):
                     wr += w
                 else:
                     ww += w
-            th = theta_at(mocks, ts)
+            th = theta_at(mocks, ts, sida_prior(sm, ts) if sm else None)
             ch = 0.0
             st = chs.get(c)
             if st is not None and st[2] >= CH_NEED:
@@ -358,6 +411,8 @@ def backtest(rows):
 def decide(n_own, bt):
     if n_own < GATE_N or bt is None:
         return "wait", f"not enough answers: {n_own} of {GATE_N}"
+    if bt.get("days", 0) < GATE_DAYS or bt.get("n", 0) < GATE_BT_N:
+        return "wait", f"backtest too short: {bt.get('days', 0)} of {GATE_DAYS} days, {bt.get('n', 0)} of {GATE_BT_N} held-out answers"
     a, b = bt["fixed"], bt["refit"]
     a7, b7 = a["last7"], b["last7"]   # the switch rule is judged on the last 7 backtest days only
     d_ll = (b7["log_loss"] - a7["log_loss"]) if None not in (a7["log_loss"], b7["log_loss"]) else None
@@ -376,7 +431,7 @@ def decide(n_own, bt):
 def analyse(db, today=None, chapters=None):
     ev = load_events(db)
     chapters = bank_chapters() if chapters is None else chapters
-    rows, ch40 = build_rows(ev, mock_list(db.get("tests")), chapters)
+    rows, ch40 = build_rows(ev, mock_list(db.get("tests"), mock_starts(db)), chapters)
     n_own = len(rows)
     logged = [r for r in rows if r["risk"] is not None]
     days = sorted({r["day"] for r in rows})
@@ -482,15 +537,35 @@ def selftest_chapter():
 
 def selftest_decide():
     """The switch rule reads the last 7 days, not the whole backtest."""
-    def bt(fa, ra, f7, r7, slope=1.0):
-        return {"fixed": {"log_loss": fa[0], "auc": fa[1], "last7": {"log_loss": f7[0], "auc": f7[1], "cal_slope": 1.0}},
+    def bt(fa, ra, f7, r7, slope=1.0, days=18, n=1000):
+        return {"days": days, "n": n, "fixed": {"log_loss": fa[0], "auc": fa[1], "last7": {"log_loss": f7[0], "auc": f7[1], "cal_slope": 1.0}},
                 "refit": {"log_loss": ra[0], "auc": ra[1], "last7": {"log_loss": r7[0], "auc": r7[1], "cal_slope": slope}},
                 "coefficients": {"intercept": -1.3, "sida_miss": 1.0, "own_wrong": 1.2, "own_right": -1.3}}
     whole_only = decide(600, bt((0.60, 0.65), (0.55, 0.70), (0.60, 0.65), (0.60, 0.65)))[0]
     last7_only = decide(600, bt((0.60, 0.65), (0.60, 0.65), (0.60, 0.65), (0.55, 0.70)))[0]
     bad_slope = decide(600, bt((0.60, 0.65), (0.60, 0.65), (0.60, 0.65), (0.55, 0.70), slope=1.4))[0]
-    ok = (whole_only, last7_only, bad_slope) == ("keep", "switch", "keep")
-    print(f"[{'PASS' if ok else 'FAIL'}] decide uses last 7 days: whole-only {whole_only}, last7-only {last7_only}, slope 1.4 {bad_slope}")
+    two_days = decide(600, bt((0.60, 0.65), (0.60, 0.65), (0.60, 0.65), (0.55, 0.70), days=2, n=241))[0]
+    few = decide(600, bt((0.60, 0.65), (0.60, 0.65), (0.60, 0.65), (0.55, 0.70), days=9, n=500))[0]
+    ok = (whole_only, last7_only, bad_slope, two_days, few) == ("keep", "switch", "keep", "wait", "wait")
+    print(f"[{'PASS' if ok else 'FAIL'}] decide uses last 7 days: whole-only {whole_only}, last7-only {last7_only}, slope 1.4 {bad_slope}; "
+          f"gate: 2 days/241 {two_days}, 9 days/500 {few}")
+    return ok
+
+
+def selftest_prior():
+    """sidaPrior parity with js/model.js: merged SIDA-M-X, topic/school left out, 14-day weights, 1-mock floor."""
+    now = datetime(2026, 12, 20, 12, tzinfo=timezone.utc).timestamp() * 1000
+    ev = []
+    for i in range(10):
+        t = now - 100 * DAY_MS + i
+        ev += [([f"q{i}-{k}", int(k >= (6 if i < 5 else 9)), 0, 0, "sd", t + k, f"SIDA-X{i}"], "d") for k in range(30)]
+    ev += [([f"t{k}", 0, 0, 0, "sd", now - 99 * DAY_MS, "SIDA-T-A1"], "d") for k in range(30)]
+    a, b = sida_prior(sida_mocks(ev), now)
+    split = [([f"y{k}", int(k >= 2), 0, 0, "sd", now - 100 * DAY_MS + k, "SIDA-Y1"], "d") for k in range(26)]
+    split += [([f"m{k}", 0, 0, 0, "sd", now - 100 * DAY_MS + 99, "SIDA-M-Y1"], "d") for k in range(4)]
+    a2, b2 = sida_prior(sida_mocks(split), now)
+    ok = abs(a - 7.5) < 1e-6 and abs(a + b - 30) < 1e-6 and abs(a2 - 6) < 1e-6 and sida_prior([], now) == SEPT_PRIOR
+    print(f"[{'PASS' if ok else 'FAIL'}] SIDA prior as js/model.js: 10 old mocks a={a:.2f} b={b:.2f}; merged sheet a={a2:.2f}")
     return ok
 
 
@@ -511,6 +586,7 @@ def selftest():
         print("   " + rep["decision_line"])
     ok_all &= selftest_chapter()
     ok_all &= selftest_decide()
+    ok_all &= selftest_prior()
     print("selftest " + ("passed" if ok_all else "FAILED"))
     return 0 if ok_all else 1
 
