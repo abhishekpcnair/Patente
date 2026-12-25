@@ -189,7 +189,7 @@ safe('extraBlocks',()=>{
   const ses=(endAgoMin,mins)=>[{id:'mx',mode:'x',start:now-endAgoMin*60000-20*60000,end:now-endAgoMin*60000,activeMs:mins*60000}];
   const run=(t,s)=>{const m=model(e,t,s);return ctx.extraBlocks(B,m,ctx.todayPlan(B,m));};
   const x1=run(tests,ses(120,60));
-  check('order: today\'s rules, old SIDA, revise mock rules, second mock',JSON.stringify(x1.map(x=>x.id))==='["rules","sida2","revmock","mock2"]',x1.map(x=>x.id).join(','));
+  check('order: today\'s rules, 20 new, old SIDA, revise mock rules, second mock',JSON.stringify(x1.map(x=>x.id))==='["rules","fresh2","sida2","revmock","mock2"]',x1.map(x=>x.id).join(','));
   const m2=x1.find(x=>x.id==='mock2');check('second mock an hour after the first: no wait',m2&&m2.wait===0);
   const rv=x1.find(x=>x.id==='revmock');check('revmock revises the rule missed in 2 of the last 5 mocks',rv&&rv.revise.ch===+rule.split(':')[0]&&rv.revise.subs[0]===+rule.split(':')[1],rule);
   const rl=x1.find(x=>x.id==='rules');check('rules block: other questions on today\'s error rule, not the missed one again',rl&&rl.spec.blocks[0].items.every(x=>sk(x.qi)===sk(er)&&x.qi!==er));
@@ -307,6 +307,18 @@ safe('mock day',()=>{
   check('course: 6 days out is the final stage',fin.course&&fin.course.stage==='final',fin.course&&fin.course.stage);
   check('course: too soon gives the likely errors and pass chance at the date',near.course&&near.course.share<1&&/% chance to pass/.test(near.course.practical),near.course&&near.course.practical);
   check('course: no date, no course',ctx.buildModel(B,docs([]),[],[],[],prefs).course===null);}
+
+
+/* ---- extras: 20 more new questions from the whole bank, none already in the plan or another extra ---- */
+{const m=ctx.buildModel(B,docs([]),[],[],[],prefs),pl=ctx.todayPlan(B,m),ex=ctx.extraBlocks(B,m,pl),f2=ex.find(x=>x.id==='fresh2');
+  const inPlan=new Set();pl.blocks.forEach(b=>b.items.forEach(it=>it.qi!==undefined&&inPlan.add(it.qi)));
+  const other=new Set();ex.filter(x=>x!==f2&&x.spec).forEach(x=>x.spec.blocks.forEach(b=>b.items.forEach(it=>other.add(it.qi))));
+  const items=f2?f2.spec.blocks[0].items:[],chs=new Set(items.map(it=>B.q[it.qi][0]));
+  check('extras: a "20 more new questions" block with 20 fresh questions',!!f2&&items.length===20&&items.every(it=>it.mode==='f'),f2&&f2.label);
+  check('extras: it draws from the whole bank (several chapters)',chs.size>=3,chs.size+' chapters');
+  check('extras: no question repeats the plan or another extra',items.every(it=>!inPlan.has(it.qi)&&!other.has(it.qi))&&new Set(items.map(it=>it.qi)).size===items.length);
+  const ids=ex.map(x=>x.id),iR=ids.indexOf('rules'),iF=ids.indexOf('fresh2'),iS=ids.indexOf('sida2');
+  check('extras: after the error rules, before old SIDA misses',iF>=0&&(iR<0||iR<iF)&&(iS<0||iF<iS),ids.join(' > '));}
 
 console.log(count+' checks, '+fails+' failed');
 process.exit(fails?1:0);
