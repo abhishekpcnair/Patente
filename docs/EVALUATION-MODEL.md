@@ -15,8 +15,12 @@
   unseen p = theta; chapter term 0 until 40 own answers, then own rate shrunk k=40. Fresh value v_s = quota_c*(n_s/n_c)*p_s,
   p_s=(wrong_s+2)/(answers_s+10) over own + SIDA topic/mock.
 - Closing: 1 right in app; always-wrong 2 right on different days; 4 different right in a row in a subtopic closes its single misses.
-- Readiness: beta-binomial on mocks only, prior Beta(18.9,71.1) (6.3/30 worth 3 mocks) losing 0.6 mock per app mock, gone at the 5th;
-  app mocks weighted 0.5^(age/14 d); show E and P(<=3) as 80% range.
+- Readiness: beta-binomial on mocks only. Prior from the SIDA mocks in the log (SIDA-X + SIDA-M-X merged, 23+ answers, newer
+  weighted 0.5^(age/14 d)), worth 3 mocks when fresh, halving every 14 days, never under 1 mock; Beta(18.9,71.1) only when the log
+  has no SIDA mock. The prior loses 0.6 of its weight per app mock, gone at the 5th; app mocks weighted 0.5^(age/14 d) from their
+  first answer. Show the 80% range of ONE mock (beta-binomial 10-90%) as the range; the range of the average is secondary (Stats).
+  A mock's day is the Europe/Rome day of its first answer, not the device-dated t.date.
+- Fit gate (tools/fitcheck.py): "switch" needs 7+ backtest days and 900+ held-out answers, otherwise "wait".
 - Booking: last 10 mocks over 7+ days, fresh, timed, no English: 8+ at <=3, at most one above 4, none above 5, mean <=2.5,
   no subtopic missed twice in the last 5.
 - Changes vs earlier: no SIDA chapter levels; school 0 until checked; old misses 10 a session; daily mocks from day 1 (diagnostics in
@@ -130,7 +134,8 @@ learn separate weights per source. Hence the simple pooled rule below.
 2. Readiness. Mock errors ~ Binomial(30, theta). Prior on theta from Sept mocks (mean 6.3/30) worth 3 mocks; each app mock
    adds 1; older mocks fade with a 14-day half-life. Show E = 30*theta and the pass chance (<=3 errors) as an 80% range.
    Booking rule as decided (last 10 mocks: 8+ at <=3, none >4, mean <=2.5).
-3. Question risk for training (logistic, pooled):
+3. Question risk for training (logistic, pooled). SUPERSEDED: the coefficients below (+0.4 for 2+ misses, -0.9 per right)
+   are the early draft; the model in use is the "Risk" line at the top (+1.0 SIDA miss, +1.2 / -1.3 own, no +0.4 term).
    logit p_q = logit(theta) + chapter term + 1.0*[missed on SIDA at least once] + 0.4*[missed 2+ times]
                + own app history: each own wrong +1.2, each own right -0.9, recency half-life 21 days.
    Chapter term is shrunk hard to 0 (worth 200 answers) until the chapter has 40+ own answers.

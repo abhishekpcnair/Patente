@@ -44,13 +44,12 @@ function stRiskAll(B,m){return stMemo(m,"risk",()=>{
 
 /* readiness inputs: the September prior's weight and each app mock's age weight */
 function stReadyInputs(m){return stMemo(m,"ready",()=>{
-  const r=m.ready,k=r.k,wp=Math.max(0,3-0.6*k)/3;
-  const mocks=r.mocks.map(t=>{const age=Math.max(0,(m.now-Date.parse((t.date||lday(m.now))+"T12:00:00"))/ST_DAY),e=Math.max(0,Math.min(EXAM_N,+t.errors||0));
-    return{id:t.id,date:t.date,errors:e,age,w:Math.pow(0.5,age/14)};});
-  // errors in ONE mock: beta-binomial(30, a, b), so it includes the luck of the draw (wider than the range of the average)
-  let c=0,plo=null,phi=EXAM_N;
-  for(let i=0;i<=EXAM_N;i++){c+=Math.exp(lchoose(EXAM_N,i)+lbeta(i+r.a,EXAM_N-i+r.b)-lbeta(r.a,r.b));if(plo===null&&c>=0.1)plo=i;if(c>=0.9){phi=i;break;}}
-  return{wp,priorMocks:3*wp,priorA:SEPT_PRIOR[0]*wp,priorB:SEPT_PRIOR[1]*wp,mocks,plo:plo===null?0:plo,phi,worth:(r.a+r.b)/EXAM_N};});}
+  const r=m.ready,k=r.k,wp=r.wp,P=r.pr;
+  const mocks=r.mocks.map(t=>{const age=Math.max(0,(m.now-(t.t0||Date.parse((t.date||lday(m.now))+"T12:00:00")))/ST_DAY),e=Math.max(0,Math.min(EXAM_N,+t.errors||0));
+    return{id:t.id,date:t.day||t.date,errors:e,age,w:Math.pow(0.5,age/14)};});
+  // errors in ONE mock: beta-binomial(30, a, b) 10%/90% (readiness Plo/Phi), wider than the range of the average
+  const pw=(P.a+P.b)/EXAM_N;
+  return{wp,priorWorth:pw,priorE:P.E!==undefined?P.E:EXAM_N*P.a/(P.a+P.b),priorN:P.n,priorFrom:P.from,priorTo:P.to,priorMocks:pw*wp,pa0:P.a,pb0:P.b,priorA:P.a*wp,priorB:P.b*wp,mocks,plo:r.Plo,phi:r.Phi,worth:(r.a+r.b)/EXAM_N};});}
 
 /* today's plan, each block with its first 5 questions and the model's risk.
    A row keeps one reason (the plan's); the model's is added only when it tells something more (your own answers here). */
@@ -147,37 +146,37 @@ function StReadiness({m}){
         "Built from your app mocks only. Practice answers never move this number."},
     h("div.stfacts",null,
       h(StFact,{k:"Expected errors",v:r.E.toFixed(1),
-        mean:"Your average per mock is likely "+lo+" to "+hi+" (80% sure). A single mock varies more: usually "+x.plo+" to "+x.phi+". Pass is "+EXAM_MAX+" or fewer."}),
+        mean:"One mock today will likely give "+x.plo+" to "+x.phi+" errors (80%). Your average per mock is likely "+lo+" to "+hi+". Pass is "+EXAM_MAX+" or fewer."}),
       h(StFact,{k:"Chance to pass",v:stPct(r.p),mean:"Likely between "+stPct(r.pLo)+" and "+stPct(r.pHi)+" for a mock today.",tone:r.p>=0.8?"good":r.p<0.3?"bad":null}),
       h(StFact,{k:"Based on",v:stF(x.worth,1)+" mocks",
         mean:prior?"Only your September SIDA mocks so far. Each app mock you take adds up to 1.":"Your app mocks, recent ones counting most"+(x.priorMocks>0?", plus what is left of September.":".")})),
     h("div.stcols",null,h("div.stcol",null,
     h(RangeBar,{m}),
-    h("p.note.strbcap",null,"Errors in a mock: the dot is your expected "+r.E.toFixed(1)+", the band is the likely range of your average ("+lo+" to "+hi+"), the line is the pass mark ("+EXAM_MAX+")."),
+    h("p.note.strbcap",null,"Errors in a mock: the dot is your expected "+r.E.toFixed(1)+", the band is the likely range of one mock ("+x.plo+" to "+x.phi+"), the line is the pass mark ("+EXAM_MAX+")."),
     h("h4.stsub",null,"What goes in"),
     h(StScroll,{label:"Readiness inputs"},
       h("table.sttable",null,h("caption.sr-only",null,"Readiness inputs and their weight"),
         h("thead",null,h("tr",null,h("th",{scope:"col"},"Source"),h("th",{scope:"col"},"Date"),h("th",{scope:"col"},"Errors"),h("th",{scope:"col"},"Weight"))),
         h("tbody",null,
-          h("tr",null,h("th",{scope:"row"},"September SIDA mocks"),h("td",null,"1–10 Sep"),h("td.num",null,"6.3"),
+          h("tr",null,h("th",{scope:"row"},x.priorN?x.priorN+" SIDA mocks":"Starting point"),h("td",null,x.priorFrom?fmtDate(lday(x.priorFrom))+" – "+fmtDate(lday(x.priorTo)):"–"),h("td.num",null,stF(x.priorE,1)),
             h("td.num",null,x.priorMocks>0?stF(x.priorMocks,1)+" mocks":"gone")),
           shown.map(t=>h("tr",{key:t.id},h("th",{scope:"row"},"App mock"),h("td",null,t.date?fmtDate(t.date):"–"),h("td.num",null,t.errors),
             h("td.num",null,stF(t.w,2),h("span.stdim",null," · "+Math.round(t.age)+" d old")))),
           older?h("tr",null,h("th",{scope:"row"},older+" older app mocks"),h("td",null,"–"),h("td",null,"–"),h("td.num",null,stF(olderW,2))):null))),
-    h("p.note",null,prior?"The September mocks count as 3 mocks. Each app mock takes 0.6 off that; after the 5th they are gone.":
+    h("p.note",null,prior?"The SIDA mocks count as "+stF(x.priorWorth,1)+" mocks (3 when fresh, half every 14 days, never under 1). Each app mock takes a fifth off that; after the 5th they are gone.":
       "A mock counts fully today, half after 14 days, a quarter after 28. The September prior now counts as "+stF(x.priorMocks,1)+" mocks."),
     ),h("div.stcol",null,h(StBooking,{m}))),
     h(StHow,null,
-      h(StF,null,"prior weight w₀ = max(0, 3 − 0.6 × ",h("b",null,r.k)," app mocks) / 3 = ",h("b",null,stF(x.wp,2))),
-      h(StF,null,"a = 18.9 × w₀ + Σ w × errors = ",h("b",null,stF(x.priorA,2))," + ",h("b",null,stF(r.a-x.priorA,2))," = ",h("b",null,stF(r.a,2))),
-      h(StF,null,"b = 71.1 × w₀ + Σ w × (30 − errors) = ",h("b",null,stF(x.priorB,2))," + ",h("b",null,stF(r.b-x.priorB,2))," = ",h("b",null,stF(r.b,2))),
+      h(StF,null,"prior fade w₀ = max(0, 3 − 0.6 × ",h("b",null,r.k)," app mocks) / 3 = ",h("b",null,stF(x.wp,2))),
+      h(StF,null,"a = "+stF(x.pa0,2)+" × w₀ + Σ w × errors = ",h("b",null,stF(x.priorA,2))," + ",h("b",null,stF(r.a-x.priorA,2))," = ",h("b",null,stF(r.a,2))),
+      h(StF,null,"b = "+stF(x.pb0,2)+" × w₀ + Σ w × (30 − errors) = ",h("b",null,stF(x.priorB,2))," + ",h("b",null,stF(r.b-x.priorB,2))," = ",h("b",null,stF(r.b,2))),
       h(StF,null,"mock weight w = 0.5 ^ (age in days / 14); based on (a + b) / 30 = ",h("b",null,stF(x.worth,2))," mocks"),
       h(StF,null,"error rate θ = a / (a + b) = ",h("b",null,stPct1(r.theta)),"; expected errors = 30 × θ = ",h("b",null,r.E.toFixed(2))),
       h(StF,null,"range of your average: 30 × the 10th and 90th percentile of Beta(a, b) = ",h("b",null,stF(r.Elo,1)+" to "+stF(r.Ehi,1))),
       h(StF,null,"range of one mock: the 10th and 90th percentile of a beta-binomial(30, a, b), which adds the luck of the draw = ",h("b",null,x.plo+" to "+x.phi)),
       h(StF,null,"pass chance: P(3 or fewer of 30) under a beta-binomial(30, a, b) = ",h("b",null,stPct1(r.p)),
         "; its range uses the binomial at those two percentiles: ",h("b",null,stPct1(r.pLo)+" to "+stPct1(r.pHi))),
-      h("p.note",null,"The 18.9 and 71.1 are 6.3 errors out of 30, worth 3 mocks: your September SIDA mock average.")));
+      h("p.note",null,"The prior is your SIDA mock average ("+stF(x.priorE,1)+" errors of 30, newer mocks counting more), worth "+stF(x.priorWorth,1)+" mocks before the fade.")));
 }
 // the booking rule as a part of this card (h4), from the same bookingChecks / bookingVals as the Today rail
 function StBooking({m}){

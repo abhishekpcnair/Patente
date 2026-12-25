@@ -9,7 +9,8 @@ const pre=js.slice(js.indexOf('function shuffle'),js.indexOf('function matchFilt
   'const isChapter=t=>/^CH[-_ ]/i.test(t.id||"");const examTests=ts=>ts.filter(t=>!isChapter(t));';
 const ctx={};
 new Function('ctx','localStorage','fetch',pre+js.slice(start,end)+';Object.assign(ctx,{indexBank,buildModel,readiness,questionRisk,chapterRates,subValue,'+
-  'buildMistakes,sidaQueue,todayPlan,extraBlocks,bookingChecks,bookLine,milestones,examDraw,timeLeft,DOUBLE,EXAM_N,SCHOOL_OK,lday,addDays});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
+  'buildMistakes,sidaQueue,todayPlan,extraBlocks,bookingChecks,bookLine,milestones,examDraw,timeLeft,DOUBLE,EXAM_N,SCHOOL_OK,lday,addDays,'+
+  'sidaPrior,betaBinomQuant,romeDay});')(ctx,{getItem:()=>null,setItem:()=>{}},null);
 const B=ctx.indexBank(JSON.parse(fs.readFileSync(bankPath,'utf8')),{words:[]});
 let fails=0,count=0;const check=(name,ok,info)=>{count++;console.log((ok?'ok   ':'FAIL ')+name+(info!==undefined?'  ('+info+')':''));if(!ok)fails++;};
 const safe=(name,f)=>{try{f();}catch(e){check(name+' (threw)',false,e.stack.split('\n').slice(0,2).join(' | '));}};
@@ -255,6 +256,49 @@ safe('performance',()=>{
   check('exam date passed: says so',past.time.booked.past===true&&/passed/.test(ctx.bookLine(past.time).text));
   check('no exam date: no sentence, budget 45',ctx.bookLine(none.time)===null&&none.time.budget===45);}
 
+
+/* ---- one-mock range, SIDA prior, mock day (fixes P1, P2, P6) ---- */
+safe('one-mock range',()=>{
+  const r0=ctx.readiness([],now);
+  check('no mocks: one-mock range is the beta-binomial 10-90% [3, 10], wider than the range of the average',r0.Plo===3&&r0.Phi===10&&r0.Plo<=r0.Elo&&r0.Phi>=r0.Ehi,r0.Plo+'-'+r0.Phi+' vs '+r0.Elo.toFixed(1)+'-'+r0.Ehi.toFixed(1));
+  // synthetic learners with a known rate: theta ~ the prior, k app mocks, then one more mock; it should fall inside [Plo, Phi] about 80% of the time
+  let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  const gam=a=>{if(a<1)return gam(a+1)*Math.pow(rnd(),1/a);const d=a-1/3,c=1/Math.sqrt(9*d);for(;;){let x,v;do{const u1=rnd(),u2=rnd();x=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);v=1+c*x;}while(v<=0);v=v*v*v;const u=rnd();if(Math.log(u)<0.5*x*x+d-d*v+d*Math.log(v))return d*v;}};
+  const bin=(n,p)=>{let k=0;for(let i=0;i<n;i++)if(rnd()<p)k++;return k;};
+  const cov=[];
+  for(const k of [0,1,3,6]){let inn=0,N=1500;for(let i=0;i<N;i++){const g1=gam(18.9),g2=gam(71.1),th=g1/(g1+g2);
+      const ts=[];for(let j=0;j<k;j++)ts.push(mock(j+1,today,bin(30,th)));const r=ctx.readiness(ts,now),y=bin(30,th);if(y>=r.Plo&&y<=r.Phi)inn++;}
+    cov.push(inn/N);}
+  // discrete counts: an inclusive 10-90% interval covers a little over 80%
+  check('synthetic learners: one-mock range covers 75-90% of the next mock (0, 1, 3, 6 app mocks)',cov.every(c=>c>=0.75&&c<=0.9),cov.map(c=>c.toFixed(3)).join(' '));
+  let ok=true;for(let e=0;e<=12;e++){const r=ctx.readiness([1,2,3,4,5,6].map(i=>mock(i,dAgo(i),e)),now);if(!(r.Plo<=r.E+0.5&&r.E-0.5<=r.Phi&&r.Plo<=Math.floor(r.Elo)+1&&r.Phi>=Math.ceil(r.Ehi)-1))ok=false;}
+  check('one-mock range contains E and is at least the range of the average',ok);});
+safe('SIDA prior',()=>{
+  const sdm=(sid,n,w,ago)=>CK.slice(0,n).map((qi,i)=>ev(qi,i>=w,now-ago*day+i*1000,'sd',sid));
+  const p0=ctx.sidaPrior([],now);
+  check('no SIDA mock: falls back to 6.3 worth 3 mocks',p0.fallback&&near(p0.E,6.3,1e-9)&&near(p0.worth,3,1e-9));
+  const ten=[];for(let i=0;i<10;i++)ten.push(...sdm('SIDA-X'+i,30,i<5?6:9,100));
+  const p1=ctx.sidaPrior(ten,now);
+  check('10 SIDA mocks 100 days old: their mean (7.5), worth the 1-mock floor',near(p1.E,7.5,1e-9)&&near(p1.worth,1,1e-9)&&p1.n===10,p1.E.toFixed(2)+' worth '+p1.worth.toFixed(2));
+  const fresh_=ctx.sidaPrior(ten.map(e=>e.slice(0,5).concat([now-1000+e[5]%1000,e[6]])),now);
+  check('the same mocks today: worth 3 mocks',near(fresh_.worth,3,1e-3),fresh_.worth.toFixed(2));
+  const split=sdm('SIDA-Y1',26,2,100).concat(CK.slice(26,30).map((qi,i)=>ev(qi,0,now-100*day+50000+i,'sd','SIDA-M-Y1')));
+  const p2=ctx.sidaPrior(split.concat(sdm('SIDA-T-A1',30,20,100),sdm('SIDA-S-1',30,25,100)),now);
+  check('SIDA-M-X is merged into SIDA-X (6 of 30); topic and school sheets are left out',p2.n===1&&near(p2.E,6,1e-9),p2.n+' mock, E '+p2.E.toFixed(2));
+  const half=ctx.sidaPrior(sdm('SIDA-Z1',30,3,30).concat(sdm('SIDA-Z2',30,9,16)),now);
+  check('a SIDA mock 14 days older counts half',near(half.E,30*(0.5*0.1+0.3)/1.5,1e-6),half.E.toFixed(2));
+  const m=model(ten);
+  check('buildModel uses the SIDA prior: E 7.5 with no app mock',near(m.ready.E,7.5,1e-6)&&m.ready.prior,m.ready.E.toFixed(2));});
+safe('mock day',()=>{
+  const d1=ctx.addDays(ctx.romeDay(now),-1),late=Date.parse(d1+'T21:11:00+01:00');   // 21:11 in Rome is already the next day on a UTC+5:30 device clock
+  const qs=CK.slice(40,70),es=qs.map((qi,i)=>ev(qi,1,late+i*30000,'x','mock-a'));
+  const tst=[mock(1,today,4)],ses=[{id:'mock-a',day:d1,testId:'MOCK-1',mode:'x',start:late,end:late+9e5,activeMs:9e5}];
+  check('romeDay: 21:11 Rome is that Rome day',ctx.romeDay(late)===d1,ctx.romeDay(late));
+  const pl=ctx.todayPlan(B,model(es,tst,ses));
+  check('a mock dated today by the device but taken yesterday evening in Rome: the mock block stays',pl.blocks[0]&&pl.blocks[0].id==='mock',pl.blocks.map(b=>b.id).join(','));
+  const t2=tToday(),es2=qs.map((qi,i)=>ev(qi,1,t2-3e5+i*1000,'x','mock-b'));
+  const pl2=ctx.todayPlan(B,model(es2,[mock(1,dAgo(1),4)],[{id:'mock-b',day:today,testId:'MOCK-1',mode:'x',start:t2-3e5,end:t2,activeMs:3e5}]));
+  check('a mock dated yesterday by the device but taken today in Rome: no mock block',!pl2.blocks.some(b=>b.exam)||ctx.romeDay(t2-3e5)!==ctx.romeDay(now),pl2.blocks.map(b=>b.id).join(','));});
 
 /* ---- the course to a set date: stages and practicality ---- */
 {const mk=d=>ctx.buildModel(B,docs([]),[],[],[],Object.assign({},prefs,{examDate:d}));

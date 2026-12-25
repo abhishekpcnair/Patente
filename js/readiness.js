@@ -5,8 +5,8 @@
 const RB_MAX=10;   // the bar shows 0-10 errors; more is drawn at the end
 const rbX=v=>Math.max(0,Math.min(RB_MAX,+v||0))/RB_MAX;
 const rbTone=(lo,hi)=>hi<=EXAM_MAX?"var(--verde)":lo>EXAM_MAX?"var(--rosso)":"var(--giallo)";
-// the 80% range of mock errors, rounded to whole errors
-function readyRange(m){const r=m.ready;let lo=Math.round(r.Elo),hi=Math.round(r.Ehi);if(hi<lo)hi=lo;return{lo,hi,E:r.E};}
+// the 80% range of errors in ONE mock (beta-binomial, luck of the draw included), whole errors
+function readyRange(m){const r=m.ready;let lo=r.Plo,hi=r.Phi;if(hi<lo)hi=lo;return{lo,hi,E:r.E};}
 const rangeTxt=(lo,hi)=>lo===hi?String(lo):lo+"–"+hi;
 const hNum=x=>x<10?(Math.round(x*10)/10).toString():String(Math.round(x));
 const hoursRange=(a,b)=>a<1&&b<1?Math.round(a*60)+"–"+Math.round(b*60)+" min":hNum(a)+"–"+hNum(b)+" h";
