@@ -79043,6 +79043,15 @@
      "mode": "clk",
      "title": "Time in the app · today",
      "n": 0
+    },
+    "clk-my4kxgbtx7od": {
+     "id": "clk-my4kxgbtx7od",
+     "start": 1798299209833,
+     "end": 1798299224833,
+     "activeMs": 15000,
+     "mode": "clk",
+     "title": "Time in the app · today",
+     "n": 0
     }
    },
    "events": []
@@ -79491,5 +79500,5 @@
   }
  },
  "version": 631,
- "logVersion": 371
+ "logVersion": 372
 }
